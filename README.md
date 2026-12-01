@@ -198,6 +198,9 @@ A huge thank you to every developer who took the time to improve this extension 
 
 ## Version History
 
+### Version 319.0
+- The Claude Usage window now accepts claude.ai's cookie banner automatically, in any language, so after signing out the login page is ready to use right away.
+
 ### Version 318.0
 - *Pull from git before sending* now runs again on the first prompt of every new AI session (agent start, provider switch, New chat, new chat tab), not only once per solution.
 

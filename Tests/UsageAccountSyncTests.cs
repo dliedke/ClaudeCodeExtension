@@ -89,6 +89,23 @@ namespace ClaudeCodeExtension.Tests
         }
 
         /// <summary>
+        /// A sign-out clears claude.ai's consent cookie, so the login page comes back under the
+        /// cookie banner. The accept button is found by its data attributes (its caption is
+        /// translated) and the script is registered for every document the usage view loads.
+        /// </summary>
+        [TestMethod]
+        public void CookieBanner_IsAcceptedInAnyLanguage()
+        {
+            string script = ClaudeUsageControl.BuildConsentAcceptScript();
+
+            StringAssert.Contains(script,
+                "var SEL = 'button[data-testid=\"consent-accept\"], button[data-action=\"consent-accept\"]';");
+            StringAssert.Contains(script, "host !== 'claude.ai'");
+            StringAssert.Contains(script, "btn.click();");
+            StringAssert.Contains(ControlSource, "AddScriptToExecuteOnDocumentCreatedAsync(BuildConsentAcceptScript())");
+        }
+
+        /// <summary>
         /// The automatic sign-out on a detected CLI account change kept discarding fresh Google
         /// sign-ins on the usage page; only the explicit Change Account / Sign Out paths sign it out.
         /// </summary>

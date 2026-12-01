@@ -326,6 +326,7 @@ namespace ClaudeCodeVS
                 // out before any other script runs so client-side checks see a normal browser too.
                 await WebView.CoreWebView2.AddScriptToExecuteOnDocumentCreatedAsync(BuildUserAgentDataPatchScript());
                 await WebView.CoreWebView2.AddScriptToExecuteOnDocumentCreatedAsync(BuildInjectedScript(trim: true));
+                await WebView.CoreWebView2.AddScriptToExecuteOnDocumentCreatedAsync(BuildConsentAcceptScript());
 
                 WebView.CoreWebView2.Navigate(UsageUrl);
             }
@@ -535,6 +536,47 @@ namespace ClaudeCodeVS
         });
       };
     }
+  } catch (e) {}
+})();
+";
+        }
+
+        /// <summary>
+        /// Selector of claude.ai's "Accept all cookies" button. Matched on its data attributes,
+        /// never on its caption, which claude.ai translates into the account's language.
+        /// </summary>
+        internal const string ConsentAcceptSelector =
+            "button[data-testid=\"consent-accept\"], button[data-action=\"consent-accept\"]";
+
+        /// <summary>
+        /// Clicks claude.ai's cookie banner "Accept" button whenever it shows up. A sign-out clears
+        /// claude.ai's cookies, the consent choice with them, so the login page always came back
+        /// with the banner over it. Polls fast for the first 15 s of every document (the banner
+        /// renders after the page) and slowly afterwards, for a banner raised by an SPA route change.
+        /// Runs on claude.ai only, and at most one click per 2 s in case a click does not take.
+        /// </summary>
+        internal static string BuildConsentAcceptScript()
+        {
+            return @"
+(function(){
+  try {
+    var host = (location.hostname || '').toLowerCase();
+    if (host !== 'claude.ai' && !/\.claude\.ai$/.test(host)) return;
+    var SEL = '" + ConsentAcceptSelector + @"';
+    var lastClick = 0;
+    function check(){
+      try {
+        var btn = document.querySelector(SEL);
+        if (!btn || btn.disabled) return;
+        var now = Date.now();
+        if (now - lastClick < 2000) return;
+        lastClick = now;
+        btn.click();
+      } catch (e) {}
+    }
+    var fast = setInterval(check, 250);
+    setTimeout(function(){ clearInterval(fast); setInterval(check, 3000); }, 15000);
+    check();
   } catch (e) {}
 })();
 ";
