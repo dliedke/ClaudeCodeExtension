@@ -1,0 +1,7 @@
+Quando deslogar do Claude Usage, vamos já automaticamente clicar no accept cookies lá, independente da linguagem
+
+<button type="button" data-action="consent-accept" data-testid="consent-accept" data-cds="Button" data-variant="primary"><span aria-hidden="true" data-cds-button-squish="" style="--cds-btn-press-sx: 0.9823529411764705; --cds-btn-press-sy: 0.9375;"><span data-cds-part="paint"></span></span><span data-cds-button-label=""><span class="si-narrow">Aceitar</span><span class="si-wide">Aceitar todos os cookies</span></span></button>
+
+---
+
+deu certo, pode publicar, commit e push, obrigado!
