@@ -1129,5 +1129,7 @@
   "the remote": "遠端",
   "Turn off auto-pull": "關閉自動 pull",
   "Auto-pull held back: new commits on {0} change files you have edited locally ({1}). Nothing was pulled; commit or stash your edits and pull when you are ready.": "已暫緩自動 pull：{0} 上的新提交修改了你在本機編輯過的檔案（{1}）。未拉取任何內容；請提交或 stash 你的修改，準備好後再 pull。",
-  "Auto-pull held back: new commits on {0} conflict with your local commits ({1}). Nothing was pulled; pull and resolve the merge when you are ready.": "已暫緩自動 pull：{0} 上的新提交與你的本機提交衝突（{1}）。未拉取任何內容；準備好後請 pull 並解決合併。"
+  "Auto-pull held back: new commits on {0} conflict with your local commits ({1}). Nothing was pulled; pull and resolve the merge when you are ready.": "已暫緩自動 pull：{0} 上的新提交與你的本機提交衝突（{1}）。未拉取任何內容；準備好後請 pull 並解決合併。",
+  "Open file links in the default Windows program for:": "對下列類型的檔案連結使用 Windows 預設程式開啟:",
+  "File links in the chat to these file types open in their default Windows program instead of Visual Studio, e.g. \".sql, .html, .pdf\". Leave empty to open every file in Visual Studio. Program and script files always open in Visual Studio.": "聊天中指向這些檔案類型的檔案連結會在其 Windows 預設程式中開啟，而不是在 Visual Studio 中，例如 \".sql, .html, .pdf\"。留空則所有檔案都在 Visual Studio 中開啟。程式和指令碼檔案一律在 Visual Studio 中開啟。"
 }

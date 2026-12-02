@@ -1129,5 +1129,7 @@
   "the remote": "remote",
   "Turn off auto-pull": "Matikan auto-pull",
   "Auto-pull held back: new commits on {0} change files you have edited locally ({1}). Nothing was pulled; commit or stash your edits and pull when you are ready.": "Auto-pull ditahan: commit baru di {0} mengubah file yang Anda edit secara lokal ({1}). Tidak ada yang ditarik; commit atau stash editan Anda lalu lakukan pull saat Anda siap.",
-  "Auto-pull held back: new commits on {0} conflict with your local commits ({1}). Nothing was pulled; pull and resolve the merge when you are ready.": "Auto-pull ditahan: commit baru di {0} berkonflik dengan commit lokal Anda ({1}). Tidak ada yang ditarik; lakukan pull dan selesaikan merge saat Anda siap."
+  "Auto-pull held back: new commits on {0} conflict with your local commits ({1}). Nothing was pulled; pull and resolve the merge when you are ready.": "Auto-pull ditahan: commit baru di {0} berkonflik dengan commit lokal Anda ({1}). Tidak ada yang ditarik; lakukan pull dan selesaikan merge saat Anda siap.",
+  "Open file links in the default Windows program for:": "Buka tautan file di program default Windows untuk:",
+  "File links in the chat to these file types open in their default Windows program instead of Visual Studio, e.g. \".sql, .html, .pdf\". Leave empty to open every file in Visual Studio. Program and script files always open in Visual Studio.": "Tautan file di obrolan ke jenis file ini dibuka di program default Windows-nya, bukan di Visual Studio, mis. \".sql, .html, .pdf\". Biarkan kosong untuk membuka setiap file di Visual Studio. File program dan skrip selalu dibuka di Visual Studio."
 }

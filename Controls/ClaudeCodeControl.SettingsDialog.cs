@@ -842,6 +842,30 @@ namespace ClaudeCodeVS
                 _settings.PlainChatWorkingStatus, themeFg);
             nativeDisplaySection.Children.Add(plainWorkingStatusCheck);
 
+            // Issue #271: file links of these types open in their default Windows program.
+            string externalLinkTypesTip = L("File links in the chat to these file types open in their default Windows program instead of Visual Studio, e.g. \".sql, .html, .pdf\". Leave empty to open every file in Visual Studio. Program and script files always open in Visual Studio.");
+            var externalLinkTypesRow = new StackPanel { Orientation = Orientation.Vertical, Margin = new Thickness(4, 4, 0, 4) };
+            externalLinkTypesRow.Children.Add(new TextBlock
+            {
+                Text = L("Open file links in the default Windows program for:"),
+                Foreground = themeFg,
+                TextWrapping = TextWrapping.Wrap,
+                Margin = new Thickness(0, 0, 0, 4),
+                ToolTip = MakeToolTip(externalLinkTypesTip)
+            });
+            var externalLinkTypesBox = new TextBox
+            {
+                Text = _settings.ChatLinkExternalFileTypes ?? string.Empty,
+                Height = 24,
+                VerticalContentAlignment = VerticalAlignment.Center,
+                Background = themeBg,
+                Foreground = themeFg,
+                BorderBrush = themeFg,
+                ToolTip = MakeToolTip(externalLinkTypesTip)
+            };
+            externalLinkTypesRow.Children.Add(externalLinkTypesBox);
+            nativeDisplaySection.Children.Add(externalLinkTypesRow);
+
             var compactToolbarCheck = MakeCheckBox(
                 L("Compact chat toolbar (inside the message box)"),
                 L("The chat toolbar moves inside the message box, under the text, as in most chat apps: restart, rename, color and attach are grouped in the ⋯ menu after ✚ new chat, the model, effort and permission selectors follow, and custom commands, tools and settings sit at the right end."),
@@ -1976,6 +2000,7 @@ namespace ClaudeCodeVS
             }
             _settings.PlainChatWorkingStatus  = plainWorkingStatusCheck.IsChecked == true;
             UI.ChatTranscriptView.PlainWorkingStatus = _settings.PlainChatWorkingStatus;
+            _settings.ChatLinkExternalFileTypes = (externalLinkTypesBox.Text ?? string.Empty).Trim();
 
             // Open chats switch at once: their XAML captions follow on their own, the rest is redone here.
             string newChatLanguage = (chatLanguageCombo.SelectedItem as ComboBoxItem)?.Tag as string ?? origChatLanguage;

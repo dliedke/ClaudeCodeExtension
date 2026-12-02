@@ -1129,5 +1129,7 @@
   "the remote": "удалённом репозитории",
   "Turn off auto-pull": "Отключить автоматический pull",
   "Auto-pull held back: new commits on {0} change files you have edited locally ({1}). Nothing was pulled; commit or stash your edits and pull when you are ready.": "Автоматический pull отложен: новые коммиты в {0} меняют файлы, которые вы изменили локально ({1}). Ничего не загружено; сделайте commit или stash своих правок и выполните pull, когда будете готовы.",
-  "Auto-pull held back: new commits on {0} conflict with your local commits ({1}). Nothing was pulled; pull and resolve the merge when you are ready.": "Автоматический pull отложен: новые коммиты в {0} конфликтуют с вашими локальными коммитами ({1}). Ничего не загружено; выполните pull и разрешите merge, когда будете готовы."
+  "Auto-pull held back: new commits on {0} conflict with your local commits ({1}). Nothing was pulled; pull and resolve the merge when you are ready.": "Автоматический pull отложен: новые коммиты в {0} конфликтуют с вашими локальными коммитами ({1}). Ничего не загружено; выполните pull и разрешите merge, когда будете готовы.",
+  "Open file links in the default Windows program for:": "Открывать ссылки на файлы в программе Windows по умолчанию для:",
+  "File links in the chat to these file types open in their default Windows program instead of Visual Studio, e.g. \".sql, .html, .pdf\". Leave empty to open every file in Visual Studio. Program and script files always open in Visual Studio.": "Ссылки в чате на файлы этих типов открываются в программе Windows по умолчанию, а не в Visual Studio, например \".sql, .html, .pdf\". Оставьте пустым, чтобы открывать все файлы в Visual Studio. Файлы программ и скриптов всегда открываются в Visual Studio."
 }

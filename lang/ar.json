@@ -1129,5 +1129,7 @@
   "the remote": "المستودع البعيد",
   "Turn off auto-pull": "إيقاف السحب التلقائي",
   "Auto-pull held back: new commits on {0} change files you have edited locally ({1}). Nothing was pulled; commit or stash your edits and pull when you are ready.": "تم تأجيل السحب التلقائي: تغيّر commits جديدة على {0} ملفات عدّلتها محليًا ({1}). لم يتم سحب أي شيء؛ قم بعمل commit أو stash لتعديلاتك ثم نفّذ pull عندما تكون جاهزًا.",
-  "Auto-pull held back: new commits on {0} conflict with your local commits ({1}). Nothing was pulled; pull and resolve the merge when you are ready.": "تم تأجيل السحب التلقائي: تتعارض commits جديدة على {0} مع commits المحلية لديك ({1}). لم يتم سحب أي شيء؛ نفّذ pull وحلّ الدمج عندما تكون جاهزًا."
+  "Auto-pull held back: new commits on {0} conflict with your local commits ({1}). Nothing was pulled; pull and resolve the merge when you are ready.": "تم تأجيل السحب التلقائي: تتعارض commits جديدة على {0} مع commits المحلية لديك ({1}). لم يتم سحب أي شيء؛ نفّذ pull وحلّ الدمج عندما تكون جاهزًا.",
+  "Open file links in the default Windows program for:": "فتح روابط الملفات في برنامج Windows الافتراضي لـ:",
+  "File links in the chat to these file types open in their default Windows program instead of Visual Studio, e.g. \".sql, .html, .pdf\". Leave empty to open every file in Visual Studio. Program and script files always open in Visual Studio.": "تُفتح روابط الملفات في الدردشة لأنواع الملفات هذه في برنامج Windows الافتراضي الخاص بها بدلاً من Visual Studio، مثل \".sql, .html, .pdf\". اتركه فارغًا لفتح كل ملف في Visual Studio. تُفتح ملفات البرامج والبرامج النصية دائمًا في Visual Studio."
 }

@@ -2008,6 +2008,22 @@ namespace ClaudeCodeVS
 
             await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
 
+            // Opt-in (issue #271): file types the user listed open in their default Windows program
+            // (an .sql in SSMS, an .html report in the browser) instead of a Visual Studio editor.
+            if (ShouldOpenChatLinkExternally(resolved, _settings?.ChatLinkExternalFileTypes))
+            {
+                try
+                {
+                    Process.Start(new ProcessStartInfo(resolved) { UseShellExecute = true });
+                    return true;
+                }
+                catch (Exception ex)
+                {
+                    // No program registered for the type (or the shell refused): open it in VS as before.
+                    Debug.WriteLine($"Opening '{resolved}' in its default program failed, using Visual Studio: {ex.Message}");
+                }
+            }
+
             var dte = Package.GetGlobalService(typeof(EnvDTE.DTE)) as EnvDTE.DTE;
             if (dte == null)
             {
@@ -2023,6 +2039,50 @@ namespace ClaudeCodeVS
             }
 
             return true;
+        }
+
+        /// <summary>
+        /// Program and script types a chat link never hands to the shell, even when listed: a click on a
+        /// link an agent wrote must not run something.
+        /// </summary>
+        private static readonly HashSet<string> ChatLinkNeverExternalTypes = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ".exe", ".com", ".bat", ".cmd", ".ps1", ".psm1", ".psd1", ".vbs", ".vbe", ".js", ".jse",
+            ".wsf", ".wsh", ".msi", ".msp", ".msc", ".scr", ".pif", ".cpl", ".hta", ".reg", ".lnk",
+            ".url", ".jar", ".application", ".appref-ms", ".gadget", ".inf", ".scf", ".sct", ".dll", ".sys"
+        };
+
+        /// <summary>
+        /// Whether a chat file link opens in its default Windows program rather than in Visual Studio:
+        /// its extension is in <paramref name="fileTypes"/> (".sql", "sql" or "*.sql", separated by
+        /// commas, semicolons, spaces or new lines) and is not a program or script type.
+        /// </summary>
+        internal static bool ShouldOpenChatLinkExternally(string path, string fileTypes)
+        {
+            if (string.IsNullOrWhiteSpace(path) || string.IsNullOrWhiteSpace(fileTypes))
+            {
+                return false;
+            }
+
+            string ext = Path.GetExtension(path);
+            if (string.IsNullOrEmpty(ext) || ChatLinkNeverExternalTypes.Contains(ext))
+            {
+                return false;
+            }
+
+            char[] separators = { ',', ';', ' ', '\t', '\r', '\n' };
+            foreach (string raw in fileTypes.Split(separators, StringSplitOptions.RemoveEmptyEntries))
+            {
+                string type = raw.Trim().TrimStart('*');
+                if (type.Length == 0 || type == ".") continue;
+                if (!type.StartsWith(".", StringComparison.Ordinal)) type = "." + type;
+                if (string.Equals(type, ext, StringComparison.OrdinalIgnoreCase))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>

@@ -1129,5 +1129,7 @@
   "the remote": "รีโมต",
   "Turn off auto-pull": "ปิดการ pull อัตโนมัติ",
   "Auto-pull held back: new commits on {0} change files you have edited locally ({1}). Nothing was pulled; commit or stash your edits and pull when you are ready.": "พักการ pull อัตโนมัติ: commit ใหม่บน {0} เปลี่ยนไฟล์ที่คุณแก้ไขไว้ในเครื่อง ({1}) ยังไม่ได้ดึงอะไรมา โปรด commit หรือ stash การแก้ไขของคุณ แล้ว pull เมื่อพร้อม",
-  "Auto-pull held back: new commits on {0} conflict with your local commits ({1}). Nothing was pulled; pull and resolve the merge when you are ready.": "พักการ pull อัตโนมัติ: commit ใหม่บน {0} ขัดแย้งกับ commit ในเครื่องของคุณ ({1}) ยังไม่ได้ดึงอะไรมา โปรด pull และแก้ไข merge เมื่อพร้อม"
+  "Auto-pull held back: new commits on {0} conflict with your local commits ({1}). Nothing was pulled; pull and resolve the merge when you are ready.": "พักการ pull อัตโนมัติ: commit ใหม่บน {0} ขัดแย้งกับ commit ในเครื่องของคุณ ({1}) ยังไม่ได้ดึงอะไรมา โปรด pull และแก้ไข merge เมื่อพร้อม",
+  "Open file links in the default Windows program for:": "เปิดลิงก์ไฟล์ในโปรแกรมเริ่มต้นของ Windows สำหรับ:",
+  "File links in the chat to these file types open in their default Windows program instead of Visual Studio, e.g. \".sql, .html, .pdf\". Leave empty to open every file in Visual Studio. Program and script files always open in Visual Studio.": "ลิงก์ไฟล์ในแชทที่ชี้ไปยังไฟล์ประเภทเหล่านี้จะเปิดในโปรแกรมเริ่มต้นของ Windows แทน Visual Studio เช่น \".sql, .html, .pdf\" เว้นว่างไว้เพื่อเปิดทุกไฟล์ใน Visual Studio ไฟล์โปรแกรมและสคริปต์จะเปิดใน Visual Studio เสมอ"
 }

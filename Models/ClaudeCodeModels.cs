@@ -756,6 +756,13 @@ namespace ClaudeCodeVS
         public bool PlainChatWorkingStatus { get; set; }
 
         /// <summary>
+        /// Native chat file links: file types (e.g. ".sql, .html, .pdf") that open in their default
+        /// Windows program instead of a Visual Studio editor. Empty (default) = every file opens in
+        /// Visual Studio as before. Program and script types are never opened this way. Issue #271.
+        /// </summary>
+        public string ChatLinkExternalFileTypes { get; set; } = string.Empty;
+
+        /// <summary>
         /// What the welcome card of a new native chat shows beside the agent details: nothing, the tips,
         /// the recent conversations, or both. Default <see cref="WelcomeCardContent.RecentAndTips"/>
         /// (the behavior before the setting existed).

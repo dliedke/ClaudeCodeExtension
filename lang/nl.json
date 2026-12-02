@@ -1129,5 +1129,7 @@
   "the remote": "de remote",
   "Turn off auto-pull": "Automatische pull uitschakelen",
   "Auto-pull held back: new commits on {0} change files you have edited locally ({1}). Nothing was pulled; commit or stash your edits and pull when you are ready.": "Automatische pull uitgesteld: nieuwe commits op {0} wijzigen bestanden die je lokaal hebt bewerkt ({1}). Er is niets opgehaald; commit of stash je wijzigingen en voer de pull uit wanneer je klaar bent.",
-  "Auto-pull held back: new commits on {0} conflict with your local commits ({1}). Nothing was pulled; pull and resolve the merge when you are ready.": "Automatische pull uitgesteld: nieuwe commits op {0} conflicteren met je lokale commits ({1}). Er is niets opgehaald; voer de pull uit en los de merge op wanneer je klaar bent."
+  "Auto-pull held back: new commits on {0} conflict with your local commits ({1}). Nothing was pulled; pull and resolve the merge when you are ready.": "Automatische pull uitgesteld: nieuwe commits op {0} conflicteren met je lokale commits ({1}). Er is niets opgehaald; voer de pull uit en los de merge op wanneer je klaar bent.",
+  "Open file links in the default Windows program for:": "Bestandskoppelingen openen in het standaardprogramma van Windows voor:",
+  "File links in the chat to these file types open in their default Windows program instead of Visual Studio, e.g. \".sql, .html, .pdf\". Leave empty to open every file in Visual Studio. Program and script files always open in Visual Studio.": "Bestandskoppelingen in de chat naar deze bestandstypen openen in hun standaardprogramma van Windows in plaats van Visual Studio, bijv. \".sql, .html, .pdf\". Laat leeg om elk bestand in Visual Studio te openen. Programma- en scriptbestanden openen altijd in Visual Studio."
 }

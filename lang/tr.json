@@ -1129,5 +1129,7 @@
   "the remote": "uzak depo",
   "Turn off auto-pull": "Otomatik pull'u kapat",
   "Auto-pull held back: new commits on {0} change files you have edited locally ({1}). Nothing was pulled; commit or stash your edits and pull when you are ready.": "Otomatik pull bekletildi: {0} üzerindeki yeni commit'ler yerelde düzenlediğiniz dosyaları değiştiriyor ({1}). Hiçbir şey çekilmedi; düzenlemelerinizi commit veya stash edin ve hazır olduğunuzda pull yapın.",
-  "Auto-pull held back: new commits on {0} conflict with your local commits ({1}). Nothing was pulled; pull and resolve the merge when you are ready.": "Otomatik pull bekletildi: {0} üzerindeki yeni commit'ler yerel commit'lerinizle çakışıyor ({1}). Hiçbir şey çekilmedi; hazır olduğunuzda pull yapıp merge'ü çözün."
+  "Auto-pull held back: new commits on {0} conflict with your local commits ({1}). Nothing was pulled; pull and resolve the merge when you are ready.": "Otomatik pull bekletildi: {0} üzerindeki yeni commit'ler yerel commit'lerinizle çakışıyor ({1}). Hiçbir şey çekilmedi; hazır olduğunuzda pull yapıp merge'ü çözün.",
+  "Open file links in the default Windows program for:": "Şu dosya türlerinin bağlantılarını varsayılan Windows programında aç:",
+  "File links in the chat to these file types open in their default Windows program instead of Visual Studio, e.g. \".sql, .html, .pdf\". Leave empty to open every file in Visual Studio. Program and script files always open in Visual Studio.": "Sohbetteki bu dosya türlerine ait dosya bağlantıları Visual Studio yerine varsayılan Windows programlarında açılır, ör. \".sql, .html, .pdf\". Her dosyayı Visual Studio'da açmak için boş bırakın. Program ve betik dosyaları her zaman Visual Studio'da açılır."
 }

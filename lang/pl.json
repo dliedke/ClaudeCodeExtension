@@ -1129,5 +1129,7 @@
   "the remote": "zdalnym repozytorium",
   "Turn off auto-pull": "Wyłącz automatyczny pull",
   "Auto-pull held back: new commits on {0} change files you have edited locally ({1}). Nothing was pulled; commit or stash your edits and pull when you are ready.": "Automatyczny pull wstrzymany: nowe commity na {0} zmieniają pliki edytowane przez Ciebie lokalnie ({1}). Nic nie zostało pobrane; zrób commit lub stash swoich zmian i wykonaj pull, gdy będziesz gotowy.",
-  "Auto-pull held back: new commits on {0} conflict with your local commits ({1}). Nothing was pulled; pull and resolve the merge when you are ready.": "Automatyczny pull wstrzymany: nowe commity na {0} są w konflikcie z Twoimi lokalnymi commitami ({1}). Nic nie zostało pobrane; wykonaj pull i rozwiąż merge, gdy będziesz gotowy."
+  "Auto-pull held back: new commits on {0} conflict with your local commits ({1}). Nothing was pulled; pull and resolve the merge when you are ready.": "Automatyczny pull wstrzymany: nowe commity na {0} są w konflikcie z Twoimi lokalnymi commitami ({1}). Nic nie zostało pobrane; wykonaj pull i rozwiąż merge, gdy będziesz gotowy.",
+  "Open file links in the default Windows program for:": "Otwieraj linki do plików w domyślnym programie Windows dla:",
+  "File links in the chat to these file types open in their default Windows program instead of Visual Studio, e.g. \".sql, .html, .pdf\". Leave empty to open every file in Visual Studio. Program and script files always open in Visual Studio.": "Linki w czacie do plików tych typów otwierają się w ich domyślnym programie Windows zamiast w Visual Studio, np. \".sql, .html, .pdf\". Pozostaw puste, aby otwierać każdy plik w Visual Studio. Pliki programów i skryptów zawsze otwierają się w Visual Studio."
 }

@@ -198,6 +198,10 @@ A huge thank you to every developer who took the time to improve this extension 
 
 ## Version History
 
+### Version 320.0
+- New opt-in setting *Settings → Native mode → Open file links in the default Windows program for*: chat file links to the listed types (for example .sql, .html, .pdf) open in their Windows program, such as SSMS or the browser, instead of Visual Studio.
+- Thanks to [@lpowca](https://github.com/lpowca) for reporting (#271).
+
 ### Version 319.0
 - The Claude Usage window now accepts claude.ai's cookie banner automatically, in any language, so after signing out the login page is ready to use right away.
 

@@ -1129,5 +1129,7 @@
   "the remote": "remote",
   "Turn off auto-pull": "Tắt tự động pull",
   "Auto-pull held back: new commits on {0} change files you have edited locally ({1}). Nothing was pulled; commit or stash your edits and pull when you are ready.": "Đã hoãn tự động pull: các commit mới trên {0} thay đổi những tệp bạn đã sửa cục bộ ({1}). Chưa kéo gì về; hãy commit hoặc stash các thay đổi rồi pull khi bạn sẵn sàng.",
-  "Auto-pull held back: new commits on {0} conflict with your local commits ({1}). Nothing was pulled; pull and resolve the merge when you are ready.": "Đã hoãn tự động pull: các commit mới trên {0} xung đột với các commit cục bộ của bạn ({1}). Chưa kéo gì về; hãy pull và giải quyết merge khi bạn sẵn sàng."
+  "Auto-pull held back: new commits on {0} conflict with your local commits ({1}). Nothing was pulled; pull and resolve the merge when you are ready.": "Đã hoãn tự động pull: các commit mới trên {0} xung đột với các commit cục bộ của bạn ({1}). Chưa kéo gì về; hãy pull và giải quyết merge khi bạn sẵn sàng.",
+  "Open file links in the default Windows program for:": "Mở liên kết tệp bằng chương trình mặc định của Windows cho:",
+  "File links in the chat to these file types open in their default Windows program instead of Visual Studio, e.g. \".sql, .html, .pdf\". Leave empty to open every file in Visual Studio. Program and script files always open in Visual Studio.": "Liên kết tệp trong trò chuyện tới các loại tệp này sẽ mở bằng chương trình mặc định của Windows thay vì Visual Studio, ví dụ \".sql, .html, .pdf\". Để trống để mở mọi tệp trong Visual Studio. Tệp chương trình và tệp script luôn mở trong Visual Studio."
 }

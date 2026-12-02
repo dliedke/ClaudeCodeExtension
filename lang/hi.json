@@ -1129,5 +1129,7 @@
   "the remote": "रिमोट",
   "Turn off auto-pull": "ऑटो-पुल बंद करें",
   "Auto-pull held back: new commits on {0} change files you have edited locally ({1}). Nothing was pulled; commit or stash your edits and pull when you are ready.": "ऑटो-पुल रोका गया: {0} पर नए commits उन फ़ाइलों को बदलते हैं जिन्हें आपने लोकल रूप से संपादित किया है ({1})। कुछ भी pull नहीं किया गया; अपने बदलावों को commit या stash करें और तैयार होने पर pull करें।",
-  "Auto-pull held back: new commits on {0} conflict with your local commits ({1}). Nothing was pulled; pull and resolve the merge when you are ready.": "ऑटो-पुल रोका गया: {0} पर नए commits आपके लोकल commits से टकराते हैं ({1})। कुछ भी pull नहीं किया गया; तैयार होने पर pull करें और merge को हल करें।"
+  "Auto-pull held back: new commits on {0} conflict with your local commits ({1}). Nothing was pulled; pull and resolve the merge when you are ready.": "ऑटो-पुल रोका गया: {0} पर नए commits आपके लोकल commits से टकराते हैं ({1})। कुछ भी pull नहीं किया गया; तैयार होने पर pull करें और merge को हल करें।",
+  "Open file links in the default Windows program for:": "इन फ़ाइल प्रकारों के फ़ाइल लिंक डिफ़ॉल्ट Windows प्रोग्राम में खोलें:",
+  "File links in the chat to these file types open in their default Windows program instead of Visual Studio, e.g. \".sql, .html, .pdf\". Leave empty to open every file in Visual Studio. Program and script files always open in Visual Studio.": "चैट में इन फ़ाइल प्रकारों के फ़ाइल लिंक Visual Studio के बजाय उनके डिफ़ॉल्ट Windows प्रोग्राम में खुलते हैं, जैसे \".sql, .html, .pdf\"। हर फ़ाइल को Visual Studio में खोलने के लिए खाली छोड़ें। प्रोग्राम और स्क्रिप्ट फ़ाइलें हमेशा Visual Studio में खुलती हैं।"
 }
