@@ -530,6 +530,90 @@ namespace ClaudeCodeExtension.Tests
             });
         }
 
+        /// <summary>
+        /// A fence indented under a bullet: read as a continuation line it glued the code into the item's
+        /// text, and its closing fence then opened a code block that swallowed everything after it.
+        /// </summary>
+        internal const string FenceInListItem =
+            "**Proposed fix**\n" +
+            "- Keep the `await` on the save.\n" +
+            "- Close the panel right after success:\n" +
+            "  ```csharp\n" +
+            "  Show(Resources.SuccessfullySaved);\n" +
+            "  InternalHide();\n" +
+            "\n" +
+            "  // the detail only refreshes\n" +
+            "  RefreshCustomerDetail().FireAndForget();\n" +
+            "  ```\n" +
+            "- This brings back the old responsiveness.\n" +
+            "\n" +
+            "**Optional extras**\n" +
+            "- A 10 s timeout.\n" +
+            "\n" +
+            "Should I make the basic change?\n";
+
+        [TestMethod]
+        public void FenceInsideAListItemIsACodeBlockOfThatItem()
+        {
+            RunOnSta(() =>
+            {
+                List<Block> blocks = MarkdownFlowRenderer.BuildBlockList(FenceInListItem, null);
+
+                CollectionAssert.AreEqual(
+                    new[] { "Paragraph", "List", "Paragraph", "List", "Paragraph" },
+                    blocks.Select(b => b.GetType().Name).ToArray(),
+                    "the closing fence must not open a code block over the rest of the reply");
+                Assert.AreEqual("Should I make the basic change?", TextOf(((Paragraph)blocks[4]).Inlines));
+
+                List list = (List)blocks[1];
+                Assert.AreEqual(3, list.ListItems.Count, "the item after the code block stays in the list");
+
+                ListItem withCode = list.ListItems.ElementAt(1);
+                Assert.AreEqual("Close the panel right after success:", TextOf(((Paragraph)withCode.Blocks.FirstBlock).Inlines));
+                Assert.AreEqual(
+                    "Show(Resources.SuccessfullySaved);\nInternalHide();\n\n// the detail only refreshes\nRefreshCustomerDetail().FireAndForget();",
+                    CodeOf((Section)withCode.Blocks.LastBlock),
+                    "the code keeps its blank line and loses the item's indentation");
+                Assert.AreEqual("This brings back the old responsiveness.",
+                    TextOf(((Paragraph)list.ListItems.LastListItem.Blocks.FirstBlock).Inlines));
+            });
+        }
+
+        [TestMethod]
+        public void TextAfterACodeBlockInAListItemIsAParagraphBelowIt()
+        {
+            RunOnSta(() =>
+            {
+                List list = MarkdownFlowRenderer.BuildBlockList(
+                    "- run:\n  ```\n  dir\n  ```\n  then check\n  the output\n- next", null).OfType<List>().Single();
+                Block[] parts = list.ListItems.FirstListItem.Blocks.ToArray();
+
+                Assert.AreEqual(3, parts.Length);
+                Assert.AreEqual("run:", TextOf(((Paragraph)parts[0]).Inlines));
+                Assert.AreEqual("dir", CodeOf((Section)parts[1]));
+                Assert.AreEqual("then check the output", TextOf(((Paragraph)parts[2]).Inlines));
+                Assert.AreEqual(2, list.ListItems.Count);
+            });
+        }
+
+        [TestMethod]
+        public void UnindentedFenceAfterAListEndsTheList()
+        {
+            RunOnSta(() =>
+            {
+                List<Block> blocks = MarkdownFlowRenderer.BuildBlockList("- item\n```\ncode\n```\nafter", null);
+
+                CollectionAssert.AreEqual(new[] { "List", "Section", "Paragraph" }, blocks.Select(b => b.GetType().Name).ToArray());
+                Assert.AreEqual("code", CodeOf((Section)blocks[1]));
+                Assert.AreEqual(1, ((List)blocks[0]).ListItems.FirstListItem.Blocks.Count);
+            });
+        }
+
+        private static string CodeOf(Section codeBlock)
+        {
+            return ((MarkdownBlock)((BlockUIContainer)codeBlock.Blocks.LastBlock).Child).Markdown;
+        }
+
         internal static Paragraph Render(string markdown)
         {
             return MarkdownFlowRenderer.BuildBlockList(markdown, null).OfType<Paragraph>().Single();
