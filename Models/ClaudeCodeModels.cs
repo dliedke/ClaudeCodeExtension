@@ -1359,16 +1359,29 @@ namespace ClaudeCodeVS
         public string UsageCreditsBalance { get; set; } = "";
 
         /// <summary>
+        /// true when the page shows a Fable usage meter: the plan includes Fable (Max, premium
+        /// seats), so it works without usage credits (issue #272). null in snapshots cached by
+        /// older versions.
+        /// </summary>
+        public bool? HasFableLimit { get; set; }
+
+        /// <summary>
         /// E-mail address of the claude.ai account whose usage this is. Empty when it could not be
         /// read, and in snapshots cached by older versions.
         /// </summary>
         public string AccountEmail { get; set; } = "";
 
         /// <summary>
-        /// true only when the usage-credits balance was read and is zero. Fable needs credits, so
-        /// it is not offered then; an empty or unreadable balance keeps it offered.
+        /// true only when the usage-credits balance was read and is zero; an empty or unreadable
+        /// balance is not.
         /// </summary>
         public bool HasNoUsageCredits() => IsZeroCreditBalance(UsageCreditsBalance);
+
+        /// <summary>
+        /// false only when the plan has no Fable allowance of its own and the usage-credits balance
+        /// is zero. Anything unknown keeps Fable offered.
+        /// </summary>
+        public bool IsFableOffered() => HasFableLimit != false || !HasNoUsageCredits();
 
         /// <summary>
         /// true when <paramref name="balance"/> holds at least one digit and every digit is zero

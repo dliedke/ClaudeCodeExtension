@@ -267,9 +267,9 @@ namespace ClaudeCodeVS
         private static int ClampPercent(int v) => v < 0 ? 0 : (v > 100 ? 100 : v);
 
         /// <summary>
-        /// false when the last usage snapshot read a zero usage-credits balance — Fable needs
-        /// credits, so the model menus and the Recommend AI Model dialog leave it out. No snapshot,
-        /// no balance on it, or anything unparsable keeps Fable offered.
+        /// false when the last usage snapshot read a zero usage-credits balance on a plan without a
+        /// Fable allowance — Fable needs credits there, so the model menus and the Recommend AI Model
+        /// dialog leave it out. No snapshot, no balance on it, or anything unparsable keeps Fable offered.
         /// </summary>
         private bool IsFableModelOffered()
         {
@@ -277,7 +277,7 @@ namespace ClaudeCodeVS
             {
                 if (string.IsNullOrEmpty(_settings?.LastUsageJson)) return true;
                 var snap = JsonConvert.DeserializeObject<UsageSnapshot>(_settings.LastUsageJson);
-                return snap == null || !snap.HasNoUsageCredits();
+                return snap == null || snap.IsFableOffered();
             }
             catch
             {

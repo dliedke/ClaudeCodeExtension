@@ -198,6 +198,10 @@ A huge thank you to every developer who took the time to improve this extension 
 
 ## Version History
 
+### Version 321.0
+- Fable no longer disappears from the Claude model menus on plans that include it (such as Max) when the usage-credits balance is zero.
+- Thanks to [@lpowca](https://github.com/lpowca) for reporting (#272).
+
 ### Version 320.0
 - New opt-in setting *Settings → Native mode → Open file links in the default Windows program for*: chat file links to the listed types (for example .sql, .html, .pdf) open in their Windows program, such as SSMS or the browser, instead of Visual Studio.
 - Thanks to [@lpowca](https://github.com/lpowca) for reporting (#271).

@@ -923,7 +923,7 @@ namespace ClaudeCodeVS
     return null;
   }
   // Balance shown in the header of the 'Usage credits' section (R$0 / $12.50).
-  // Fable needs credits, so a zero balance hides it from the model menus.
+  // On plans without a Fable allowance a zero balance hides Fable from the model menus.
   // Anything not found returns '' and keeps Fable offered.
   function readUsageCreditsBalance(){
     try {
@@ -934,6 +934,21 @@ namespace ClaudeCodeVS
       const txt = (header.lastElementChild.textContent || '').trim();
       return /\d/.test(txt) ? txt : '';
     } catch (e) { return ''; }
+  }
+  // true when a usage meter names Fable (a brand name, never localized): the
+  // plan includes it, so the credits balance doesn't matter. Only the meter's
+  // own row is read - the widest ancestor below its section that still holds
+  // one meter - so a mention elsewhere on the page isn't taken for a meter.
+  function isFableBar(bar, label){
+    if (/fable/i.test(label + ' ' + (bar.getAttribute('aria-label') || ''))) return true;
+    let row = bar;
+    for (let depth = 0; depth < 6; depth++) {
+      const parent = row.parentElement;
+      if (!parent || parent === document.body || parent.tagName === 'SECTION') break;
+      if (parent.querySelectorAll(BAR_SEL).length > 1) break;
+      row = parent;
+    }
+    return /fable/i.test(row.textContent || '');
   }
   function extract(){
     try {
@@ -949,9 +964,12 @@ namespace ClaudeCodeVS
       const allBars = document.querySelectorAll(BAR_SEL);
       if (!allBars.length) return null;
       const rows = [];
+      const creditsSection = document.getElementById('extra-usage-credits-section');
+      let hasFableLimit = false;
       for (const bar of allBars) {
         if (extraContainer && extraContainer.contains(bar)) continue;
         const li = readBarLabelAndReset(bar);
+        if (!(creditsSection && creditsSection.contains(bar)) && isFableBar(bar, li.label)) hasFableLimit = true;
         rows.push({
           label: li.label,
           reset: li.reset,
@@ -990,6 +1008,7 @@ namespace ClaudeCodeVS
         ExtraUsageReset: '',
         ExtraUsagePercent: 0,
         UsageCreditsBalance: readUsageCreditsBalance(),
+        HasFableLimit: hasFableLimit,
         AccountEmail: accountEmail
       };
       if (extraContainer) {

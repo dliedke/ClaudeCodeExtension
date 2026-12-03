@@ -84,6 +84,23 @@ namespace ClaudeCodeExtension.Tests
             Assert.IsTrue(snap.HasNoUsageCredits());
         }
 
+        /// <summary>
+        /// Issue #272: Max and premium seats include Fable, so a zero usage-credits balance must
+        /// not hide it when the page shows a Fable meter.
+        /// </summary>
+        [TestMethod]
+        public void Fable_IsHiddenOnlyWithoutAllowanceAndCredits()
+        {
+            Assert.IsTrue(new UsageSnapshot { UsageCreditsBalance = "$0", HasFableLimit = true }.IsFableOffered());
+            Assert.IsFalse(new UsageSnapshot { UsageCreditsBalance = "$0", HasFableLimit = false }.IsFableOffered());
+            Assert.IsTrue(new UsageSnapshot { UsageCreditsBalance = "$5", HasFableLimit = false }.IsFableOffered());
+            Assert.IsTrue(new UsageSnapshot { UsageCreditsBalance = "", HasFableLimit = false }.IsFableOffered());
+
+            var cached = JsonConvert.DeserializeObject<UsageSnapshot>("{\"UsageCreditsBalance\":\"$0\"}");
+            Assert.IsTrue(cached.IsFableOffered(), "A snapshot cached before the field existed keeps Fable offered.");
+            StringAssert.Contains(ControlSource, "HasFableLimit: hasFableLimit");
+        }
+
         [TestMethod]
         public void Scraper_ReadsUsageCreditsBalance()
         {
