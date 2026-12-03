@@ -178,7 +178,7 @@ Pull requests for new features are welcome. Bug fixes too — if you find an iss
 
 A huge thank you to every developer who took the time to improve this extension with pull requests. Your features, fixes and ideas made it better for everyone!
 
-- [@Gh61](https://github.com/Gh61) — 22 PRs
+- [@Gh61](https://github.com/Gh61) — 23 PRs
 - [@ClaudioCas](https://github.com/ClaudioCas) — 13 PRs
 - [@rbuss93](https://github.com/rbuss93) — 13 PRs
 - [@MartinWooChina](https://github.com/MartinWooChina) — 6 PRs
@@ -200,6 +200,7 @@ A huge thank you to every developer who took the time to improve this extension 
 
 ### Version 322.0
 - Code blocks inside list items now render correctly in the chat, instead of breaking the formatting of the rest of the reply.
+- Thanks to [@Gh61](https://github.com/Gh61) for this release (#273).
 
 ### Version 321.0
 - Fable no longer disappears from the Claude model menus on plans that include it (such as Max) when the usage-credits balance is zero.
