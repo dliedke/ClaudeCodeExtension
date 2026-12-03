@@ -284,24 +284,10 @@ namespace ClaudeCodeVS.UI
                 string trimmedStart = line.TrimStart();
 
                 // ---- fenced code ----
-                if (trimmedStart.StartsWith("```", StringComparison.Ordinal) ||
-                    trimmedStart.StartsWith("~~~", StringComparison.Ordinal))
+                if (IsFenceLine(line))
                 {
-                    string fence = trimmedStart.Substring(0, 3);
-                    string language = trimmedStart.Substring(3).Trim();
-                    var code = new List<string>();
-                    i++;
-
-                    while (i < lines.Length && !lines[i].TrimStart().StartsWith(fence, StringComparison.Ordinal))
-                    {
-                        code.Add(lines[i]);
-                        i++;
-                    }
-
-                    // An unterminated fence is what an interrupted turn looks like; emit what arrived.
-                    if (i < lines.Length) i++;
-
-                    blocks.Add(BuildCodeBlock(string.Join("\n", code), language, options));
+                    i = ReadFence(lines, i, out string code, out string language);
+                    blocks.Add(BuildCodeBlock(code, language, options));
                     continue;
                 }
 
@@ -383,12 +369,35 @@ namespace ClaudeCodeVS.UI
                             });
                             i++;
                         }
+                        else if (items.Count > 0 && lines[i].Length > 0 && char.IsWhiteSpace(lines[i][0]) && IsFenceLine(lines[i]))
+                        {
+                            // An indented fence belongs to the previous item. Read as a continuation line
+                            // it glued the code into the item's text, and its closing fence then opened a
+                            // code block that swallowed the rest of the reply.
+                            i = ReadFence(lines, i, out string code, out string language);
+                            items[items.Count - 1].Parts.Add(new ListEntryPart { Code = code, Language = language });
+                        }
                         else if (items.Count > 0 && !string.IsNullOrWhiteSpace(lines[i]) &&
                                  lines[i].StartsWith(" ", StringComparison.Ordinal) &&
                                  !HeadingPattern.IsMatch(lines[i]))
                         {
-                            // Continuation of the previous item, wrapped onto its own line.
-                            items[items.Count - 1].Text += " " + lines[i].Trim();
+                            // Continuation of the previous item, wrapped onto its own line. After a code
+                            // block it is a new paragraph under the code, not more of the item's first line.
+                            ListEntry last = items[items.Count - 1];
+                            ListEntryPart lastPart = last.Parts.Count > 0 ? last.Parts[last.Parts.Count - 1] : null;
+                            if (lastPart == null)
+                            {
+                                last.Text += " " + lines[i].Trim();
+                            }
+                            else if (lastPart.Code == null)
+                            {
+                                lastPart.Text += " " + lines[i].Trim();
+                            }
+                            else
+                            {
+                                last.Parts.Add(new ListEntryPart { Text = lines[i].Trim() });
+                            }
+
                             i++;
                         }
                         else
@@ -477,6 +486,56 @@ namespace ClaudeCodeVS.UI
             public bool Ordered;
             public int Number;
             public string Text = string.Empty;
+
+            /// <summary>What follows the item's first line inside the item: code blocks and later paragraphs.</summary>
+            public readonly List<ListEntryPart> Parts = new List<ListEntryPart>();
+        }
+
+        /// <summary>A code block (<see cref="Code"/> set) or a paragraph (<see cref="Text"/>) inside a list item.</summary>
+        private class ListEntryPart
+        {
+            public string Code;
+            public string Language;
+            public string Text;
+        }
+
+        /// <summary>Whether the line, its indentation skipped, opens (or closes) a ``` or ~~~ code fence.</summary>
+        private static bool IsFenceLine(string line)
+        {
+            string trimmed = line.TrimStart();
+            return trimmed.StartsWith("```", StringComparison.Ordinal) || trimmed.StartsWith("~~~", StringComparison.Ordinal);
+        }
+
+        /// <summary>
+        /// Reads the fenced code block whose opening line is <paramref name="lines"/>[<paramref name="start"/>].
+        /// Each code line loses up to as many leading spaces as the opening fence is indented, so a block
+        /// nested in a list item does not keep the item's indentation.
+        /// </summary>
+        /// <returns>The index of the first line after the closing fence.</returns>
+        private static int ReadFence(string[] lines, int start, out string code, out string language)
+        {
+            string opening = lines[start];
+            string trimmedStart = opening.TrimStart();
+            int indent = opening.Length - trimmedStart.Length;
+            string fence = trimmedStart.Substring(0, 3);
+            language = trimmedStart.Substring(3).Trim();
+
+            var codeLines = new List<string>();
+            int i = start + 1;
+            while (i < lines.Length && !lines[i].TrimStart().StartsWith(fence, StringComparison.Ordinal))
+            {
+                string codeLine = lines[i];
+                int strip = 0;
+                while (strip < indent && strip < codeLine.Length && codeLine[strip] == ' ') strip++;
+                codeLines.Add(codeLine.Substring(strip));
+                i++;
+            }
+
+            // An unterminated fence is what an interrupted turn looks like; emit what arrived.
+            if (i < lines.Length) i++;
+
+            code = string.Join("\n", codeLines);
+            return i;
         }
 
         /// <summary>
@@ -583,7 +642,22 @@ namespace ClaudeCodeVS.UI
                 }
 
                 AppendInlines(paragraph.Inlines, text, options);
-                list.ListItems.Add(new ListItem(paragraph));
+                var listItem = new ListItem(paragraph);
+                foreach (ListEntryPart part in items[i].Parts)
+                {
+                    if (part.Code != null)
+                    {
+                        listItem.Blocks.Add(BuildCodeBlock(part.Code, part.Language, options));
+                    }
+                    else
+                    {
+                        var more = new Paragraph { Margin = new Thickness(0, 0, 0, 2) };
+                        AppendInlines(more.Inlines, part.Text, options);
+                        listItem.Blocks.Add(more);
+                    }
+                }
+
+                list.ListItems.Add(listItem);
                 i++;
             }
 

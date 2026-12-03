@@ -123,23 +123,47 @@ namespace ClaudeCodeExtension.Tests
         {
             RunOnSta(() =>
             {
-                List<string> whole = Describe(MarkdownFlowRenderer.BuildBlockList(Sample, null));
-                var checkedBoundaries = new HashSet<int>();
-
-                for (int shown = 0; shown <= Sample.Length; shown++)
-                {
-                    int boundary = MarkdownFlowRenderer.FindStableBoundary(Sample.Substring(0, shown), 0);
-                    if (!checkedBoundaries.Add(boundary)) continue;
-
-                    var pieces = new List<Block>();
-                    pieces.AddRange(MarkdownFlowRenderer.BuildBlockList(Sample.Substring(0, boundary), null));
-                    pieces.AddRange(MarkdownFlowRenderer.BuildBlockList(Sample.Substring(boundary), null));
-
-                    CollectionAssert.AreEqual(whole, Describe(pieces), "Split at " + boundary);
-                }
-
-                Assert.IsTrue(checkedBoundaries.Count > 5, "The sample should produce several boundaries.");
+                int boundaries = AssertPiecesRenderLikeTheWhole(Sample);
+                Assert.IsTrue(boundaries > 5, "The sample should produce several boundaries.");
             });
+        }
+
+        /// <summary>A blank line inside a code block nested in a list item is no boundary either.</summary>
+        [TestMethod]
+        public void FenceInAListItemRendersTheSameInPieces()
+        {
+            RunOnSta(() =>
+            {
+                string text = MarkdownFormattingTests.FenceInListItem;
+                string beforeBlank = text.Substring(0, text.IndexOf("\n\n", StringComparison.Ordinal) + 2);
+                Assert.AreEqual(0, MarkdownFlowRenderer.FindStableBoundary(beforeBlank, 0), "the blank line is inside the fence");
+
+                AssertPiecesRenderLikeTheWhole(text);
+            });
+        }
+
+        /// <summary>
+        /// For every prefix of <paramref name="text"/>, renders it split at the boundary found in that
+        /// prefix and compares with the whole render. Returns the number of distinct boundaries checked.
+        /// </summary>
+        private static int AssertPiecesRenderLikeTheWhole(string text)
+        {
+            List<string> whole = Describe(MarkdownFlowRenderer.BuildBlockList(text, null));
+            var checkedBoundaries = new HashSet<int>();
+
+            for (int shown = 0; shown <= text.Length; shown++)
+            {
+                int boundary = MarkdownFlowRenderer.FindStableBoundary(text.Substring(0, shown), 0);
+                if (!checkedBoundaries.Add(boundary)) continue;
+
+                var pieces = new List<Block>();
+                pieces.AddRange(MarkdownFlowRenderer.BuildBlockList(text.Substring(0, boundary), null));
+                pieces.AddRange(MarkdownFlowRenderer.BuildBlockList(text.Substring(boundary), null));
+
+                CollectionAssert.AreEqual(whole, Describe(pieces), "Split at " + boundary);
+            }
+
+            return checkedBoundaries.Count;
         }
 
         /// <summary>

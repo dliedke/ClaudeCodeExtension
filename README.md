@@ -198,6 +198,9 @@ A huge thank you to every developer who took the time to improve this extension 
 
 ## Version History
 
+### Version 322.0
+- Code blocks inside list items now render correctly in the chat, instead of breaking the formatting of the rest of the reply.
+
 ### Version 321.0
 - Fable no longer disappears from the Claude model menus on plans that include it (such as Max) when the usage-credits balance is zero.
 - Thanks to [@lpowca](https://github.com/lpowca) for reporting (#272).
