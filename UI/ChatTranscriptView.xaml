@@ -1424,6 +1424,16 @@
 						        Visibility="Collapsed"
 						        ToolTip="{local:Loc 'Send Prompt to Code Agent'}"
 						        Click="ComposerSendButton_Click"/>
+						<!-- Opt-in (Settings → Native mode → "Show voice typing button"): opens Windows voice
+						     typing (Win+H) on this box. Top of the column so it never covers the ▶ send button. -->
+						<Button x:Name="ComposerVoiceButton" Grid.Column="1"
+						        Style="{StaticResource ComposerSelectorStyle}"
+						        Content="🎤" FontSize="13"
+						        VerticalAlignment="Top"
+						        Margin="4,0,0,0"
+						        Visibility="Collapsed"
+						        ToolTip="{local:Loc 'Voice typing: dictate your prompt with Windows voice typing (Win+H)'}"
+						        Click="ComposerVoiceButton_Click"/>
 					</Grid>
 				</Border>
 

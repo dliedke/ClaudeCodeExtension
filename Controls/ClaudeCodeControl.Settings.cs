@@ -262,6 +262,35 @@ namespace ClaudeCodeVS
         }
 
         /// <summary>
+        /// Shows or hides the 🎤 voice typing button on every open chat (main chat and parallel tabs)
+        /// after <see cref="ClaudeCodeSettings.ShowVoiceTypingButton"/> changes; new chats read it on construction.
+        /// </summary>
+        private void RefreshVoiceTypingButtons()
+        {
+            ThreadHelper.ThrowIfNotOnUIThread();
+
+            try
+            {
+                ChatTranscript?.ApplyVoiceTypingButton();
+
+                List<NativeChatSessionState> sessions;
+                lock (_sessionLock)
+                {
+                    sessions = new List<NativeChatSessionState>(_nativeSessions.Values);
+                }
+
+                foreach (NativeChatSessionState session in sessions)
+                {
+                    session.ChatTranscript?.ApplyVoiceTypingButton();
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"Voice typing button refresh failed: {ex.Message}");
+            }
+        }
+
+        /// <summary>
         /// Reads only <see cref="ClaudeCodeSettings.ChatLanguage"/> straight from the settings file, for
         /// the constructor: the full <see cref="LoadSettings"/> runs after the XAML is already built. The
         /// package also calls it at startup, so command text and restored tool windows come up translated.
@@ -382,6 +411,7 @@ namespace ClaudeCodeVS
                 // Before any chat UI is built: the transcript's XAML reads its text on construction.
                 ApplyChatLanguage();
                 UI.ChatTranscriptView.PlainWorkingStatus = _settings.PlainChatWorkingStatus;
+                UI.ChatTranscriptView.ShowVoiceTypingButton = _settings.ShowVoiceTypingButton;
 
                 double restoredPosition = ResolveRestoredSplitterPosition(_settings.SplitterPosition);
                 if (restoredPosition > 0)

@@ -141,6 +141,7 @@
     <Compile Include="UI\ChatTabStatus.cs" />
     <Compile Include="UI\PromptAttachments.cs" />
     <Compile Include="UI\ImagePreview.cs" />
+    <Compile Include="UI\VoiceTyping.cs" />
     <Compile Include="UI\Loc.cs" />
     <Compile Include="UI\LocExtension.cs" />
     <Compile Include="UI\SessionListPresentation.cs" />

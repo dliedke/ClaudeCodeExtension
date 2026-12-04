@@ -1131,5 +1131,8 @@
   "Auto-pull held back: new commits on {0} change files you have edited locally ({1}). Nothing was pulled; commit or stash your edits and pull when you are ready.": "자동 pull 보류됨: {0}의 새 커밋이 로컬에서 편집한 파일을 변경합니다 ({1}). 아무것도 가져오지 않았습니다. 편집 내용을 커밋하거나 stash한 뒤 준비되면 pull하세요.",
   "Auto-pull held back: new commits on {0} conflict with your local commits ({1}). Nothing was pulled; pull and resolve the merge when you are ready.": "자동 pull 보류됨: {0}의 새 커밋이 로컬 커밋과 충돌합니다 ({1}). 아무것도 가져오지 않았습니다. 준비되면 pull하고 병합을 해결하세요.",
   "Open file links in the default Windows program for:": "다음 파일 형식의 파일 링크를 Windows 기본 프로그램에서 열기:",
-  "File links in the chat to these file types open in their default Windows program instead of Visual Studio, e.g. \".sql, .html, .pdf\". Leave empty to open every file in Visual Studio. Program and script files always open in Visual Studio.": "채팅에서 이 파일 형식에 대한 파일 링크는 Visual Studio 대신 Windows 기본 프로그램에서 열립니다(예: \".sql, .html, .pdf\"). 모든 파일을 Visual Studio에서 열려면 비워 두세요. 프로그램 및 스크립트 파일은 항상 Visual Studio에서 열립니다."
+  "File links in the chat to these file types open in their default Windows program instead of Visual Studio, e.g. \".sql, .html, .pdf\". Leave empty to open every file in Visual Studio. Program and script files always open in Visual Studio.": "채팅에서 이 파일 형식에 대한 파일 링크는 Visual Studio 대신 Windows 기본 프로그램에서 열립니다(예: \".sql, .html, .pdf\"). 모든 파일을 Visual Studio에서 열려면 비워 두세요. 프로그램 및 스크립트 파일은 항상 Visual Studio에서 열립니다.",
+  "Voice typing: dictate your prompt with Windows voice typing (Win+H)": "음성 입력: Windows 음성 입력(Win+H)으로 프롬프트를 받아쓰기합니다",
+  "Show voice typing button (🎤) in the chat": "채팅에 음성 입력 버튼(🎤) 표시",
+  "Adds a microphone button to the chat message box. It opens Windows voice typing (the same as Win+H), so you can dictate your prompt; the text is typed into the message box and nothing is sent until you send it.": "채팅 메시지 상자에 마이크 단추를 추가합니다. Windows 음성 입력(Win+H와 동일)을 열어 프롬프트를 받아쓰기할 수 있습니다. 텍스트는 메시지 상자에 입력되며 직접 보내기 전까지는 아무것도 전송되지 않습니다."
 }

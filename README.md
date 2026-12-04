@@ -198,6 +198,9 @@ A huge thank you to every developer who took the time to improve this extension 
 
 ## Version History
 
+### Version 323.0
+- New opt-in setting *Settings → Native mode → Show voice typing button (🎤) in the chat*: a microphone button in the chat message box opens Windows voice typing so you can dictate your prompt. Off by default.
+
 ### Version 322.0
 - Code blocks inside list items now render correctly in the chat, instead of breaking the formatting of the rest of the reply.
 - Thanks to [@Gh61](https://github.com/Gh61) for this release (#273).

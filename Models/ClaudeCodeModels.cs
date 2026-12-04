@@ -763,6 +763,12 @@ namespace ClaudeCodeVS
         public string ChatLinkExternalFileTypes { get; set; } = string.Empty;
 
         /// <summary>
+        /// Native chat composer: shows a 🎤 button that opens Windows voice typing (Win+H) on the
+        /// prompt box. Off by default (opt-in). The CLI's own voice mode only exists in the terminal.
+        /// </summary>
+        public bool ShowVoiceTypingButton { get; set; }
+
+        /// <summary>
         /// What the welcome card of a new native chat shows beside the agent details: nothing, the tips,
         /// the recent conversations, or both. Default <see cref="WelcomeCardContent.RecentAndTips"/>
         /// (the behavior before the setting existed).

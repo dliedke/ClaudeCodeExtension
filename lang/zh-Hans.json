@@ -1131,5 +1131,8 @@
   "Auto-pull held back: new commits on {0} change files you have edited locally ({1}). Nothing was pulled; commit or stash your edits and pull when you are ready.": "已暂缓自动 pull：{0} 上的新提交修改了你在本地编辑过的文件（{1}）。未拉取任何内容；请提交或 stash 你的修改，准备好后再 pull。",
   "Auto-pull held back: new commits on {0} conflict with your local commits ({1}). Nothing was pulled; pull and resolve the merge when you are ready.": "已暂缓自动 pull：{0} 上的新提交与你的本地提交冲突（{1}）。未拉取任何内容；准备好后请 pull 并解决合并。",
   "Open file links in the default Windows program for:": "对以下类型的文件链接使用 Windows 默认程序打开:",
-  "File links in the chat to these file types open in their default Windows program instead of Visual Studio, e.g. \".sql, .html, .pdf\". Leave empty to open every file in Visual Studio. Program and script files always open in Visual Studio.": "聊天中指向这些文件类型的文件链接将在其 Windows 默认程序中打开，而不是在 Visual Studio 中，例如 \".sql, .html, .pdf\"。留空则所有文件都在 Visual Studio 中打开。程序和脚本文件始终在 Visual Studio 中打开。"
+  "File links in the chat to these file types open in their default Windows program instead of Visual Studio, e.g. \".sql, .html, .pdf\". Leave empty to open every file in Visual Studio. Program and script files always open in Visual Studio.": "聊天中指向这些文件类型的文件链接将在其 Windows 默认程序中打开，而不是在 Visual Studio 中，例如 \".sql, .html, .pdf\"。留空则所有文件都在 Visual Studio 中打开。程序和脚本文件始终在 Visual Studio 中打开。",
+  "Voice typing: dictate your prompt with Windows voice typing (Win+H)": "语音输入：使用 Windows 语音输入 (Win+H) 口述提示",
+  "Show voice typing button (🎤) in the chat": "在聊天中显示语音输入按钮 (🎤)",
+  "Adds a microphone button to the chat message box. It opens Windows voice typing (the same as Win+H), so you can dictate your prompt; the text is typed into the message box and nothing is sent until you send it.": "在聊天消息框中添加一个麦克风按钮。它会打开 Windows 语音输入（与 Win+H 相同），让你口述提示；文本会输入到消息框中，在你发送之前不会发送任何内容。"
 }

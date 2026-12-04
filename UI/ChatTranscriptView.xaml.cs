@@ -90,6 +90,7 @@ namespace ClaudeCodeVS.UI
             InitializeComponent();
             EffortSliderStops.Attach(EffortPopupSlider);
             PromptBulletLists.Attach(ComposerInput);
+            ApplyVoiceTypingButton();
 
             Messages = new ObservableCollection<ChatMessageViewModel>();
             Messages.CollectionChanged += OnMessagesChanged;
@@ -386,6 +387,36 @@ namespace ClaudeCodeVS.UI
         private void ComposerSendButton_Click(object sender, RoutedEventArgs e)
         {
             SendRequested?.Invoke(this, EventArgs.Empty);
+        }
+
+        /// <summary>
+        /// "Show voice typing button" setting (off by default). Shared by every chat, like
+        /// <see cref="PlainWorkingStatus"/>; open chats pick a change up through
+        /// <see cref="ApplyVoiceTypingButton"/>.
+        /// </summary>
+        public static bool ShowVoiceTypingButton { get; set; }
+
+        /// <summary>Shows or hides the 🎤 button to match <see cref="ShowVoiceTypingButton"/>.</summary>
+        public void ApplyVoiceTypingButton()
+        {
+            ComposerVoiceButton.Visibility = ShowVoiceTypingButton ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        /// <summary>
+        /// Focuses the prompt box, then opens Windows voice typing on it. The keystroke waits for the
+        /// focus to settle (Input priority) — voice typing attaches to whichever control owns the
+        /// keyboard focus at the moment its panel opens, and that would otherwise still be the button.
+        /// </summary>
+        private void ComposerVoiceButton_Click(object sender, RoutedEventArgs e)
+        {
+            FocusComposer();
+            Dispatcher.BeginInvoke(new Action(() =>
+            {
+                if (ComposerInput.IsKeyboardFocused)
+                {
+                    VoiceTyping.Start();
+                }
+            }), System.Windows.Threading.DispatcherPriority.Input);
         }
 
         /// <summary>Mirrors the panel's Ctrl+Enter preference. Ignored while <see cref="SendWithEnter"/> is on.</summary>
@@ -1187,6 +1218,7 @@ namespace ClaudeCodeVS.UI
             yield return (ComposerSettingsButton, KnownMonikers.Settings);
             yield return (ComposerSessionHistoryButton, KnownMonikers.History);
             yield return (ComposerSendButton, KnownMonikers.Send);
+            yield return (ComposerVoiceButton, KnownMonikers.MicrophoneTalking);
         }
 
         /// <summary>The Modern icon of a promoted toolbar button, by its <c>ToolbarButton</c> id.</summary>

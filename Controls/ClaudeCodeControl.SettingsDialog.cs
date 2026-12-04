@@ -842,6 +842,12 @@ namespace ClaudeCodeVS
                 _settings.PlainChatWorkingStatus, themeFg);
             nativeDisplaySection.Children.Add(plainWorkingStatusCheck);
 
+            var voiceTypingCheck = MakeCheckBox(
+                L("Show voice typing button (🎤) in the chat"),
+                L("Adds a microphone button to the chat message box. It opens Windows voice typing (the same as Win+H), so you can dictate your prompt; the text is typed into the message box and nothing is sent until you send it."),
+                _settings.ShowVoiceTypingButton, themeFg);
+            nativeDisplaySection.Children.Add(voiceTypingCheck);
+
             // Issue #271: file links of these types open in their default Windows program.
             string externalLinkTypesTip = L("File links in the chat to these file types open in their default Windows program instead of Visual Studio, e.g. \".sql, .html, .pdf\". Leave empty to open every file in Visual Studio. Program and script files always open in Visual Studio.");
             var externalLinkTypesRow = new StackPanel { Orientation = Orientation.Vertical, Margin = new Thickness(4, 4, 0, 4) };
@@ -2000,6 +2006,12 @@ namespace ClaudeCodeVS
             }
             _settings.PlainChatWorkingStatus  = plainWorkingStatusCheck.IsChecked == true;
             UI.ChatTranscriptView.PlainWorkingStatus = _settings.PlainChatWorkingStatus;
+            if (_settings.ShowVoiceTypingButton != (voiceTypingCheck.IsChecked == true))
+            {
+                _settings.ShowVoiceTypingButton = voiceTypingCheck.IsChecked == true;
+                UI.ChatTranscriptView.ShowVoiceTypingButton = _settings.ShowVoiceTypingButton;
+                RefreshVoiceTypingButtons();
+            }
             _settings.ChatLinkExternalFileTypes = (externalLinkTypesBox.Text ?? string.Empty).Trim();
 
             // Open chats switch at once: their XAML captions follow on their own, the rest is redone here.
