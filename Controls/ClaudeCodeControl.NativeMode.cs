@@ -1209,7 +1209,35 @@ namespace ClaudeCodeVS
                 return "yolo";
             }
 
+            // The mode picked in the composer's "Mode" selector (OpenCode's primary agents), so a
+            // relaunch — a model switch the agent could not take live, a provider round trip — keeps
+            // the agent the user chose. Devin and Qwen Code have no such selector: their modes are
+            // their permission levels, driven by the Permissions selector above.
+            if (!IsAcpPermissionModeProvider(provider))
+            {
+                string picked = session != null ? session.AcpModeId : _nativeAcpModeId;
+                if (!string.IsNullOrWhiteSpace(picked))
+                {
+                    return picked;
+                }
+            }
+
             return string.Empty;
+        }
+
+        /// <summary>
+        /// Mode picked in the panel/default chat's "Mode" selector; the parallel tabs keep theirs in
+        /// <see cref="NativeChatSessionState.AcpModeId"/>. In memory only, like the tab's other picks.
+        /// </summary>
+        private string _nativeAcpModeId;
+
+        /// <summary>
+        /// Agents whose ACP modes are their permission levels (Devin, Qwen Code). Those modes are set
+        /// through the Permissions selector, so the composer's "Mode" selector is not shown for them.
+        /// </summary>
+        private static bool IsAcpPermissionModeProvider(AiProvider? provider)
+        {
+            return provider == AiProvider.Devin || provider == AiProvider.DevinNative || provider == AiProvider.QwenCode;
         }
 
         /// <summary>
@@ -2487,6 +2515,9 @@ namespace ClaudeCodeVS
                     SyncClaudeTranscript(session.SelectedProvider, agentEvent.SessionId ?? session.AgentSession?.SessionId,
                         agentEvent.Kind, () => UpdateSessionTabCaption(session));
                     RecordOpenChatTabs();
+                    // An ACP agent's modes (OpenCode's primary agents) are only known once it is up.
+                    if (session.AgentSession is AcpSession)
+                        UpdateChatComposerState(session);
                     break;
 
                 case AgentEventKind.AssistantText:
@@ -2575,6 +2606,9 @@ namespace ClaudeCodeVS
                     SyncClaudeTranscript(_currentRunningProvider ?? _settings.SelectedProvider,
                         agentEvent.SessionId ?? _agentSession?.SessionId, agentEvent.Kind, UpdateChatTabCaption);
                     RecordOpenChatTabs();
+                    // An ACP agent's modes (OpenCode's primary agents) are only known once it is up.
+                    if (_agentSession is AcpSession)
+                        UpdateChatComposerState();
                     break;
 
                 case AgentEventKind.AssistantText:

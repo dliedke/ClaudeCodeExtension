@@ -1134,5 +1134,9 @@
   "File links in the chat to these file types open in their default Windows program instead of Visual Studio, e.g. \".sql, .html, .pdf\". Leave empty to open every file in Visual Studio. Program and script files always open in Visual Studio.": "Tautan file di obrolan ke jenis file ini dibuka di program default Windows-nya, bukan di Visual Studio, mis. \".sql, .html, .pdf\". Biarkan kosong untuk membuka setiap file di Visual Studio. File program dan skrip selalu dibuka di Visual Studio.",
   "Voice typing: dictate your prompt with Windows voice typing (Win+H)": "Pengetikan suara: diktekan prompt Anda dengan pengetikan suara Windows (Win+H)",
   "Show voice typing button (🎤) in the chat": "Tampilkan tombol pengetikan suara (🎤) di chat",
-  "Adds a microphone button to the chat message box. It opens Windows voice typing (the same as Win+H), so you can dictate your prompt; the text is typed into the message box and nothing is sent until you send it.": "Menambahkan tombol mikrofon ke kotak pesan chat. Tombol ini membuka pengetikan suara Windows (sama seperti Win+H), sehingga Anda dapat mendiktekan prompt; teks diketik ke kotak pesan dan tidak ada yang dikirim sampai Anda mengirimnya."
+  "Adds a microphone button to the chat message box. It opens Windows voice typing (the same as Win+H), so you can dictate your prompt; the text is typed into the message box and nothing is sent until you send it.": "Menambahkan tombol mikrofon ke kotak pesan chat. Tombol ini membuka pengetikan suara Windows (sama seperti Win+H), sehingga Anda dapat mendiktekan prompt; teks diketik ke kotak pesan dan tidak ada yang dikirim sampai Anda mengirimnya.",
+  "Mode": "Mode",
+  "Mode ▾": "Mode ▾",
+  "Change the agent mode": "Ubah mode agen",
+  "Could not switch to the \"{0}\" mode.": "Tidak dapat beralih ke mode \"{0}\"."
 }

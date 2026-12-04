@@ -1134,5 +1134,9 @@
   "File links in the chat to these file types open in their default Windows program instead of Visual Studio, e.g. \".sql, .html, .pdf\". Leave empty to open every file in Visual Studio. Program and script files always open in Visual Studio.": "Liên kết tệp trong trò chuyện tới các loại tệp này sẽ mở bằng chương trình mặc định của Windows thay vì Visual Studio, ví dụ \".sql, .html, .pdf\". Để trống để mở mọi tệp trong Visual Studio. Tệp chương trình và tệp script luôn mở trong Visual Studio.",
   "Voice typing: dictate your prompt with Windows voice typing (Win+H)": "Nhập bằng giọng nói: đọc prompt của bạn bằng tính năng nhập bằng giọng nói của Windows (Win+H)",
   "Show voice typing button (🎤) in the chat": "Hiển thị nút nhập bằng giọng nói (🎤) trong chat",
-  "Adds a microphone button to the chat message box. It opens Windows voice typing (the same as Win+H), so you can dictate your prompt; the text is typed into the message box and nothing is sent until you send it.": "Thêm nút micrô vào hộp tin nhắn chat. Nút này mở tính năng nhập bằng giọng nói của Windows (giống Win+H) để bạn đọc prompt; văn bản được nhập vào hộp tin nhắn và không có gì được gửi cho đến khi bạn gửi."
+  "Adds a microphone button to the chat message box. It opens Windows voice typing (the same as Win+H), so you can dictate your prompt; the text is typed into the message box and nothing is sent until you send it.": "Thêm nút micrô vào hộp tin nhắn chat. Nút này mở tính năng nhập bằng giọng nói của Windows (giống Win+H) để bạn đọc prompt; văn bản được nhập vào hộp tin nhắn và không có gì được gửi cho đến khi bạn gửi.",
+  "Mode": "Chế độ",
+  "Mode ▾": "Chế độ ▾",
+  "Change the agent mode": "Đổi chế độ của tác tử",
+  "Could not switch to the \"{0}\" mode.": "Không thể chuyển sang chế độ \"{0}\"."
 }

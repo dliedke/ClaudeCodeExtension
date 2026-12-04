@@ -1134,5 +1134,9 @@
   "File links in the chat to these file types open in their default Windows program instead of Visual Studio, e.g. \".sql, .html, .pdf\". Leave empty to open every file in Visual Studio. Program and script files always open in Visual Studio.": "تُفتح روابط الملفات في الدردشة لأنواع الملفات هذه في برنامج Windows الافتراضي الخاص بها بدلاً من Visual Studio، مثل \".sql, .html, .pdf\". اتركه فارغًا لفتح كل ملف في Visual Studio. تُفتح ملفات البرامج والبرامج النصية دائمًا في Visual Studio.",
   "Voice typing: dictate your prompt with Windows voice typing (Win+H)": "الكتابة الصوتية: أملِ طلبك باستخدام الكتابة الصوتية في Windows (Win+H)",
   "Show voice typing button (🎤) in the chat": "إظهار زر الكتابة الصوتية (🎤) في الدردشة",
-  "Adds a microphone button to the chat message box. It opens Windows voice typing (the same as Win+H), so you can dictate your prompt; the text is typed into the message box and nothing is sent until you send it.": "يضيف زر ميكروفون إلى مربع رسالة الدردشة. يفتح الكتابة الصوتية في Windows (مثل Win+H)، لتتمكن من إملاء طلبك؛ يُكتب النص في مربع الرسالة ولا يُرسل شيء حتى ترسله أنت."
+  "Adds a microphone button to the chat message box. It opens Windows voice typing (the same as Win+H), so you can dictate your prompt; the text is typed into the message box and nothing is sent until you send it.": "يضيف زر ميكروفون إلى مربع رسالة الدردشة. يفتح الكتابة الصوتية في Windows (مثل Win+H)، لتتمكن من إملاء طلبك؛ يُكتب النص في مربع الرسالة ولا يُرسل شيء حتى ترسله أنت.",
+  "Mode": "الوضع",
+  "Mode ▾": "الوضع ▾",
+  "Change the agent mode": "تغيير وضع الوكيل",
+  "Could not switch to the \"{0}\" mode.": "تعذر التبديل إلى الوضع \"{0}\"."
 }

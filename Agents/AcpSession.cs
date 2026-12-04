@@ -77,6 +77,20 @@ namespace ClaudeCodeVS.Agents
         /// </summary>
         private JToken _thoughtLevelOption;
 
+        /// <summary>
+        /// The session modes the agent offers (OpenCode lists its primary agents here), the one in
+        /// use, and whether they came from the v1 <c>modes</c> field (switched with
+        /// <c>session/set_mode</c>) or from a v2 <c>configOptions</c> entry (switched with
+        /// <c>session/set_config_option</c>, id in <see cref="_modeConfigId"/>). Replaced as a whole
+        /// under <see cref="_modeLock"/>: the reader thread updates them from notifications while the
+        /// UI thread reads them.
+        /// </summary>
+        private readonly object _modeLock = new object();
+        private IReadOnlyList<AcpModeOption> _modes = new AcpModeOption[0];
+        private string _currentModeId = string.Empty;
+        private string _modeConfigId;
+        private bool _hasV1Modes;
+
         private long _nextRequestId;
 
         /// <summary>
@@ -394,42 +408,206 @@ namespace ClaudeCodeVS.Agents
         /// </summary>
         private async Task TrySetModeAsync(JToken session, CancellationToken cancellationToken)
         {
+            UpdateModes(session);
+
             if (string.IsNullOrWhiteSpace(_options.ModeId))
             {
                 return;
             }
 
-            var available = session?["modes"]?["availableModes"] as JArray;
-            if (available != null)
+            IReadOnlyList<AcpModeOption> modes = AvailableModes;
+            if (modes.Count > 0 && !modes.Any(m => string.Equals(m.Id, _options.ModeId, StringComparison.OrdinalIgnoreCase)))
             {
-                bool offered = false;
-                foreach (JToken mode in available)
-                {
-                    if (string.Equals(mode?["id"]?.ToString(), _options.ModeId, StringComparison.OrdinalIgnoreCase))
-                    {
-                        offered = true;
-                        break;
-                    }
-                }
+                Debug.WriteLine($"ACP: {_options.DisplayName} does not offer mode '{_options.ModeId}'; keeping its default.");
+                return;
+            }
 
-                if (!offered)
-                {
-                    Debug.WriteLine($"ACP: {_options.DisplayName} does not offer mode '{_options.ModeId}'; keeping its default.");
-                    return;
-                }
+            await ApplyModeAsync(_options.ModeId, cancellationToken);
+        }
+
+        /// <summary>The session modes the agent offers — OpenCode's primary agents — or an empty list.</summary>
+        public IReadOnlyList<AcpModeOption> AvailableModes
+        {
+            get { lock (_modeLock) { return _modes; } }
+        }
+
+        /// <summary>Id of the session mode in use, or empty when the agent reports none.</summary>
+        public string CurrentModeId
+        {
+            get { lock (_modeLock) { return _currentModeId; } }
+        }
+
+        /// <summary>
+        /// Switches the running session to another of <see cref="AvailableModes"/>. Returns false when
+        /// the agent does not offer that mode or refuses the switch.
+        /// </summary>
+        public async Task<bool> SetModeAsync(string modeId, CancellationToken cancellationToken)
+        {
+            if (_disposed || _host == null || string.IsNullOrEmpty(SessionId) || string.IsNullOrWhiteSpace(modeId))
+            {
+                return false;
+            }
+
+            if (!AvailableModes.Any(m => string.Equals(m.Id, modeId, StringComparison.OrdinalIgnoreCase)))
+            {
+                return false;
+            }
+
+            return await ApplyModeAsync(modeId, cancellationToken);
+        }
+
+        /// <summary>
+        /// Sends the mode switch the way the agent published its modes: <c>session/set_mode</c> whenever
+        /// it sent the v1 <c>modes</c> field (keeps Devin and Qwen Code on the call they always got),
+        /// otherwise the v2 <c>session/set_config_option</c> on its mode option. OpenCode 2.2.5 only
+        /// publishes the latter, although it still answers <c>set_mode</c> too (measured).
+        /// </summary>
+        private async Task<bool> ApplyModeAsync(string modeId, CancellationToken cancellationToken)
+        {
+            string configId;
+            bool hasV1Modes;
+            lock (_modeLock)
+            {
+                configId = _modeConfigId;
+                hasV1Modes = _hasV1Modes;
             }
 
             try
             {
-                await RequestAsync("session/set_mode", new JObject
+                if (configId != null && !hasV1Modes)
                 {
-                    ["sessionId"] = SessionId,
-                    ["modeId"] = _options.ModeId
-                }, cancellationToken);
+                    JToken result = await RequestAsync("session/set_config_option", new JObject
+                    {
+                        ["sessionId"] = SessionId,
+                        ["configId"] = configId,
+                        ["value"] = modeId
+                    }, cancellationToken);
+
+                    // The answer carries the whole updated option list; when it does not, the switch
+                    // was accepted all the same.
+                    if (result?["configOptions"] is JArray)
+                    {
+                        UpdateModes(result);
+                    }
+                    else
+                    {
+                        lock (_modeLock) { _currentModeId = modeId; }
+                    }
+                }
+                else
+                {
+                    await RequestAsync("session/set_mode", new JObject
+                    {
+                        ["sessionId"] = SessionId,
+                        ["modeId"] = modeId
+                    }, cancellationToken);
+
+                    lock (_modeLock) { _currentModeId = modeId; }
+                }
+
+                Log($"mode set to '{modeId}'");
+                return true;
             }
             catch (Exception ex)
             {
-                Debug.WriteLine($"ACP: could not set mode '{_options.ModeId}': {ex.Message}");
+                Debug.WriteLine($"ACP: could not set mode '{modeId}': {ex.Message}");
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// Refreshes the mode list from a <c>session/new</c> / <c>session/load</c> result or a
+        /// <c>config_option_update</c> notification. A payload that carries no modes leaves the current
+        /// list alone, since notifications about other options must not wipe it.
+        /// </summary>
+        private void UpdateModes(JToken payload)
+        {
+            AcpModeSet set = ReadModes(payload);
+            if (set == null) return;
+
+            lock (_modeLock)
+            {
+                _modes = set.Modes;
+                _currentModeId = set.CurrentModeId;
+                _modeConfigId = set.ConfigId;
+
+                // Sticky: a later config_option_update never repeats the v1 field, and the agent that
+                // published it still expects set_mode.
+                _hasV1Modes |= set.HasV1Modes;
+            }
+        }
+
+        /// <summary>
+        /// Reads the session modes out of a payload carrying <c>configOptions</c> and/or <c>modes</c>.
+        /// The v2 mode option (id or category <c>mode</c>) wins when both are present, as the ACP spec
+        /// asks of clients; the v1 <c>modes.availableModes</c> list is the fallback. Grouped option
+        /// lists are flattened. Returns null when the payload has no modes at all.
+        /// </summary>
+        internal static AcpModeSet ReadModes(JToken payload)
+        {
+            if (payload == null || payload.Type != JTokenType.Object) return null;
+
+            JToken v1 = payload["modes"];
+            bool hasV1 = v1 is JObject;
+
+            JToken option = FindConfigOption(payload["configOptions"], "mode");
+            if (option != null)
+            {
+                var modes = new List<AcpModeOption>();
+                CollectModeOptions(option["options"] as JArray, modes);
+
+                return new AcpModeSet
+                {
+                    Modes = modes,
+                    CurrentModeId = option["currentValue"]?.ToString() ?? string.Empty,
+                    ConfigId = option["id"]?.ToString() ?? "mode",
+                    HasV1Modes = hasV1
+                };
+            }
+
+            if (hasV1)
+            {
+                var modes = new List<AcpModeOption>();
+                var available = v1["availableModes"] as JArray;
+                if (available != null)
+                {
+                    foreach (JToken mode in available)
+                    {
+                        string id = mode?["id"]?.ToString();
+                        if (string.IsNullOrEmpty(id)) continue;
+                        modes.Add(new AcpModeOption(id, mode["name"]?.ToString(), mode["description"]?.ToString()));
+                    }
+                }
+
+                return new AcpModeSet
+                {
+                    Modes = modes,
+                    CurrentModeId = v1["currentModeId"]?.ToString() ?? string.Empty,
+                    ConfigId = null,
+                    HasV1Modes = true
+                };
+            }
+
+            return null;
+        }
+
+        private static void CollectModeOptions(JArray options, List<AcpModeOption> into)
+        {
+            if (options == null) return;
+
+            foreach (JToken entry in options)
+            {
+                // A group ({group, name, options: [...]}) rather than a value.
+                if (entry?["options"] is JArray nested)
+                {
+                    CollectModeOptions(nested, into);
+                    continue;
+                }
+
+                string value = entry?["value"]?.ToString();
+                if (string.IsNullOrEmpty(value)) continue;
+
+                into.Add(new AcpModeOption(value, entry["name"]?.ToString(), entry["description"]?.ToString()));
             }
         }
 
@@ -911,9 +1089,22 @@ namespace ClaudeCodeVS.Agents
                     HandleToolCallUpdate(update);
                     break;
 
+                case "current_mode_update":
+                    // The agent switched modes on its own (v1); keeps the composer's caption honest.
+                    string modeId = update["currentModeId"]?.ToString();
+                    if (!string.IsNullOrEmpty(modeId))
+                    {
+                        lock (_modeLock) { _currentModeId = modeId; }
+                    }
+                    break;
+
+                case "config_option_update":
+                    UpdateModes(update);
+                    break;
+
                 default:
-                    // plan / available_commands_update / current_mode_update / usage_update and
-                    // vendor extensions: inventory chatter with no place in the transcript.
+                    // plan / available_commands_update / usage_update and vendor extensions:
+                    // inventory chatter with no place in the transcript.
                     break;
             }
         }
@@ -1458,6 +1649,39 @@ namespace ClaudeCodeVS.Agents
                 }
             }
         }
+    }
+
+    /// <summary>One session mode an ACP agent offers — for OpenCode, one of its primary agents.</summary>
+    public sealed class AcpModeOption
+    {
+        public AcpModeOption(string id, string name, string description)
+        {
+            Id = id ?? string.Empty;
+            Name = string.IsNullOrWhiteSpace(name) ? Id : name;
+            Description = description?.Trim() ?? string.Empty;
+        }
+
+        /// <summary>What the agent is told to switch to.</summary>
+        public string Id { get; }
+
+        /// <summary>What the menu shows; the id when the agent gives no name.</summary>
+        public string Name { get; }
+
+        /// <summary>The agent's own description, shown as the menu entry's tooltip. May be empty.</summary>
+        public string Description { get; }
+    }
+
+    /// <summary>The modes read from one ACP payload, and how they are switched.</summary>
+    internal sealed class AcpModeSet
+    {
+        public IReadOnlyList<AcpModeOption> Modes { get; set; }
+        public string CurrentModeId { get; set; }
+
+        /// <summary>The v2 config option's id, or null when the modes came from the v1 field only.</summary>
+        public string ConfigId { get; set; }
+
+        /// <summary>True when the payload carried the v1 <c>modes</c> field.</summary>
+        public bool HasV1Modes { get; set; }
     }
 
     internal static class AcpTaskExtensions

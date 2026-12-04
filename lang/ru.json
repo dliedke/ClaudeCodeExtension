@@ -1134,5 +1134,9 @@
   "File links in the chat to these file types open in their default Windows program instead of Visual Studio, e.g. \".sql, .html, .pdf\". Leave empty to open every file in Visual Studio. Program and script files always open in Visual Studio.": "Ссылки в чате на файлы этих типов открываются в программе Windows по умолчанию, а не в Visual Studio, например \".sql, .html, .pdf\". Оставьте пустым, чтобы открывать все файлы в Visual Studio. Файлы программ и скриптов всегда открываются в Visual Studio.",
   "Voice typing: dictate your prompt with Windows voice typing (Win+H)": "Голосовой ввод: продиктуйте запрос с помощью голосового ввода Windows (Win+H)",
   "Show voice typing button (🎤) in the chat": "Показывать кнопку голосового ввода (🎤) в чате",
-  "Adds a microphone button to the chat message box. It opens Windows voice typing (the same as Win+H), so you can dictate your prompt; the text is typed into the message box and nothing is sent until you send it.": "Добавляет кнопку микрофона в поле сообщения чата. Она открывает голосовой ввод Windows (как Win+H), чтобы вы могли продиктовать запрос; текст вводится в поле сообщения, и ничего не отправляется, пока вы сами его не отправите."
+  "Adds a microphone button to the chat message box. It opens Windows voice typing (the same as Win+H), so you can dictate your prompt; the text is typed into the message box and nothing is sent until you send it.": "Добавляет кнопку микрофона в поле сообщения чата. Она открывает голосовой ввод Windows (как Win+H), чтобы вы могли продиктовать запрос; текст вводится в поле сообщения, и ничего не отправляется, пока вы сами его не отправите.",
+  "Mode": "Режим",
+  "Mode ▾": "Режим ▾",
+  "Change the agent mode": "Изменить режим агента",
+  "Could not switch to the \"{0}\" mode.": "Не удалось переключиться в режим \"{0}\"."
 }

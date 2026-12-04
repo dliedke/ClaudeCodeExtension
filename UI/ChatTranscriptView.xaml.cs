@@ -638,6 +638,20 @@ namespace ClaudeCodeVS.UI
         }
 
         /// <summary>
+        /// Shows or hides the session-mode selector (an ACP agent's modes — OpenCode's primary agents)
+        /// and sets its caption to the mode in use. Kept apart from <see cref="SetSelectorLabels"/> and
+        /// <see cref="SetSelectorAvailability"/> because only an ACP session that lists modes has one.
+        /// </summary>
+        public void SetModeSelector(string label, bool visible)
+        {
+            _modeLabel = string.IsNullOrWhiteSpace(label) ? L("Mode") : label;
+            ComposerModeButton.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+
+            ApplyComposerDensity(_composerDensity);
+            RefreshComposerDensity();
+        }
+
+        /// <summary>
         /// The composer button a selector's menu should hang off, or null when there is nothing to hang
         /// it on — native mode is off (<see cref="ComposerMode.Hidden"/>) or that particular selector
         /// does not apply to the running agent. Resolves in <see cref="ComposerMode.ActionsOnly"/> too,
@@ -657,6 +671,7 @@ namespace ClaudeCodeVS.UI
                 case ChatSelector.Provider: button = ComposerProviderButton; break;
                 case ChatSelector.Model: button = ComposerModelButton; break;
                 case ChatSelector.Effort: button = ComposerEffortButton; break;
+                case ChatSelector.Mode: button = ComposerModeButton; break;
                 default: button = ComposerPermissionButton; break;
             }
 
@@ -720,6 +735,7 @@ namespace ClaudeCodeVS.UI
         private string _modelLabel = L("Model");
         private string _effortLabel = L("Effort");
         private string _permissionLabel = L("Permissions");
+        private string _modeLabel = L("Mode");
 
         // No vertical padding, matching ComposerSelectorStyle: the buttons are a fixed 22 tall, and
         // padding there only shrinks the content slot below the glyph's own line height — which WPF
@@ -843,6 +859,7 @@ namespace ClaudeCodeVS.UI
             ApplySelectorCaption(ComposerModelButton, _modelLabel, L("Change the model"), full, maxChars);
             ApplySelectorCaption(ComposerEffortButton, _effortLabel, L("Change the effort level"), full, maxChars);
             ApplySelectorCaption(ComposerPermissionButton, _permissionLabel, L("Change how tool permissions are handled"), full, maxChars);
+            ApplySelectorCaption(ComposerModeButton, _modeLabel, L("Change the agent mode"), full, maxChars);
 
             Thickness padding = full ? _composerFullPadding : _composerTightPadding;
             ComposerOverflowButton.Padding = padding;
@@ -855,6 +872,7 @@ namespace ClaudeCodeVS.UI
             ComposerModelButton.Padding = padding;
             ComposerEffortButton.Padding = padding;
             ComposerPermissionButton.Padding = padding;
+            ComposerModeButton.Padding = padding;
 
             // The five session actions are the only controls here with an equivalent elsewhere in the
             // UI (the ⋯ menu, the tab's own context menu), which is why they are what gives way before
@@ -2443,6 +2461,11 @@ namespace ClaudeCodeVS.UI
             SelectorClicked?.Invoke(this, ChatSelector.Permission);
         }
 
+        private void ComposerModeButton_Click(object sender, RoutedEventArgs e)
+        {
+            SelectorClicked?.Invoke(this, ChatSelector.Mode);
+        }
+
         private void ComposerSettingsButton_Click(object sender, RoutedEventArgs e)
         {
             ConfigMenuClicked?.Invoke(this, ChatConfigMenu.Settings);
@@ -3343,7 +3366,10 @@ namespace ClaudeCodeVS.UI
         Provider,
         Model,
         Effort,
-        Permission
+        Permission,
+
+        /// <summary>The session mode of an ACP agent (OpenCode's primary agents).</summary>
+        Mode
     }
 
     /// <summary>Which of the composer's mirrored config menus the user clicked.</summary>

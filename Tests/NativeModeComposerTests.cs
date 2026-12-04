@@ -566,7 +566,7 @@ namespace ClaudeCodeExtension.Tests
             {
                 "ComposerOverflowButton", "ComposerClearButton", "ComposerNewChatButton",
                 "ComposerRenameSessionButton", "ComposerColorButton", "ComposerProviderButton",
-                "ComposerModelButton", "ComposerEffortButton", "ComposerPermissionButton"
+                "ComposerModelButton", "ComposerEffortButton", "ComposerPermissionButton", "ComposerModeButton"
             })
             {
                 int idx = xaml.IndexOf($"x:Name=\"{essential}\"", System.StringComparison.Ordinal);

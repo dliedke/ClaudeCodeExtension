@@ -1832,6 +1832,8 @@ namespace ClaudeCodeVS
                 effort: isClaude || isCodex,
                 permission: GetChatPermissionLabel(provider) != null);
 
+            UpdateChatModeSelector(transcript, _agentSession, provider);
+
             if (isCodex)
             {
                 transcript.SetEffortStopLabels(GetChatCodexReasoningStopLabels());
@@ -1899,6 +1901,8 @@ namespace ClaudeCodeVS
                 model: isClaude || ProviderHasModelCatalog(provider),
                 effort: isClaude || isCodex,
                 permission: permissionLabel != null);
+
+            UpdateChatModeSelector(transcript, session.AgentSession, provider);
 
             if (isCodex)
             {
@@ -4555,6 +4559,7 @@ namespace ClaudeCodeVS
                 {
                     case ChatSelector.Provider: menu = BuildChatProviderMenu(owner); break;
                     case ChatSelector.Model: menu = BuildChatModelMenu(owner); break;
+                    case ChatSelector.Mode: menu = BuildChatModeMenu(owner); break;
                     default: menu = BuildChatPermissionMenu(owner); break;
                 }
             }
@@ -4566,6 +4571,7 @@ namespace ClaudeCodeVS
                 {
                     case ChatSelector.Provider: menu = BuildChatProviderMenu(); break;
                     case ChatSelector.Model: menu = BuildChatModelMenu(); break;
+                    case ChatSelector.Mode: menu = BuildChatModeMenu(null); break;
                     default: menu = BuildChatPermissionMenu(); break;
                 }
             }
@@ -5174,6 +5180,117 @@ namespace ClaudeCodeVS
                 delegate { ThreadHelper.ThrowIfNotOnUIThread(); OnChatPermissionSelectedForSession(session, true); });
 
             return menu;
+        }
+
+        #endregion
+
+        #region Session Mode Selector
+
+        /// <summary>
+        /// Shows the composer's "Mode" selector when the tab's running agent is an ACP session that
+        /// lists at least two modes — OpenCode's primary agents (build, plan and the user's own) — and
+        /// captions it with the mode in use. Hidden for Devin and Qwen Code, whose modes are their
+        /// permission levels and already have the Permissions selector.
+        /// </summary>
+        private void UpdateChatModeSelector(ChatTranscriptView transcript, IAgentSession agentSession, AiProvider? provider)
+        {
+            if (transcript == null)
+                return;
+
+            var acp = agentSession as AcpSession;
+            IReadOnlyList<AcpModeOption> modes = acp?.AvailableModes;
+            bool visible = modes != null && modes.Count > 1 && !IsAcpPermissionModeProvider(provider);
+
+            string label = null;
+            if (visible)
+            {
+                string current = acp.CurrentModeId;
+                AcpModeOption match = modes.FirstOrDefault(m => string.Equals(m.Id, current, StringComparison.OrdinalIgnoreCase));
+                label = match?.Name ?? (string.IsNullOrEmpty(current) ? null : current);
+            }
+
+            transcript.SetModeSelector(label, visible);
+        }
+
+        /// <summary>
+        /// The "Mode" selector's menu: every mode the running agent lists, the current one checked,
+        /// the agent's own description as the tooltip. <paramref name="owner"/> is the parallel tab, or
+        /// null for the panel/default chat.
+        /// </summary>
+        private ContextMenu BuildChatModeMenu(NativeChatSessionState owner)
+        {
+            ContextMenu menu = CreateComposerMenu();
+
+            var acp = (owner != null ? owner.AgentSession : _agentSession) as AcpSession;
+            if (acp == null)
+                return menu;
+
+            string current = acp.CurrentModeId;
+            foreach (AcpModeOption mode in acp.AvailableModes)
+            {
+                AcpModeOption picked = mode;
+                MenuItem item = AddComposerMenuItem(menu, mode.Name,
+                    string.Equals(mode.Id, current, StringComparison.OrdinalIgnoreCase),
+                    delegate { ThreadHelper.ThrowIfNotOnUIThread(); OnChatModeSelected(owner, acp, picked); });
+
+                if (!string.IsNullOrEmpty(mode.Description))
+                {
+                    item.ToolTip = mode.Description;
+                }
+            }
+
+            return menu;
+        }
+
+        /// <summary>
+        /// Switches the running session to the picked mode — no relaunch, the conversation and its
+        /// cache stay as they are — and remembers it so a later relaunch of this tab keeps it.
+        /// </summary>
+        private void OnChatModeSelected(NativeChatSessionState owner, AcpSession acp, AcpModeOption mode)
+        {
+            ThreadHelper.ThrowIfNotOnUIThread();
+
+            if (acp == null || mode == null || string.Equals(acp.CurrentModeId, mode.Id, StringComparison.OrdinalIgnoreCase))
+                return;
+
+#pragma warning disable VSSDK007, VSTHRD110
+            ThreadHelper.JoinableTaskFactory.RunAsync(async () =>
+            {
+                bool switched;
+                try
+                {
+                    switched = await acp.SetModeAsync(mode.Id, CancellationToken.None);
+                }
+                catch (Exception ex)
+                {
+                    Debug.WriteLine($"Native chat: switching the session mode failed: {ex.Message}");
+                    switched = false;
+                }
+
+                await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
+
+                if (switched)
+                {
+                    if (owner != null)
+                        owner.AcpModeId = mode.Id;
+                    else
+                        _nativeAcpModeId = mode.Id;
+                }
+                else
+                {
+                    string message = string.Format(L("Could not switch to the \"{0}\" mode."), mode.Name);
+                    if (owner != null)
+                        AddNativeMessageToSession(owner, ChatMessageKind.Error, message);
+                    else
+                        AddNativeMessage(ChatMessageKind.Error, message);
+                }
+
+                if (owner != null)
+                    UpdateChatComposerState(owner);
+                else
+                    UpdateChatComposerState();
+            }).FileAndForget("claudecode/nativechat/setmode");
+#pragma warning restore VSSDK007, VSTHRD110
         }
 
         #endregion

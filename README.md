@@ -198,6 +198,9 @@ A huge thank you to every developer who took the time to improve this extension 
 
 ## Version History
 
+### Version 324.0
+- OpenCode in native mode: a new *Mode* selector in the chat lists OpenCode's agents (Build, Plan and your own custom agents) and switches between them in the running session, without a restart. It also appears for other ACP agents that offer modes.
+
 ### Version 323.0
 - New opt-in setting *Settings → Native mode → Show voice typing button (🎤) in the chat*: a microphone button in the chat message box opens Windows voice typing so you can dictate your prompt. Off by default.
 

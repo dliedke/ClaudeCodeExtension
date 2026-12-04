@@ -1134,5 +1134,9 @@
   "File links in the chat to these file types open in their default Windows program instead of Visual Studio, e.g. \".sql, .html, .pdf\". Leave empty to open every file in Visual Studio. Program and script files always open in Visual Studio.": "Linki w czacie do plików tych typów otwierają się w ich domyślnym programie Windows zamiast w Visual Studio, np. \".sql, .html, .pdf\". Pozostaw puste, aby otwierać każdy plik w Visual Studio. Pliki programów i skryptów zawsze otwierają się w Visual Studio.",
   "Voice typing: dictate your prompt with Windows voice typing (Win+H)": "Pisanie głosowe: podyktuj prompt za pomocą pisania głosowego Windows (Win+H)",
   "Show voice typing button (🎤) in the chat": "Pokaż przycisk pisania głosowego (🎤) w czacie",
-  "Adds a microphone button to the chat message box. It opens Windows voice typing (the same as Win+H), so you can dictate your prompt; the text is typed into the message box and nothing is sent until you send it.": "Dodaje przycisk mikrofonu do pola wiadomości czatu. Otwiera pisanie głosowe Windows (tak jak Win+H), aby można było podyktować prompt; tekst jest wpisywany do pola wiadomości i nic nie zostanie wysłane, dopóki go nie wyślesz."
+  "Adds a microphone button to the chat message box. It opens Windows voice typing (the same as Win+H), so you can dictate your prompt; the text is typed into the message box and nothing is sent until you send it.": "Dodaje przycisk mikrofonu do pola wiadomości czatu. Otwiera pisanie głosowe Windows (tak jak Win+H), aby można było podyktować prompt; tekst jest wpisywany do pola wiadomości i nic nie zostanie wysłane, dopóki go nie wyślesz.",
+  "Mode": "Tryb",
+  "Mode ▾": "Tryb ▾",
+  "Change the agent mode": "Zmień tryb agenta",
+  "Could not switch to the \"{0}\" mode.": "Nie można przełączyć na tryb \"{0}\"."
 }

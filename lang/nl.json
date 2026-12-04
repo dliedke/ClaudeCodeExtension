@@ -1134,5 +1134,9 @@
   "File links in the chat to these file types open in their default Windows program instead of Visual Studio, e.g. \".sql, .html, .pdf\". Leave empty to open every file in Visual Studio. Program and script files always open in Visual Studio.": "Bestandskoppelingen in de chat naar deze bestandstypen openen in hun standaardprogramma van Windows in plaats van Visual Studio, bijv. \".sql, .html, .pdf\". Laat leeg om elk bestand in Visual Studio te openen. Programma- en scriptbestanden openen altijd in Visual Studio.",
   "Voice typing: dictate your prompt with Windows voice typing (Win+H)": "Spraakgestuurd typen: dicteer je prompt met spraakgestuurd typen van Windows (Win+H)",
   "Show voice typing button (🎤) in the chat": "Knop voor spraakgestuurd typen (🎤) in de chat tonen",
-  "Adds a microphone button to the chat message box. It opens Windows voice typing (the same as Win+H), so you can dictate your prompt; the text is typed into the message box and nothing is sent until you send it.": "Voegt een microfoonknop toe aan het berichtvak van de chat. Deze opent spraakgestuurd typen van Windows (hetzelfde als Win+H), zodat je je prompt kunt dicteren; de tekst wordt in het berichtvak getypt en er wordt niets verzonden totdat je het zelf verzendt."
+  "Adds a microphone button to the chat message box. It opens Windows voice typing (the same as Win+H), so you can dictate your prompt; the text is typed into the message box and nothing is sent until you send it.": "Voegt een microfoonknop toe aan het berichtvak van de chat. Deze opent spraakgestuurd typen van Windows (hetzelfde als Win+H), zodat je je prompt kunt dicteren; de tekst wordt in het berichtvak getypt en er wordt niets verzonden totdat je het zelf verzendt.",
+  "Mode": "Modus",
+  "Mode ▾": "Modus ▾",
+  "Change the agent mode": "De agentmodus wijzigen",
+  "Could not switch to the \"{0}\" mode.": "Kan niet overschakelen naar de modus \"{0}\"."
 }

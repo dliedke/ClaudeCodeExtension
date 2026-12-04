@@ -1134,5 +1134,9 @@
   "File links in the chat to these file types open in their default Windows program instead of Visual Studio, e.g. \".sql, .html, .pdf\". Leave empty to open every file in Visual Studio. Program and script files always open in Visual Studio.": "Sohbetteki bu dosya türlerine ait dosya bağlantıları Visual Studio yerine varsayılan Windows programlarında açılır, ör. \".sql, .html, .pdf\". Her dosyayı Visual Studio'da açmak için boş bırakın. Program ve betik dosyaları her zaman Visual Studio'da açılır.",
   "Voice typing: dictate your prompt with Windows voice typing (Win+H)": "Sesle yazma: isteminizi Windows sesle yazma (Win+H) ile dikte edin",
   "Show voice typing button (🎤) in the chat": "Sohbette sesle yazma düğmesini (🎤) göster",
-  "Adds a microphone button to the chat message box. It opens Windows voice typing (the same as Win+H), so you can dictate your prompt; the text is typed into the message box and nothing is sent until you send it.": "Sohbet mesaj kutusuna bir mikrofon düğmesi ekler. Windows sesle yazmayı açar (Win+H ile aynı), böylece isteminizi dikte edebilirsiniz; metin mesaj kutusuna yazılır ve siz göndermeden hiçbir şey gönderilmez."
+  "Adds a microphone button to the chat message box. It opens Windows voice typing (the same as Win+H), so you can dictate your prompt; the text is typed into the message box and nothing is sent until you send it.": "Sohbet mesaj kutusuna bir mikrofon düğmesi ekler. Windows sesle yazmayı açar (Win+H ile aynı), böylece isteminizi dikte edebilirsiniz; metin mesaj kutusuna yazılır ve siz göndermeden hiçbir şey gönderilmez.",
+  "Mode": "Mod",
+  "Mode ▾": "Mod ▾",
+  "Change the agent mode": "Ajan modunu değiştir",
+  "Could not switch to the \"{0}\" mode.": "\"{0}\" moduna geçilemedi."
 }

@@ -1134,5 +1134,9 @@
   "File links in the chat to these file types open in their default Windows program instead of Visual Studio, e.g. \".sql, .html, .pdf\". Leave empty to open every file in Visual Studio. Program and script files always open in Visual Studio.": "チャット内のこれらの種類のファイルへのリンクは、Visual Studio ではなく Windows の既定のプログラムで開きます (例: \".sql, .html, .pdf\")。空のままにすると、すべてのファイルを Visual Studio で開きます。プログラムとスクリプトのファイルは常に Visual Studio で開きます。",
   "Voice typing: dictate your prompt with Windows voice typing (Win+H)": "音声入力: Windows の音声入力 (Win+H) でプロンプトを口述します",
   "Show voice typing button (🎤) in the chat": "チャットに音声入力ボタン (🎤) を表示する",
-  "Adds a microphone button to the chat message box. It opens Windows voice typing (the same as Win+H), so you can dictate your prompt; the text is typed into the message box and nothing is sent until you send it.": "チャットのメッセージ ボックスにマイク ボタンを追加します。Windows の音声入力 (Win+H と同じ) が開き、プロンプトを口述できます。テキストはメッセージ ボックスに入力され、送信するまで何も送信されません。"
+  "Adds a microphone button to the chat message box. It opens Windows voice typing (the same as Win+H), so you can dictate your prompt; the text is typed into the message box and nothing is sent until you send it.": "チャットのメッセージ ボックスにマイク ボタンを追加します。Windows の音声入力 (Win+H と同じ) が開き、プロンプトを口述できます。テキストはメッセージ ボックスに入力され、送信するまで何も送信されません。",
+  "Mode": "モード",
+  "Mode ▾": "モード ▾",
+  "Change the agent mode": "エージェントのモードを変更",
+  "Could not switch to the \"{0}\" mode.": "\"{0}\" モードに切り替えられませんでした。"
 }

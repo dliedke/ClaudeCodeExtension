@@ -152,6 +152,12 @@ namespace ClaudeCodeVS
         public bool ManualMode { get; set; }
 
         /// <summary>
+        /// Session mode picked in this tab's "Mode" selector (an ACP agent's mode — OpenCode's primary
+        /// agent), re-applied when the tab's agent is relaunched. Empty: the agent's own default.
+        /// </summary>
+        public string AcpModeId { get; set; }
+
+        /// <summary>
         /// The mode this tab's conversation moved to when its plan was approved, or null. Overrides the
         /// four flags above until the tab starts a fresh conversation or the user picks a mode (#181).
         /// </summary>

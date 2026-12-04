@@ -1600,6 +1600,15 @@
 								        ToolTip="{local:Loc 'Change how tool permissions are handled'}"
 								        Click="ComposerPermissionButton_Click"/>
 
+								<!-- Session mode of an ACP agent (OpenCode's primary agents: build, plan, custom ones).
+								     Hidden unless the running agent lists at least two modes. -->
+								<Button x:Name="ComposerModeButton" DockPanel.Dock="Left"
+								        Style="{StaticResource ComposerSelectorStyle}"
+								        Visibility="Collapsed"
+								        Content="{local:Loc 'Mode ▾'}"
+								        ToolTip="{local:Loc 'Change the agent mode'}"
+								        Click="ComposerModeButton_Click"/>
+
 								<!-- Ring icon, not text: the fill is the context window in use (or the session limit before
 								     the first turn). Its popup repeats the Claude Usage figures; the full breakdown opens the tab. -->
 								<Button x:Name="ComposerUsageButton" DockPanel.Dock="Left"

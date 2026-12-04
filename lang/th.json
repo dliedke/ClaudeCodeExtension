@@ -1134,5 +1134,9 @@
   "File links in the chat to these file types open in their default Windows program instead of Visual Studio, e.g. \".sql, .html, .pdf\". Leave empty to open every file in Visual Studio. Program and script files always open in Visual Studio.": "ลิงก์ไฟล์ในแชทที่ชี้ไปยังไฟล์ประเภทเหล่านี้จะเปิดในโปรแกรมเริ่มต้นของ Windows แทน Visual Studio เช่น \".sql, .html, .pdf\" เว้นว่างไว้เพื่อเปิดทุกไฟล์ใน Visual Studio ไฟล์โปรแกรมและสคริปต์จะเปิดใน Visual Studio เสมอ",
   "Voice typing: dictate your prompt with Windows voice typing (Win+H)": "การพิมพ์ด้วยเสียง: บอกพรอมต์ของคุณด้วยการพิมพ์ด้วยเสียงของ Windows (Win+H)",
   "Show voice typing button (🎤) in the chat": "แสดงปุ่มการพิมพ์ด้วยเสียง (🎤) ในแชท",
-  "Adds a microphone button to the chat message box. It opens Windows voice typing (the same as Win+H), so you can dictate your prompt; the text is typed into the message box and nothing is sent until you send it.": "เพิ่มปุ่มไมโครโฟนในกล่องข้อความแชท ปุ่มนี้จะเปิดการพิมพ์ด้วยเสียงของ Windows (เหมือนกับ Win+H) เพื่อให้คุณบอกพรอมต์ได้ ข้อความจะถูกพิมพ์ลงในกล่องข้อความและจะไม่มีการส่งสิ่งใดจนกว่าคุณจะส่งเอง"
+  "Adds a microphone button to the chat message box. It opens Windows voice typing (the same as Win+H), so you can dictate your prompt; the text is typed into the message box and nothing is sent until you send it.": "เพิ่มปุ่มไมโครโฟนในกล่องข้อความแชท ปุ่มนี้จะเปิดการพิมพ์ด้วยเสียงของ Windows (เหมือนกับ Win+H) เพื่อให้คุณบอกพรอมต์ได้ ข้อความจะถูกพิมพ์ลงในกล่องข้อความและจะไม่มีการส่งสิ่งใดจนกว่าคุณจะส่งเอง",
+  "Mode": "โหมด",
+  "Mode ▾": "โหมด ▾",
+  "Change the agent mode": "เปลี่ยนโหมดของเอเจนต์",
+  "Could not switch to the \"{0}\" mode.": "ไม่สามารถสลับไปยังโหมด \"{0}\" ได้"
 }
