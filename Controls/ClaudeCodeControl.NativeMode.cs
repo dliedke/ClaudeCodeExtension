@@ -2859,7 +2859,8 @@ namespace ClaudeCodeVS
         /// Renders a question / plan / permission card in a parallel tab's own transcript rather than
         /// the panel's. Without this every prompt raised by a second session landed on the first tab,
         /// which showed nothing and blocked (issue #144). Also brings the owning tab forward so the
-        /// waiting card is not hidden behind the tab the user happens to be looking at.
+        /// waiting card is not hidden behind the tab the user happens to be looking at, unless
+        /// <see cref="ClaudeCodeSettings.KeepFocusWhenChatNeedsInput"/> is on (issue #274).
         /// </summary>
         private void ShowNativeInteractionForSession(NativeChatSessionState session, AgentInteractionRequest request)
         {
@@ -2871,7 +2872,10 @@ namespace ClaudeCodeVS
                 return;
             }
 
-            BringSessionTabToFront(session);
+            if (_settings?.KeepFocusWhenChatNeedsInput != true)
+            {
+                BringSessionTabToFront(session);
+            }
             ShowNativeInteractionCore(request, session.ChatTranscript, session.TurnFinishConfig);
         }
 
@@ -3532,7 +3536,10 @@ namespace ClaudeCodeVS
                 return;
             }
 
-            BringSessionTabToFront(session);
+            if (_settings?.KeepFocusWhenChatNeedsInput != true)
+            {
+                BringSessionTabToFront(session);
+            }
             ShowNativePermissionDialog(request, session.ChatTranscript);
         }
 

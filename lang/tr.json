@@ -720,6 +720,8 @@
   "Log out of claude.ai to sign in with another account": "Başka bir hesapla oturum açmak için claude.ai oturumunu kapat",
   "Show the mini session/weekly usage bars in the prompt panel. Only applies when a Claude Code provider is active.": "İstem panelinde oturum/hafta mini kullanım çubuklarını gösterir. Yalnızca Claude Code sağlayıcısı etkinken çalışır.",
   "Show the session status on each chat tab": "Her sohbet sekmesinde oturum durumunu göster",
+  "Do not switch to a chat tab that needs input": "Girdi bekleyen bir sohbet sekmesine geçme",
+  "When another chat stops for a question, plan review or permission, the tab you are typing in keeps the focus. The waiting tab is only marked by its status symbol.": "Başka bir sohbet bir soru, plan incelemesi veya izin için durduğunda, yazdığınız sekme odağı korur. Bekleyen sekme yalnızca durum simgesiyle işaretlenir.",
   "Show token counts in the chat": "Sohbette token sayısını göster",
   "Show:": "Göster:",
   "Shows how many tokens each turn used, live while the agent works and in the line left after the turn. The usage ring on the chat toolbar is not affected.": "Her turun kaç token kullandığını gösterir — ajan çalışırken canlı olarak ve tur sonrasında kalan satırda. Sohbet araç çubuğundaki kullanım halkası etkilenmez.",

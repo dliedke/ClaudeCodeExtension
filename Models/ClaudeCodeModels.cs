@@ -713,6 +713,13 @@ namespace ClaudeCodeVS
         public bool ShowChatTabStatus { get; set; } = true;
 
         /// <summary>
+        /// If true, a parallel native chat tab that stops for a question, plan review or permission is
+        /// not brought forward (nor its composer focused): the tab the user is typing in keeps focus and
+        /// the waiting tab is marked only by its status glyph. Off by default (issue #274).
+        /// </summary>
+        public bool KeepFocusWhenChatNeedsInput { get; set; } = false;
+
+        /// <summary>
         /// Icon set of the native chat: tab status glyphs, composer toolbar, live spinner and turn
         /// footer. Classic by default, so an update changes nothing until the user opts in.
         /// </summary>

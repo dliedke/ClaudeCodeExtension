@@ -751,6 +751,12 @@ namespace ClaudeCodeVS
                 _settings.ShowChatTabStatus, themeFg);
             nativeTabsSection.Children.Add(showChatTabStatusCheck);
 
+            var keepFocusWhenChatNeedsInputCheck = MakeCheckBox(
+                L("Do not switch to a chat tab that needs input"),
+                L("When another chat stops for a question, plan review or permission, the tab you are typing in keeps the focus. The waiting tab is only marked by its status symbol."),
+                _settings.KeepFocusWhenChatNeedsInput, themeFg);
+            nativeTabsSection.Children.Add(keepFocusWhenChatNeedsInputCheck);
+
             var autoTitleCheck = MakeCheckBox(
                 L("Automatically name chat tabs after the topic"),
                 L("A chat tab you have not renamed takes its name from your first message in it. Renaming the session always wins."),
@@ -1989,6 +1995,7 @@ namespace ClaudeCodeVS
                                           || chatIconStyleChanged
                                           || newWorkingTabIcon != _settings.ChatWorkingTabIcon;
             _settings.ShowChatTabStatus       = showChatTabStatusCheck.IsChecked == true;
+            _settings.KeepFocusWhenChatNeedsInput = keepFocusWhenChatNeedsInputCheck.IsChecked == true;
             _settings.AutoTitleChatTabs       = autoTitleCheck.IsChecked == true;
             _settings.AutoTitleChatTabsWithAi = autoTitleAiCheck.IsChecked == true;
             _settings.ShowChatTokenCounts     = showTokenCountsCheck.IsChecked == true;

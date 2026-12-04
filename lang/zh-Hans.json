@@ -720,6 +720,8 @@
   "Log out of claude.ai to sign in with another account": "退出 claude.ai，以便使用其他账户登录",
   "Show the mini session/weekly usage bars in the prompt panel. Only applies when a Claude Code provider is active.": "在提示面板中显示迷你会话/每周用量条。仅当 Claude Code 提供程序处于活动状态时适用。",
   "Show the session status on each chat tab": "在每个聊天选项卡上显示会话状态",
+  "Do not switch to a chat tab that needs input": "不切换到需要输入的聊天标签页",
+  "When another chat stops for a question, plan review or permission, the tab you are typing in keeps the focus. The waiting tab is only marked by its status symbol.": "当另一个聊天因提问、计划审阅或权限请求而暂停时，你正在输入的标签页会保持焦点。等待中的标签页仅通过其状态符号标示。",
   "Show token counts in the chat": "在聊天中显示令牌数",
   "Show:": "显示：",
   "Shows how many tokens each turn used, live while the agent works and in the line left after the turn. The usage ring on the chat toolbar is not affected.": "显示每轮使用的令牌数，代理工作时实时显示，并在本轮结束后留下的行中显示。不影响聊天工具栏上的用量环。",

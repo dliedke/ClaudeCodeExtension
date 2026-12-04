@@ -720,6 +720,8 @@
   "Log out of claude.ai to sign in with another account": "Se déconnecter de claude.ai pour se connecter avec un autre compte",
   "Show the mini session/weekly usage bars in the prompt panel. Only applies when a Claude Code provider is active.": "Affiche les mini barres d'utilisation session/hebdomadaire dans le panneau de prompt. Ne s'applique que lorsqu'un fournisseur Claude Code est actif.",
   "Show the session status on each chat tab": "Afficher l'état de la session sur chaque onglet de chat",
+  "Do not switch to a chat tab that needs input": "Ne pas basculer vers un onglet de chat qui attend une réponse",
+  "When another chat stops for a question, plan review or permission, the tab you are typing in keeps the focus. The waiting tab is only marked by its status symbol.": "Lorsqu'un autre chat s'arrête pour une question, une revue de plan ou une autorisation, l'onglet dans lequel vous écrivez garde le focus. L'onglet en attente est seulement signalé par son symbole d'état.",
   "Show token counts in the chat": "Afficher le nombre de jetons dans le chat",
   "Show:": "Afficher :",
   "Shows how many tokens each turn used, live while the agent works and in the line left after the turn. The usage ring on the chat toolbar is not affected.": "Affiche combien de jetons chaque tour a utilisés, en direct pendant que l'agent travaille et dans la ligne qui reste après le tour. L'anneau d'utilisation de la barre d'outils du chat n'est pas affecté.",

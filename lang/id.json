@@ -720,6 +720,8 @@
   "Log out of claude.ai to sign in with another account": "Keluar dari claude.ai untuk masuk dengan akun lain",
   "Show the mini session/weekly usage bars in the prompt panel. Only applies when a Claude Code provider is active.": "Tampilkan bilah mini penggunaan sesi/mingguan di panel prompt. Hanya berlaku jika penyedia Claude Code aktif.",
   "Show the session status on each chat tab": "Tampilkan status sesi di setiap tab obrolan",
+  "Do not switch to a chat tab that needs input": "Jangan beralih ke tab obrolan yang memerlukan input",
+  "When another chat stops for a question, plan review or permission, the tab you are typing in keeps the focus. The waiting tab is only marked by its status symbol.": "Saat obrolan lain berhenti untuk pertanyaan, peninjauan rencana, atau izin, tab tempat Anda mengetik tetap mendapat fokus. Tab yang menunggu hanya ditandai dengan simbol statusnya.",
   "Show token counts in the chat": "Tampilkan jumlah token di obrolan",
   "Show:": "Tampilkan:",
   "Shows how many tokens each turn used, live while the agent works and in the line left after the turn. The usage ring on the chat toolbar is not affected.": "Menampilkan jumlah token yang dipakai setiap giliran, secara langsung saat agen bekerja dan di baris yang tersisa setelah giliran. Cincin penggunaan di toolbar obrolan tidak terpengaruh.",

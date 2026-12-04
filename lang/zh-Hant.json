@@ -720,6 +720,8 @@
   "Log out of claude.ai to sign in with another account": "登出 claude.ai，以便使用其他帳戶登入",
   "Show the mini session/weekly usage bars in the prompt panel. Only applies when a Claude Code provider is active.": "在提示面板中顯示迷你工作階段/每週用量列。僅在 Claude Code 提供者作用中時適用。",
   "Show the session status on each chat tab": "在每個聊天索引標籤上顯示工作階段狀態",
+  "Do not switch to a chat tab that needs input": "不切換到需要輸入的聊天索引標籤",
+  "When another chat stops for a question, plan review or permission, the tab you are typing in keeps the focus. The waiting tab is only marked by its status symbol.": "當另一個聊天因提問、計畫審閱或權限要求而暫停時，你正在輸入的索引標籤會保持焦點。等待中的索引標籤僅以其狀態符號標示。",
   "Show token counts in the chat": "在聊天中顯示權杖數",
   "Show:": "顯示：",
   "Shows how many tokens each turn used, live while the agent works and in the line left after the turn. The usage ring on the chat toolbar is not affected.": "顯示每輪使用的權杖數，代理程式工作時即時顯示，並在本輪結束後留下的那一行中顯示。不影響聊天工具列上的用量環。",

@@ -720,6 +720,8 @@
   "Log out of claude.ai to sign in with another account": "Đăng xuất khỏi claude.ai để đăng nhập bằng tài khoản khác",
   "Show the mini session/weekly usage bars in the prompt panel. Only applies when a Claude Code provider is active.": "Hiện các thanh mức sử dụng phiên/tuần thu nhỏ trong bảng lời nhắc. Chỉ áp dụng khi nhà cung cấp Claude Code đang hoạt động.",
   "Show the session status on each chat tab": "Hiện trạng thái phiên trên mỗi tab trò chuyện",
+  "Do not switch to a chat tab that needs input": "Không chuyển sang tab trò chuyện đang cần nhập liệu",
+  "When another chat stops for a question, plan review or permission, the tab you are typing in keeps the focus. The waiting tab is only marked by its status symbol.": "Khi một cuộc trò chuyện khác dừng lại để hỏi, xem xét kế hoạch hoặc xin quyền, tab bạn đang gõ vẫn giữ tiêu điểm. Tab đang chờ chỉ được đánh dấu bằng ký hiệu trạng thái.",
   "Show token counts in the chat": "Hiện số token trong cuộc trò chuyện",
   "Show:": "Hiện:",
   "Shows how many tokens each turn used, live while the agent works and in the line left after the turn. The usage ring on the chat toolbar is not affected.": "Hiện số token mỗi lượt đã dùng, theo thời gian thực khi tác nhân làm việc và ở dòng còn lại sau lượt. Vòng mức sử dụng trên thanh công cụ trò chuyện không bị ảnh hưởng.",

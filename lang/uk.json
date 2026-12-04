@@ -720,6 +720,8 @@
   "Log out of claude.ai to sign in with another account": "Вийти з claude.ai, щоб увійти з іншим обліковим записом",
   "Show the mini session/weekly usage bars in the prompt panel. Only applies when a Claude Code provider is active.": "Показує міні-смуги використання за сесію/тиждень у панелі запиту. Працює, лише коли активний провайдер Claude Code.",
   "Show the session status on each chat tab": "Показувати статус сесії на кожній вкладці чату",
+  "Do not switch to a chat tab that needs input": "Не перемикатися на вкладку чату, що очікує введення",
+  "When another chat stops for a question, plan review or permission, the tab you are typing in keeps the focus. The waiting tab is only marked by its status symbol.": "Коли інший чат зупиняється через запитання, перегляд плану або запит дозволу, фокус залишається на вкладці, у якій ви друкуєте. Вкладка, що очікує, позначається лише символом стану.",
   "Show token counts in the chat": "Показувати кількість токенів у чаті",
   "Show:": "Показати:",
   "Shows how many tokens each turn used, live while the agent works and in the line left after the turn. The usage ring on the chat toolbar is not affected.": "Показує, скільки токенів використав кожен хід, — у реальному часі під час роботи агента й у рядку, що лишається після ходу. Кільце використання на панелі інструментів чату не змінюється.",

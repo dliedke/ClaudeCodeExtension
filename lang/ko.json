@@ -720,6 +720,8 @@
   "Log out of claude.ai to sign in with another account": "다른 계정으로 로그인하려면 claude.ai에서 로그아웃",
   "Show the mini session/weekly usage bars in the prompt panel. Only applies when a Claude Code provider is active.": "프롬프트 패널에 작은 세션/주간 사용량 막대를 표시합니다. Claude Code 공급자가 활성일 때만 적용됩니다.",
   "Show the session status on each chat tab": "각 채팅 탭에 세션 상태 표시",
+  "Do not switch to a chat tab that needs input": "입력이 필요한 채팅 탭으로 전환하지 않기",
+  "When another chat stops for a question, plan review or permission, the tab you are typing in keeps the focus. The waiting tab is only marked by its status symbol.": "다른 채팅이 질문, 계획 검토 또는 권한 요청으로 멈추어도 입력 중인 탭에 포커스가 유지됩니다. 대기 중인 탭은 상태 기호로만 표시됩니다.",
   "Show token counts in the chat": "채팅에 토큰 수 표시",
   "Show:": "표시:",
   "Shows how many tokens each turn used, live while the agent works and in the line left after the turn. The usage ring on the chat toolbar is not affected.": "각 턴에서 사용한 토큰 수를 에이전트가 작업하는 동안 실시간으로, 턴이 끝난 후 남는 줄에 표시합니다. 채팅 도구 모음의 사용량 링에는 영향이 없습니다.",

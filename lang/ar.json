@@ -720,6 +720,8 @@
   "Log out of claude.ai to sign in with another account": "تسجيل الخروج من claude.ai لتسجيل الدخول بحساب آخر",
   "Show the mini session/weekly usage bars in the prompt panel. Only applies when a Claude Code provider is active.": "اعرض أشرطة الاستخدام المصغّرة للجلسة/الأسبوع في لوحة الموجّه. يسري فقط عندما يكون موفّر Claude Code نشطًا.",
   "Show the session status on each chat tab": "إظهار حالة الجلسة على كل علامة تبويب دردشة",
+  "Do not switch to a chat tab that needs input": "عدم الانتقال إلى علامة تبويب دردشة تحتاج إلى إدخال",
+  "When another chat stops for a question, plan review or permission, the tab you are typing in keeps the focus. The waiting tab is only marked by its status symbol.": "عندما تتوقف دردشة أخرى لطرح سؤال أو مراجعة خطة أو طلب إذن، تحتفظ علامة التبويب التي تكتب فيها بالتركيز. ويُشار إلى علامة التبويب المنتظرة برمز حالتها فقط.",
   "Show token counts in the chat": "إظهار عدد الرموز المميزة في الدردشة",
   "Show:": "إظهار:",
   "Shows how many tokens each turn used, live while the agent works and in the line left after the turn. The usage ring on the chat toolbar is not affected.": "يعرض عدد الرموز المميزة التي استخدمها كل دور، مباشرةً أثناء عمل الوكيل وفي السطر المتبقي بعد الدور. لا تتأثر حلقة الاستخدام في شريط أدوات الدردشة.",

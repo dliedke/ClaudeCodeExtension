@@ -198,6 +198,10 @@ A huge thank you to every developer who took the time to improve this extension 
 
 ## Version History
 
+### Version 325.0
+- New opt-in setting *Settings → Native mode → Do not switch to a chat tab that needs input*: when another chat stops for a question, plan review or permission, the tab you are typing in keeps the focus and the waiting tab is only marked by its status symbol. Off by default.
+- Thanks to [@bpaolo71](https://github.com/bpaolo71) for reporting (#274).
+
 ### Version 324.0
 - OpenCode in native mode: a new *Mode* selector in the chat lists OpenCode's agents (Build, Plan and your own custom agents) and switches between them in the running session, without a restart. It also appears for other ACP agents that offer modes.
 
