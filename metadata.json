@@ -3,7 +3,7 @@
   "checkpoint_id": "01M90KZ3R1R82EYC36KNBW6SRG",
   "strategy": "manual-commit",
   "branch": "master",
-  "checkpoints_count": 2,
+  "checkpoints_count": 5,
   "files_touched": [
     "CLAUDE.md",
     "ClaudeCodeExtension.csproj",
@@ -44,14 +44,21 @@
       "compact_transcript": "/0/transcript.jsonl",
       "content_hash": "/0/content_hash.txt",
       "prompt": "/0/prompt.txt"
+    },
+    {
+      "metadata": "/1/metadata.json",
+      "transcript": "/1/full.jsonl",
+      "compact_transcript": "/1/transcript.jsonl",
+      "content_hash": "/1/content_hash.txt",
+      "prompt": "/1/prompt.txt"
     }
   ],
   "token_usage": {
-    "input_tokens": 78,
-    "cache_creation_tokens": 94347,
-    "cache_read_tokens": 2879536,
-    "output_tokens": 22469,
-    "api_call_count": 37
+    "input_tokens": 108,
+    "cache_creation_tokens": 135691,
+    "cache_read_tokens": 3510055,
+    "output_tokens": 29676,
+    "api_call_count": 50
   },
   "redaction": {
     "replacements": 7,

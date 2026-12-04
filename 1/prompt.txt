@@ -1,0 +1,43 @@
+What can I reply to user?
+
+Hi,
+
+First of all, thanks for developing and maintaining this extension. It's a very useful tool.
+
+I'm using OpenCode as an ACP backend in Native Mode, and I'd like to know whether there is currently a way to dynamically select OpenCode agents from within the extension.
+
+My OpenCode configuration defines two custom agents using the same LLM provider and model:
+
+- `plan-llmax`: for planning, analysis and architecture.
+- `build-llmax`: for implementation and coding.
+
+Both agents use the same model. The only difference is their role and instructions.
+
+What I'd like to achieve is to have a selector in the Visual Studio extension that allows me to switch between these agents directly, without having to restart the session or manually change the OpenCode configuration.
+
+A few questions:
+
+1. Does the current OpenCode ACP integration support discovering and listing the agents/modes advertised by the ACP server?
+2. Is there currently a way to switch between those agents within an existing session?
+3. If this isn't supported yet, would you consider adding a dynamic agent selector for ACP backends, particularly OpenCode?
+4. Would this require changes to the extension, or is there an existing configuration or workaround I'm missing?
+
+I understand that ACP has evolved from the v1 `session/set_mode` mechanism to the v2 `configOptions` approach. Ideally, the implementation would support both protocol versions.
+
+I believe this could be useful to other OpenCode users as well, since switching between planning and coding agents is a common workflow.
+
+Thanks in advance for your feedback!
+
+---
+
+please test yourself
+
+C:\Windows\System32>opencode acp
+list
+{"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"Parse error"}}
+default_agent
+{"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"Parse error"}}
+
+---
+
+yes, but let's wait the other agent to finish the code. I will let you know.
