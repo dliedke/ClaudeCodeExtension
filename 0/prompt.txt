@@ -1,0 +1,16 @@
+Files attached:
+  - C:\Temp\Windows\ClaudeCodeVS_Session\257ed7d2-b8f1-4f84-ae1f-8f4054083e14\image_1.png
+
+Is this possible? let me know
+
+---
+
+Let's build
+
+---
+
+make sure this is configurable and default off please
+
+---
+
+publish, commit and push. I will not test this. I already replyed to users.
