@@ -1140,5 +1140,6 @@
   "Mode": "Modus",
   "Mode ▾": "Modus ▾",
   "Change the agent mode": "De agentmodus wijzigen",
-  "Could not switch to the \"{0}\" mode.": "Kan niet overschakelen naar de modus \"{0}\"."
+  "Could not switch to the \"{0}\" mode.": "Kan niet overschakelen naar de modus \"{0}\".",
+  "More Models": "Meer modellen"
 }

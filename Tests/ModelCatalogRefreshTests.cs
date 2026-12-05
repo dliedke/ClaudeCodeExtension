@@ -74,6 +74,25 @@ namespace ClaudeCodeExtension.Tests
                 "The startup path must call the warm-up, or the first menu open still shows yesterday's list.");
         }
 
+        [TestMethod]
+        public void AClaudeCliThatReportsNoListIsReadOncePerSession()
+        {
+            string body = ExtractMethodBody(Source, "private bool ShouldRefreshClaudeListedModels(AiProvider provider)");
+
+            // The general rule keeps answering yes while the cache is empty. An older Claude Code
+            // answers with no list every time, and the composer rebuilds the open menu when a read
+            // ends — on that rule it would start one process after another for as long as it is open.
+            StringAssert.Contains(body, "if (!ShouldRefreshProviderModels(provider)) return false;");
+            StringAssert.Contains(body, "if (!ModelCatalogsReadThisSession.Contains(provider)) return true;");
+            StringAssert.Contains(body, "return cache?.Models != null && cache.Models.Count > 0;",
+                "Once read in this session, only a list that exists (and has aged out) is read again.");
+
+            StringAssert.Contains(
+                RepositoryLayout.ReadText("Controls", "ClaudeCodeControl.NativeChat.cs"),
+                "bool refreshing = ShouldRefreshClaudeListedModels(provider);",
+                "The composer's Claude menu must use the Claude rule, not the general one.");
+        }
+
         private static string ExtractMethodBody(string source, string signature)
         {
             int start = source.IndexOf(signature, StringComparison.Ordinal);

@@ -819,8 +819,8 @@ namespace ClaudeCodeVS
                 WslWorkingDirectory = isWsl ? ConvertToWslPath(workspace) : string.Empty,
                 SessionId = Guid.NewGuid().ToString(),
                 Model = session != null
-                    ? MapClaudeModelArgument(session.SelectedClaudeModel)
-                    : GetNativeModelArgument(),
+                    ? GetClaudeModelArgument(session)
+                    : GetClaudeModelArgument(provider),
                 Effort = session != null
                     ? MapEffortArgument(session.SelectedEffortLevel)
                     : GetNativeEffortArgument(),
@@ -1359,15 +1359,12 @@ namespace ClaudeCodeVS
         }
 
         /// <summary>
-        /// Maps the selected model to the CLI alias. "OpusPlan" is an interactive-only
-        /// selection with no headless equivalent, so it falls back to the CLI default.
+        /// Maps a fixed model entry to the CLI alias. "OpusPlan" is an interactive-only selection
+        /// with no headless equivalent, so it falls back to the CLI default. Shared by the default
+        /// session and a parallel tab's own <see cref="NativeChatSessionState.SelectedClaudeModel"/>;
+        /// a model picked from the CLI's own list goes on as its id instead — see
+        /// <see cref="GetClaudeModelArgument(AiProvider?)"/>.
         /// </summary>
-        private string GetNativeModelArgument()
-        {
-            return _settings == null ? string.Empty : MapClaudeModelArgument(_settings.SelectedClaudeModel);
-        }
-
-        /// <summary>Pure mapping, shared by the default session (via <see cref="GetNativeModelArgument"/>) and a parallel tab's own <see cref="NativeChatSessionState.SelectedClaudeModel"/>.</summary>
         private static string MapClaudeModelArgument(ClaudeModel model)
         {
             switch (model)
@@ -3080,18 +3077,22 @@ namespace ClaudeCodeVS
 
                 if (owner != null)
                 {
-                    if (owner.SelectedClaudeModel == model) return;
+                    if (owner.SelectedClaudeModel == model && string.IsNullOrWhiteSpace(owner.SelectedModel)) return;
 
                     owner.SelectedClaudeModel = model;
+                    owner.SelectedModel = string.Empty;
                     UpdateChatComposerState(owner);
                     agentSession = owner.AgentSession;
                     label = GetChatModelLabel(owner);
                 }
                 else
                 {
-                    if (_settings == null || _settings.SelectedClaudeModel == model) return;
+                    if (_settings == null) return;
+                    if (_settings.SelectedClaudeModel == model &&
+                        string.IsNullOrWhiteSpace(GetClaudeListedModelId(GetActiveOrSelectedProvider()))) return;
 
                     _settings.SelectedClaudeModel = model;
+                    ClearClaudeListedModel();
                     UpdateModelSelection();
                     SaveSettings(nameof(ClaudeCodeSettings.SelectedClaudeModel));
                     UpdateChatComposerState();

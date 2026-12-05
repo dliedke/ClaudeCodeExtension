@@ -610,6 +610,55 @@ namespace ClaudeCodeVS.Agents
             return models;
         }
 
+        /// <summary>
+        /// Claude Code has no listing subcommand, but its headless protocol answers an
+        /// <c>initialize</c> control request with the models the signed-in account can use — the
+        /// list its own <c>/model</c> picker shows (see <see cref="ClaudeModelCatalog"/> for the
+        /// command). The output is stream-json, one object per line; only the
+        /// <c>control_response</c> that carries a <c>models</c> array matters, and a hook the user
+        /// configured can put other lines before it. Each entry is
+        /// <c>{ value, displayName, description }</c>: <c>value</c> is what <c>--model</c> and the
+        /// live <c>set_model</c> request take — an alias for the newest model of a family ("opus",
+        /// "fable") or a full id ("claude-opus-4-8").
+        /// </summary>
+        public static List<ModelOption> ParseClaudeModelList(string text)
+        {
+            var models = new List<ModelOption>();
+
+            foreach (string line in SplitLines(text))
+            {
+                string trimmed = line.Trim();
+                if (trimmed.Length == 0 || trimmed[0] != '{') continue;
+
+                try
+                {
+                    JToken root = JToken.Parse(trimmed);
+                    if (!string.Equals(root["type"]?.ToString(), "control_response", StringComparison.Ordinal)) continue;
+
+                    var entries = (root["response"] as JObject)?["response"]?["models"] as JArray;
+                    if (entries == null) continue;
+
+                    foreach (JToken entry in entries)
+                    {
+                        var model = entry as JObject;
+                        if (model == null) continue;
+
+                        int before = models.Count;
+                        Add(models, model["value"]?.ToString(), model["displayName"]?.ToString());
+                        if (models.Count == before) continue;
+
+                        models[models.Count - 1].Description = model["description"]?.ToString() ?? string.Empty;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Debug.WriteLine($"Model catalog: could not parse a Claude Code line: {ex.Message}");
+                }
+            }
+
+            return models;
+        }
+
         /// <summary>Splits into lines with the colour escapes and stray carriage returns removed.</summary>
         private static IEnumerable<string> SplitLines(string text)
         {
@@ -654,6 +703,79 @@ namespace ClaudeCodeVS.Agents
                 Name = string.IsNullOrWhiteSpace(name) ? trimmedId : name.Trim(),
                 Group = (group ?? string.Empty).Trim()
             });
+        }
+    }
+
+    /// <summary>
+    /// How Claude Code's model list is read, and which part of it the Claude model menus add.
+    /// <para>
+    /// The menus keep their fixed entries — Fable, Opus, Sonnet, Haiku and Opus Plan. Those stand
+    /// for the CLI's aliases, need no list, and are what the rest of the extension reasons about
+    /// (<c>ClaudeModel</c>). Every other model the CLI reports for the account — an older
+    /// version, a model only some accounts are entitled to, a family released after this build —
+    /// is offered next to them under "More Models", and is selected by its own id.
+    /// </para>
+    /// </summary>
+    public static class ClaudeModelCatalog
+    {
+        /// <summary>
+        /// The flags of the listing call. It is the headless protocol with nothing to do: no MCP
+        /// servers, no slash command scan, nothing saved to the session history, and no prompt, so
+        /// no request reaches the API. The <c>--settings</c> value that switches hooks off is
+        /// appended per platform (<see cref="WindowsArguments"/>, <see cref="WslArguments"/>):
+        /// without it a SessionStart hook of the user's runs on every listing (measured with
+        /// Claude Code 2.1.332).
+        /// </summary>
+        private const string BaseArguments =
+            "--print --input-format stream-json --output-format stream-json --verbose" +
+            " --strict-mcp-config --no-session-persistence --disable-slash-commands";
+
+        /// <summary>The listing call for cmd.exe: the JSON's quotes escaped for the C runtime.</summary>
+        public const string WindowsArguments = BaseArguments + " --settings \"{\\\"disableAllHooks\\\":true}\"";
+
+        /// <summary>The listing call for bash: the JSON in single quotes.</summary>
+        public const string WslArguments = BaseArguments + " --settings '{\"disableAllHooks\":true}'";
+
+        /// <summary>
+        /// The one line written to the CLI's standard input. The answer is a
+        /// <c>control_response</c> whose <c>models</c> array
+        /// <see cref="ModelCatalogParsers.ParseClaudeModelList"/> reads; with standard input closed
+        /// after it, the CLI exits.
+        /// </summary>
+        public const string ListingRequest =
+            "{\"type\":\"control_request\",\"request_id\":\"list-models\",\"request\":{\"subtype\":\"initialize\"}}";
+
+        /// <summary>
+        /// The values the fixed entries already cover. "default" is the CLI's own "whatever the
+        /// account defaults to" entry, which has no counterpart here: the extension always names
+        /// the model it launches with.
+        /// </summary>
+        private static readonly HashSet<string> FixedEntryValues =
+            new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            {
+                "default", "fable", "opus", "sonnet", "haiku", "opusplan"
+            };
+
+        /// <summary>True for a value one of the fixed menu entries stands for.</summary>
+        public static bool IsFixedEntry(string modelId)
+        {
+            return FixedEntryValues.Contains((modelId ?? string.Empty).Trim());
+        }
+
+        /// <summary>The models the fixed entries do not cover, in the order the CLI lists them.</summary>
+        public static List<ModelOption> ListedOnly(IEnumerable<ModelOption> models)
+        {
+            var listed = new List<ModelOption>();
+            if (models == null) return listed;
+
+            foreach (ModelOption model in models)
+            {
+                if (model == null || string.IsNullOrWhiteSpace(model.Id) || IsFixedEntry(model.Id)) continue;
+
+                listed.Add(model);
+            }
+
+            return listed;
         }
     }
 

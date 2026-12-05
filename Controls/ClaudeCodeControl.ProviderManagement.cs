@@ -3466,10 +3466,14 @@ namespace ClaudeCodeVS
         {
             await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
 
-            // Every provider now has a menu: a fixed one for Claude, and for the rest the models
-            // their CLI lists (fetched here so the entries are ready by the time it opens).
+            // Every provider now has a menu: a fixed one for Claude that its CLI's list adds to, and
+            // for the rest the models their CLI lists (fetched here so the entries are ready by the
+            // time it opens).
             AiProvider? activeProvider = GetActiveOrSelectedProvider();
-            if (activeProvider != null && ShouldRefreshProviderModels(activeProvider.Value))
+            bool refresh = activeProvider != null && (IsClaudeProvider(activeProvider)
+                ? ShouldRefreshClaudeListedModels(activeProvider.Value)
+                : ShouldRefreshProviderModels(activeProvider.Value));
+            if (refresh)
             {
                 _ = RefreshProviderModelsAsync(activeProvider.Value)
                     .ContinueWith(
@@ -3558,8 +3562,8 @@ namespace ClaudeCodeVS
         /// <summary>
         /// Rebuilds the model entries at the top of the model context menu for the given provider,
         /// followed by "Refresh Models" and an entry that opens the agent's own picker. Removes any
-        /// previously-inserted dynamic items first; clears them for Claude, which has fixed items
-        /// declared in XAML instead.
+        /// previously-inserted dynamic items first. Claude keeps the fixed items declared in XAML and
+        /// gets one inserted item behind them: "More Models", with what its CLI lists besides.
         /// </summary>
         private void RebuildProviderModelMenuItems(AiProvider? provider)
         {
@@ -3571,7 +3575,15 @@ namespace ClaudeCodeVS
             }
             _dynamicDevinModelItems.Clear();
 
-            if (provider == null || _settings == null || !ProviderHasModelCatalog(provider)) return;
+            if (provider == null || _settings == null) return;
+
+            if (IsClaudeProvider(provider))
+            {
+                InsertClaudeListedModelMenuItems(provider.Value);
+                return;
+            }
+
+            if (!ProviderHasModelCatalog(provider)) return;
 
             int insertIndex = 0;
             string selected = GetSelectedProviderModelId(provider);
@@ -3631,6 +3643,91 @@ namespace ClaudeCodeVS
             }
 
             InsertModelCatalogTailItems(provider.Value, ref insertIndex);
+        }
+
+        /// <summary>
+        /// Claude's part of the rebuilt menu: a "More Models" submenu behind the fixed entries, with
+        /// every other model Claude Code reports for the account (see
+        /// <see cref="Agents.ClaudeModelCatalog"/>) and "Refresh Models". Like the fixed entries it
+        /// shows no checkmark: in the terminal the CLI owns the active model. Left out altogether
+        /// when the CLI reports nothing beyond the fixed entries, so the menu is then what it
+        /// always was.
+        /// </summary>
+        private void InsertClaudeListedModelMenuItems(AiProvider provider)
+        {
+            ThreadHelper.ThrowIfNotOnUIThread();
+
+            System.Collections.Generic.List<Agents.ModelOption> more = GetClaudeListedModels(provider);
+            bool refreshing = ShouldRefreshClaudeListedModels(provider);
+            if (more.Count == 0 && !refreshing) return;
+
+            var parent = new System.Windows.Controls.MenuItem { Header = L("More Models") };
+
+            foreach (Agents.ModelOption model in more)
+            {
+                var item = new System.Windows.Controls.MenuItem
+                {
+                    Header = model.BuildMenuCaption(),
+                    Tag = model.Id,
+                    IsCheckable = false
+                };
+                item.Click += ClaudeListedModelMenuItem_Click;
+                parent.Items.Add(item);
+            }
+
+            if (more.Count == 0)
+            {
+                parent.Items.Add(new System.Windows.Controls.MenuItem { Header = L("Loading models…"), IsEnabled = false });
+            }
+            else
+            {
+                var refresh = new System.Windows.Controls.MenuItem { Header = L("Refresh Models") };
+                refresh.Click += RefreshProviderModelsMenuItem_Click;
+                parent.Items.Add(refresh);
+            }
+
+            int insertIndex = ModelContextMenu.Items.IndexOf(OpusPlanMenuItem) + 1;
+            InsertDynamicModelItem(parent, ref insertIndex);
+        }
+
+        /// <summary>
+        /// A model picked from Claude's "More Models". Recorded as the id, which takes over from the
+        /// fixed entry until one of those is picked again, and sent to a running terminal the way
+        /// the fixed entries send their alias.
+        /// </summary>
+#pragma warning disable VSTHRD100 // Avoid async void methods - WPF event handler
+        private async void ClaudeListedModelMenuItem_Click(object sender, RoutedEventArgs e)
+#pragma warning restore VSTHRD100
+        {
+            if (_settings == null) return;
+
+            var item = sender as System.Windows.Controls.MenuItem;
+            string model = item?.Tag as string;
+            if (string.IsNullOrWhiteSpace(model)) return;
+
+            await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
+
+            AiProvider? provider = GetActiveOrSelectedProvider();
+            if (!IsClaudeProvider(provider)) return;
+
+            // Native mode has no console for the slash command below; the chat composer's own
+            // model selector switches the live session instead.
+            if (IsNativeModeActive)
+            {
+                OnChatClaudeListedModelSelected(model);
+                return;
+            }
+
+            SetSelectedProviderModelId(provider.Value, model);
+            UpdateModelSelection();
+            SaveSettings();
+
+            // Send /model command directly without restarting terminal
+            if (_currentRunningProvider == AiProvider.ClaudeCode ||
+                _currentRunningProvider == AiProvider.ClaudeCodeWSL)
+            {
+                await SendTextToTerminalAsync("/model " + model);
+            }
         }
 
         /// <summary>
@@ -3771,6 +3868,7 @@ namespace ClaudeCodeVS
             await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
 
             _settings.SelectedClaudeModel = ClaudeModel.Opus;
+            ClearClaudeListedModel();
             UpdateModelSelection();
             SaveSettings(nameof(ClaudeCodeSettings.SelectedClaudeModel));
 
@@ -3794,6 +3892,7 @@ namespace ClaudeCodeVS
             await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
 
             _settings.SelectedClaudeModel = ClaudeModel.Sonnet;
+            ClearClaudeListedModel();
             UpdateModelSelection();
             SaveSettings(nameof(ClaudeCodeSettings.SelectedClaudeModel));
 
@@ -3817,6 +3916,7 @@ namespace ClaudeCodeVS
             await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
 
             _settings.SelectedClaudeModel = ClaudeModel.Haiku;
+            ClearClaudeListedModel();
             UpdateModelSelection();
             SaveSettings(nameof(ClaudeCodeSettings.SelectedClaudeModel));
 
@@ -3841,6 +3941,7 @@ namespace ClaudeCodeVS
             await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
 
             _settings.SelectedClaudeModel = ClaudeModel.Fable;
+            ClearClaudeListedModel();
             UpdateModelSelection();
             SaveSettings(nameof(ClaudeCodeSettings.SelectedClaudeModel));
 
@@ -3865,6 +3966,7 @@ namespace ClaudeCodeVS
             await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
 
             _settings.SelectedClaudeModel = ClaudeModel.OpusPlan;
+            ClearClaudeListedModel();
             UpdateModelSelection();
             SaveSettings(nameof(ClaudeCodeSettings.SelectedClaudeModel));
 

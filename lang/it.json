@@ -1140,5 +1140,6 @@
   "Mode": "Modalità",
   "Mode ▾": "Modalità ▾",
   "Change the agent mode": "Cambia la modalità dell'agente",
-  "Could not switch to the \"{0}\" mode.": "Impossibile passare alla modalità \"{0}\"."
+  "Could not switch to the \"{0}\" mode.": "Impossibile passare alla modalità \"{0}\".",
+  "More Models": "Altri modelli"
 }

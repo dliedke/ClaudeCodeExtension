@@ -39,17 +39,49 @@ namespace ClaudeCodeVS
             /// <summary>Runs inside WSL rather than on Windows.</summary>
             public bool UseWsl { get; set; }
 
+            /// <summary>
+            /// Text written to the command's standard input, which is then closed. Null leaves
+            /// standard input alone. Claude Code lists its models in answer to a request on its
+            /// headless protocol, not to a subcommand.
+            /// </summary>
+            public string StandardInput { get; set; }
+
+            /// <summary>
+            /// Runs in the temp folder instead of wherever Visual Studio happens to be. Claude Code
+            /// reads the settings of the folder it starts in; the list belongs to the account, not
+            /// to a project.
+            /// </summary>
+            public bool OutsideWorkspace { get; set; }
+
             public Func<string, List<ModelOption>> Parse { get; set; }
         }
 
         /// <summary>
         /// The listing command per provider, measured against the real CLIs. Absent from this table:
-        /// Claude, which has a fixed menu instead, and Qwen Code, whose CLI (0.24.7) has no listing
-        /// command — its models only surface inside its own /model picker and in the ACP handshake.
+        /// Qwen Code, whose CLI (0.24.7) has no listing command — its models only surface inside its
+        /// own /model picker and in the ACP handshake. Claude Code is listed, but its list only adds
+        /// to a menu that keeps its fixed entries — see <see cref="ProviderHasModelCatalog"/>.
         /// </summary>
         private static readonly Dictionary<AiProvider, ModelCatalogSource> ModelCatalogSources =
             new Dictionary<AiProvider, ModelCatalogSource>
             {
+                [AiProvider.ClaudeCode] = new ModelCatalogSource
+                {
+                    DefaultCommand = "claude",
+                    Arguments = ClaudeModelCatalog.WindowsArguments,
+                    StandardInput = ClaudeModelCatalog.ListingRequest,
+                    OutsideWorkspace = true,
+                    Parse = ModelCatalogParsers.ParseClaudeModelList
+                },
+                [AiProvider.ClaudeCodeWSL] = new ModelCatalogSource
+                {
+                    DefaultCommand = "claude",
+                    Arguments = ClaudeModelCatalog.WslArguments,
+                    UseWsl = true,
+                    StandardInput = ClaudeModelCatalog.ListingRequest,
+                    OutsideWorkspace = true,
+                    Parse = ModelCatalogParsers.ParseClaudeModelList
+                },
                 [AiProvider.CodexNative] = new ModelCatalogSource
                 {
                     DefaultCommand = "codex",
@@ -151,8 +183,10 @@ namespace ClaudeCodeVS
         #region Catalog Access
 
         /// <summary>
-        /// Whether the model menu offers a list for this provider. Claude has its own fixed menu and
-        /// is deliberately excluded; every other provider lists its models on the command line.
+        /// Whether the model menu is built from this provider's list. Claude is deliberately
+        /// excluded: its menu keeps the fixed entries the rest of the extension reasons about
+        /// (<see cref="ClaudeModel"/>), and the list it does have only adds the models those entries
+        /// do not cover — see the "Claude: Models Beyond The Fixed Entries" region.
         /// </summary>
         private static bool ProviderHasModelCatalog(AiProvider? provider)
         {
@@ -316,17 +350,27 @@ namespace ClaudeCodeVS
         /// </summary>
         private string RunModelListingCommand(AiProvider provider, ModelCatalogSource source)
         {
-            string executable = ResolveNativeProviderExecutable(provider, source.DefaultCommand);
+            // Claude Code on Windows is found the way its sessions find it: the user's own path,
+            // then the native install, then PATH.
+            string executable = provider == AiProvider.ClaudeCode
+                ? ResolveNativeClaudeExecutable()
+                : ResolveNativeProviderExecutable(provider, source.DefaultCommand);
             string commandLine = QuoteIfNeeded(executable) + " " + source.Arguments;
 
             var startInfo = new ProcessStartInfo
             {
                 UseShellExecute = false,
                 CreateNoWindow = true,
+                RedirectStandardInput = source.StandardInput != null,
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,
                 StandardOutputEncoding = Encoding.UTF8
             };
+
+            if (source.OutsideWorkspace)
+            {
+                startInfo.WorkingDirectory = System.IO.Path.GetTempPath();
+            }
 
             if (source.UseWsl)
             {
@@ -336,7 +380,7 @@ namespace ClaudeCodeVS
             else
             {
                 startInfo.FileName = "cmd.exe";
-                startInfo.Arguments = "/c " + commandLine;
+                startInfo.Arguments = BuildCmdArguments(commandLine);
 
                 string freshPath = GetFreshPathFromRegistry();
                 if (!string.IsNullOrWhiteSpace(freshPath))
@@ -358,6 +402,14 @@ namespace ClaudeCodeVS
                 process.BeginOutputReadLine();
                 process.BeginErrorReadLine();
 
+                if (source.StandardInput != null)
+                {
+                    // Closing the stream is what ends the command: it has answered by then and
+                    // has nothing further to read.
+                    process.StandardInput.WriteLine(source.StandardInput);
+                    process.StandardInput.Close();
+                }
+
                 if (!process.WaitForExit(ModelCatalogTimeoutMs))
                 {
                     Debug.WriteLine($"Model catalog: {provider} listing timed out.");
@@ -367,6 +419,24 @@ namespace ClaudeCodeVS
 
                 return stdout.ToString();
             }
+        }
+
+        /// <summary>
+        /// The <c>cmd.exe</c> arguments that run <paramref name="commandLine"/>. A line with at
+        /// most the two quotes around the executable goes as it is; with more, <c>cmd /c</c> would
+        /// strip the first and the last quote of the line and tear it apart, so the whole line is
+        /// wrapped in the outer pair <c>/s</c> tells it to remove instead.
+        /// </summary>
+        internal static string BuildCmdArguments(string commandLine)
+        {
+            string value = commandLine ?? string.Empty;
+            int quotes = 0;
+            foreach (char c in value)
+            {
+                if (c == '"') quotes++;
+            }
+
+            return quotes > 2 ? "/s /c \"" + value + "\"" : "/c " + value;
         }
 
         private static string QuoteIfNeeded(string executable)
@@ -493,6 +563,88 @@ namespace ClaudeCodeVS
             }
 
             return selected;
+        }
+
+        #endregion
+
+        #region Claude: Models Beyond The Fixed Entries
+
+        /// <summary>
+        /// The models Claude Code reports that the fixed entries do not cover, from the cache —
+        /// what both Claude model menus list under "More Models".
+        /// </summary>
+        private List<ModelOption> GetClaudeListedModels(AiProvider provider)
+        {
+            return ClaudeModelCatalog.ListedOnly(GetCachedProviderModels(provider));
+        }
+
+        /// <summary>
+        /// Whether opening a Claude model menu should start a read of the list. Stricter than
+        /// <see cref="ShouldRefreshProviderModels"/>, which keeps saying yes while the cache is
+        /// empty: for the other agents an empty list is a fault worth retrying, for Claude it is
+        /// also what an older CLI answers every time. One read per session settles it — after
+        /// that only a list that exists and has aged out is read again — so such a CLI costs one
+        /// process, not one for every time the menu opens.
+        /// </summary>
+        private bool ShouldRefreshClaudeListedModels(AiProvider provider)
+        {
+            if (!ShouldRefreshProviderModels(provider)) return false;
+
+            lock (ModelCatalogsReadThisSession)
+            {
+                if (!ModelCatalogsReadThisSession.Contains(provider)) return true;
+            }
+
+            ModelCatalogCache cache = GetModelCatalogCache(provider);
+
+            return cache?.Models != null && cache.Models.Count > 0;
+        }
+
+        /// <summary>
+        /// The model picked from that list, or empty while one of the fixed entries
+        /// (<see cref="ClaudeCodeSettings.SelectedClaudeModel"/>) is in effect. Stored where every
+        /// other agent's pick is stored; a parallel chat tab keeps its own in
+        /// <see cref="NativeChatSessionState.SelectedModel"/>.
+        /// </summary>
+        private string GetClaudeListedModelId(AiProvider? provider)
+        {
+            return IsClaudeProvider(provider) ? GetSelectedProviderModelId(provider) : string.Empty;
+        }
+
+        /// <summary>
+        /// Puts the fixed entries back in charge. For both Claude agents: they share the fixed
+        /// entry, so a pick among those has to take effect on either. Does not save — callers batch
+        /// the save with the entry they are setting.
+        /// </summary>
+        private void ClearClaudeListedModel()
+        {
+            if (_settings?.SelectedProviderModels == null) return;
+
+            _settings.SelectedProviderModels.Remove(AiProvider.ClaudeCode.ToString());
+            _settings.SelectedProviderModels.Remove(AiProvider.ClaudeCodeWSL.ToString());
+        }
+
+        /// <summary>
+        /// What <c>--model</c> and the live <c>set_model</c> request get for the panel's own
+        /// session: the model picked from the CLI's list, otherwise the fixed entry's alias.
+        /// </summary>
+        private string GetClaudeModelArgument(AiProvider? provider)
+        {
+            if (_settings == null) return string.Empty;
+
+            string listed = GetClaudeListedModelId(provider);
+
+            return string.IsNullOrWhiteSpace(listed) ? MapClaudeModelArgument(_settings.SelectedClaudeModel) : listed;
+        }
+
+        /// <summary>The same for a parallel chat tab, read from that tab's own snapshot.</summary>
+        private static string GetClaudeModelArgument(NativeChatSessionState session)
+        {
+            if (session == null) return string.Empty;
+
+            return string.IsNullOrWhiteSpace(session.SelectedModel)
+                ? MapClaudeModelArgument(session.SelectedClaudeModel)
+                : session.SelectedModel;
         }
 
         #endregion

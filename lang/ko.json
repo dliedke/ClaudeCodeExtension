@@ -1140,5 +1140,6 @@
   "Mode": "모드",
   "Mode ▾": "모드 ▾",
   "Change the agent mode": "에이전트 모드 변경",
-  "Could not switch to the \"{0}\" mode.": "\"{0}\" 모드로 전환할 수 없습니다."
+  "Could not switch to the \"{0}\" mode.": "\"{0}\" 모드로 전환할 수 없습니다.",
+  "More Models": "추가 모델"
 }

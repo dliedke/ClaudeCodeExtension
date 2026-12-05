@@ -4071,6 +4071,13 @@ namespace ClaudeCodeVS
                 return string.IsNullOrWhiteSpace(label) ? L("Model") : label;
             }
 
+            // A model picked from Claude Code's own list is named the way the CLI names it.
+            string listed = GetClaudeListedModelId(provider);
+            if (!string.IsNullOrWhiteSpace(listed))
+            {
+                return GetSelectedProviderModelLabel(provider, listed);
+            }
+
             switch (_settings?.SelectedClaudeModel)
             {
                 case ClaudeModel.Opus: return "Opus";
@@ -4090,6 +4097,11 @@ namespace ClaudeCodeVS
             {
                 string label = GetSelectedProviderModelLabel(provider, session.SelectedModel);
                 return string.IsNullOrWhiteSpace(label) ? L("Model") : label;
+            }
+
+            if (IsClaudeProvider(provider) && !string.IsNullOrWhiteSpace(session.SelectedModel))
+            {
+                return GetSelectedProviderModelLabel(provider, session.SelectedModel);
             }
 
             switch (session.SelectedClaudeModel)
@@ -4805,6 +4817,8 @@ namespace ClaudeCodeVS
 
         private ContextMenu BuildChatModelMenu()
         {
+            ThreadHelper.ThrowIfNotOnUIThread();
+
             ContextMenu menu = CreateComposerMenu();
             AiProvider? active = GetActiveOrSelectedProvider();
 
@@ -4815,29 +4829,118 @@ namespace ClaudeCodeVS
                 return menu;
             }
 
-            ClaudeModel selected = _settings != null ? _settings.SelectedClaudeModel : ClaudeModel.Sonnet;
+            FillChatClaudeModelMenu(menu, IsClaudeProvider(active) ? active.Value : AiProvider.ClaudeCode);
+
+            return menu;
+        }
+
+        /// <summary>The Claude model dropdown of the panel's own session, read from the settings.</summary>
+        private void FillChatClaudeModelMenu(ContextMenu menu, AiProvider provider)
+        {
+            ThreadHelper.ThrowIfNotOnUIThread();
+
+            FillChatClaudeModelMenu(menu, provider,
+                _settings != null ? _settings.SelectedClaudeModel : ClaudeModel.Sonnet,
+                GetClaudeListedModelId(provider),
+                OnChatClaudeModelSelected,
+                OnChatClaudeListedModelSelected,
+                delegate
+                {
+                    ThreadHelper.ThrowIfNotOnUIThread();
+
+                    // The agent can have been switched while the list was being read.
+                    if (GetActiveOrSelectedProvider() != provider) return;
+
+                    menu.Items.Clear();
+                    FillChatClaudeModelMenu(menu, provider);
+                });
+        }
+
+        /// <summary>
+        /// Fills a Claude model dropdown: the fixed entries, then "More Models" with every other
+        /// model Claude Code reports for the account (see <see cref="Agents.ClaudeModelCatalog"/>).
+        /// <para>
+        /// A model picked from that list takes the checkmark off the fixed entries and is repeated
+        /// above them — inside the submenu the checked entry is out of sight. A stale or missing
+        /// list is re-read in the background and <paramref name="rebuild"/> drops it into the same
+        /// menu when it arrives, as for every other agent; until one has been read the dropdown is
+        /// the fixed entries alone, which is also all it is when the CLI reports nothing more.
+        /// </para>
+        /// </summary>
+        /// <param name="selected">The fixed entry in effect when <paramref name="listed"/> is empty.</param>
+        /// <param name="listed">The id picked from the CLI's list, or empty.</param>
+        private void FillChatClaudeModelMenu(ContextMenu menu, AiProvider provider, ClaudeModel selected, string listed,
+            Action<ClaudeModel> pickFixed, Action<string> pickListed, Action rebuild)
+        {
+            ThreadHelper.ThrowIfNotOnUIThread();
+
+            List<Agents.ModelOption> more = GetClaudeListedModels(provider);
+            bool fixedEntry = string.IsNullOrWhiteSpace(listed);
+
+            if (!fixedEntry)
+            {
+                Agents.ModelOption current = FindProviderModel(more, listed)
+                    ?? new Agents.ModelOption { Id = listed, Name = listed };
+
+                AddComposerMenuItem(menu, current.BuildMenuCaption(), true,
+                    delegate { ThreadHelper.ThrowIfNotOnUIThread(); pickListed(current.Id); });
+            }
 
             // Fable needs usage credits — left out on a zero balance unless it is the current pick.
             if (selected == ClaudeModel.Fable || IsFableModelOffered())
             {
-                AddComposerMenuItem(menu, "Fable", selected == ClaudeModel.Fable,
-                    delegate { ThreadHelper.ThrowIfNotOnUIThread(); OnChatClaudeModelSelected(ClaudeModel.Fable); });
+                AddComposerMenuItem(menu, "Fable", fixedEntry && selected == ClaudeModel.Fable,
+                    delegate { ThreadHelper.ThrowIfNotOnUIThread(); pickFixed(ClaudeModel.Fable); });
             }
-            AddComposerMenuItem(menu, "Opus", selected == ClaudeModel.Opus,
-                delegate { ThreadHelper.ThrowIfNotOnUIThread(); OnChatClaudeModelSelected(ClaudeModel.Opus); });
-            AddComposerMenuItem(menu, "Sonnet", selected == ClaudeModel.Sonnet,
-                delegate { ThreadHelper.ThrowIfNotOnUIThread(); OnChatClaudeModelSelected(ClaudeModel.Sonnet); });
-            AddComposerMenuItem(menu, "Haiku", selected == ClaudeModel.Haiku,
-                delegate { ThreadHelper.ThrowIfNotOnUIThread(); OnChatClaudeModelSelected(ClaudeModel.Haiku); });
-            AddComposerMenuItem(menu, "Opus Plan", selected == ClaudeModel.OpusPlan,
-                delegate { ThreadHelper.ThrowIfNotOnUIThread(); OnChatClaudeModelSelected(ClaudeModel.OpusPlan); });
+            AddComposerMenuItem(menu, "Opus", fixedEntry && selected == ClaudeModel.Opus,
+                delegate { ThreadHelper.ThrowIfNotOnUIThread(); pickFixed(ClaudeModel.Opus); });
+            AddComposerMenuItem(menu, "Sonnet", fixedEntry && selected == ClaudeModel.Sonnet,
+                delegate { ThreadHelper.ThrowIfNotOnUIThread(); pickFixed(ClaudeModel.Sonnet); });
+            AddComposerMenuItem(menu, "Haiku", fixedEntry && selected == ClaudeModel.Haiku,
+                delegate { ThreadHelper.ThrowIfNotOnUIThread(); pickFixed(ClaudeModel.Haiku); });
+            AddComposerMenuItem(menu, "Opus Plan", fixedEntry && selected == ClaudeModel.OpusPlan,
+                delegate { ThreadHelper.ThrowIfNotOnUIThread(); pickFixed(ClaudeModel.OpusPlan); });
 
-            return menu;
+            bool refreshing = ShouldRefreshClaudeListedModels(provider);
+            if (more.Count == 0 && !refreshing) return;
+
+            MenuItem submenu = AddComposerSubmenu(menu, L("More Models"));
+
+            foreach (Agents.ModelOption model in more)
+            {
+                string id = model.Id;
+
+                AddComposerMenuItem(submenu, model.BuildMenuCaption(),
+                    string.Equals(id, listed, StringComparison.OrdinalIgnoreCase),
+                    delegate { ThreadHelper.ThrowIfNotOnUIThread(); pickListed(id); });
+            }
+
+            if (!refreshing) return;
+
+            MenuItem loading = AddComposerMenuItem(submenu, L("Loading models…"), false, delegate { });
+            loading.IsEnabled = false;
+
+            _ = RefreshProviderModelsAsync(provider).ContinueWith(
+                delegate
+                {
+                    ThreadHelper.ThrowIfNotOnUIThread();
+
+                    // Only worth doing while the dropdown is still on screen; otherwise the next
+                    // click rebuilds it from the cache that was just filled.
+                    if (!menu.IsOpen) return;
+
+                    rebuild();
+                },
+                System.Threading.CancellationToken.None,
+                TaskContinuationOptions.OnlyOnRanToCompletion,
+                TaskScheduler.FromCurrentSynchronizationContext());
         }
 
         /// <summary>The parallel-tab counterpart of <see cref="BuildChatModelMenu()"/>, read from that tab's own selection.</summary>
         private ContextMenu BuildChatModelMenu(NativeChatSessionState session)
         {
+            ThreadHelper.ThrowIfNotOnUIThread();
+
             ContextMenu menu = CreateComposerMenu();
             AiProvider provider = session.SelectedProvider;
 
@@ -4848,23 +4951,30 @@ namespace ClaudeCodeVS
                 return menu;
             }
 
-            ClaudeModel selected = session.SelectedClaudeModel;
-
-            if (selected == ClaudeModel.Fable || IsFableModelOffered())
-            {
-                AddComposerMenuItem(menu, "Fable", selected == ClaudeModel.Fable,
-                    delegate { ThreadHelper.ThrowIfNotOnUIThread(); OnChatClaudeModelSelectedForSession(session, ClaudeModel.Fable); });
-            }
-            AddComposerMenuItem(menu, "Opus", selected == ClaudeModel.Opus,
-                delegate { ThreadHelper.ThrowIfNotOnUIThread(); OnChatClaudeModelSelectedForSession(session, ClaudeModel.Opus); });
-            AddComposerMenuItem(menu, "Sonnet", selected == ClaudeModel.Sonnet,
-                delegate { ThreadHelper.ThrowIfNotOnUIThread(); OnChatClaudeModelSelectedForSession(session, ClaudeModel.Sonnet); });
-            AddComposerMenuItem(menu, "Haiku", selected == ClaudeModel.Haiku,
-                delegate { ThreadHelper.ThrowIfNotOnUIThread(); OnChatClaudeModelSelectedForSession(session, ClaudeModel.Haiku); });
-            AddComposerMenuItem(menu, "Opus Plan", selected == ClaudeModel.OpusPlan,
-                delegate { ThreadHelper.ThrowIfNotOnUIThread(); OnChatClaudeModelSelectedForSession(session, ClaudeModel.OpusPlan); });
+            FillChatClaudeModelMenu(menu, session);
 
             return menu;
+        }
+
+        /// <summary>The Claude model dropdown of a parallel tab, read from that tab's own snapshot.</summary>
+        private void FillChatClaudeModelMenu(ContextMenu menu, NativeChatSessionState session)
+        {
+            ThreadHelper.ThrowIfNotOnUIThread();
+
+            AiProvider provider = IsClaudeProvider(session.SelectedProvider) ? session.SelectedProvider : AiProvider.ClaudeCode;
+
+            FillChatClaudeModelMenu(menu, provider,
+                session.SelectedClaudeModel,
+                IsClaudeProvider(session.SelectedProvider) ? session.SelectedModel : string.Empty,
+                model => OnChatClaudeModelSelectedForSession(session, model),
+                id => OnChatClaudeListedModelSelectedForSession(session, id),
+                delegate
+                {
+                    ThreadHelper.ThrowIfNotOnUIThread();
+
+                    menu.Items.Clear();
+                    FillChatClaudeModelMenu(menu, session);
+                });
         }
 
         /// <summary>
@@ -5579,12 +5689,21 @@ namespace ClaudeCodeVS
             {
                 await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
 
-                if (_settings == null || _settings.SelectedClaudeModel == model)
+                if (_settings == null)
+                {
+                    return;
+                }
+
+                // The same fixed entry again changes nothing — unless a model from the CLI's list
+                // is in effect, in which case this is the way back to the entry.
+                bool listedInEffect = !string.IsNullOrWhiteSpace(GetClaudeListedModelId(GetActiveOrSelectedProvider()));
+                if (_settings.SelectedClaudeModel == model && !listedInEffect)
                 {
                     return;
                 }
 
                 _settings.SelectedClaudeModel = model;
+                ClearClaudeListedModel();
                 UpdateModelSelection();
                 SaveSettings(nameof(ClaudeCodeSettings.SelectedClaudeModel));
                 UpdateChatComposerState();
@@ -5592,6 +5711,52 @@ namespace ClaudeCodeVS
                 string modelLabel = GetChatModelLabel(GetActiveOrSelectedProvider());
 
                 if (await TrySwitchClaudeModelAsync(MapClaudeModelArgument(model)))
+                {
+                    AddNativeMessage(ChatMessageKind.Notice, L("🤖 Switched to {0}.", modelLabel));
+                    return;
+                }
+
+                await RelaunchNativeSessionAsync(L("🤖 Switched to {0}", modelLabel));
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"Chat model switch failed: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// A model picked from Claude Code's own list ("More Models"). Applied like a fixed entry —
+        /// live over <c>set_model</c>, which takes a full id as readily as an alias, otherwise by a
+        /// relaunch that resumes the conversation — but recorded as the id, with the fixed entry
+        /// left as it was for everything that still asks which family is in use.
+        /// </summary>
+#pragma warning disable VSTHRD100 // Async void is required by the UI event signature
+        private async void OnChatClaudeListedModelSelected(string modelId)
+#pragma warning restore VSTHRD100
+        {
+            try
+            {
+                await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
+
+                AiProvider? provider = GetActiveOrSelectedProvider();
+                if (_settings == null || !IsClaudeProvider(provider) || string.IsNullOrWhiteSpace(modelId))
+                {
+                    return;
+                }
+
+                if (string.Equals(GetClaudeListedModelId(provider), modelId, StringComparison.OrdinalIgnoreCase))
+                {
+                    return;
+                }
+
+                SetSelectedProviderModelId(provider.Value, modelId);
+                UpdateModelSelection();
+                SaveSettings();
+                UpdateChatComposerState();
+
+                string modelLabel = GetChatModelLabel(provider);
+
+                if (await TrySwitchClaudeModelAsync(modelId))
                 {
                     AddNativeMessage(ChatMessageKind.Notice, L("🤖 Switched to {0}.", modelLabel));
                     return;
@@ -6789,17 +6954,65 @@ namespace ClaudeCodeVS
             {
                 await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
 
-                if (session == null || session.SelectedClaudeModel == model)
+                if (session == null)
+                {
+                    return;
+                }
+
+                // Unchanged only while no model from the CLI's list is in effect for this tab.
+                if (session.SelectedClaudeModel == model && string.IsNullOrWhiteSpace(session.SelectedModel))
                 {
                     return;
                 }
 
                 session.SelectedClaudeModel = model;
+                session.SelectedModel = string.Empty;
                 UpdateChatComposerState(session);
 
                 string modelLabel = GetChatModelLabel(session);
 
                 if (await TrySwitchClaudeModelAsync(session.AgentSession, MapClaudeModelArgument(model)))
+                {
+                    AddNativeMessageToSession(session, ChatMessageKind.Notice, L("🤖 Switched to {0}.", modelLabel));
+                    return;
+                }
+
+                await RelaunchSessionAsync(session, L("🤖 Switched to {0}", modelLabel));
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"Chat model switch failed for session {session?.SessionId}: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// The parallel-tab counterpart of <see cref="OnChatClaudeListedModelSelected"/>: the pick
+        /// stays in this tab's own snapshot and is never written to <c>Settings</c>.
+        /// </summary>
+#pragma warning disable VSTHRD100 // Async void is required by the UI event signature
+        private async void OnChatClaudeListedModelSelectedForSession(NativeChatSessionState session, string modelId)
+#pragma warning restore VSTHRD100
+        {
+            try
+            {
+                await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
+
+                if (session == null || string.IsNullOrWhiteSpace(modelId))
+                {
+                    return;
+                }
+
+                if (string.Equals(session.SelectedModel, modelId, StringComparison.OrdinalIgnoreCase))
+                {
+                    return;
+                }
+
+                session.SelectedModel = modelId;
+                UpdateChatComposerState(session);
+
+                string modelLabel = GetChatModelLabel(session);
+
+                if (await TrySwitchClaudeModelAsync(session.AgentSession, modelId))
                 {
                     AddNativeMessageToSession(session, ChatMessageKind.Notice, L("🤖 Switched to {0}.", modelLabel));
                     return;

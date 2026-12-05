@@ -1140,5 +1140,6 @@
   "Mode": "Mode",
   "Mode ▾": "Mode ▾",
   "Change the agent mode": "Ubah mode agen",
-  "Could not switch to the \"{0}\" mode.": "Tidak dapat beralih ke mode \"{0}\"."
+  "Could not switch to the \"{0}\" mode.": "Tidak dapat beralih ke mode \"{0}\".",
+  "More Models": "Model lain"
 }

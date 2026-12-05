@@ -1140,5 +1140,6 @@
   "Mode": "Режим",
   "Mode ▾": "Режим ▾",
   "Change the agent mode": "Изменить режим агента",
-  "Could not switch to the \"{0}\" mode.": "Не удалось переключиться в режим \"{0}\"."
+  "Could not switch to the \"{0}\" mode.": "Не удалось переключиться в режим \"{0}\".",
+  "More Models": "Другие модели"
 }
