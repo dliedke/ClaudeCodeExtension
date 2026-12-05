@@ -1140,5 +1140,6 @@
   "Mode": "Mod",
   "Mode ▾": "Mod ▾",
   "Change the agent mode": "Ajan modunu değiştir",
-  "Could not switch to the \"{0}\" mode.": "\"{0}\" moduna geçilemedi."
+  "Could not switch to the \"{0}\" mode.": "\"{0}\" moduna geçilemedi.",
+  "More Models": "Diğer modeller"
 }

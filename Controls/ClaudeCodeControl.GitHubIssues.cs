@@ -2118,7 +2118,14 @@ namespace ClaudeCodeVS
 
             public void ApplyTo(NativeChatSessionState session)
             {
-                if (Model.HasValue) session.SelectedClaudeModel = Model.Value;
+                if (Model.HasValue)
+                {
+                    // One of Claude's fixed entries: it must not be overridden by a model the tab
+                    // was seeded with from the CLI's own list.
+                    session.SelectedClaudeModel = Model.Value;
+                    session.SelectedModel = string.Empty;
+                }
+
                 if (Effort.HasValue) session.SelectedEffortLevel = Effort.Value;
                 if (ProviderModelId != null) session.SelectedModel = ProviderModelId;
                 if (Reasoning.HasValue) session.SelectedCodexReasoningLevel = Reasoning.Value;

@@ -1140,5 +1140,6 @@
   "Mode": "الوضع",
   "Mode ▾": "الوضع ▾",
   "Change the agent mode": "تغيير وضع الوكيل",
-  "Could not switch to the \"{0}\" mode.": "تعذر التبديل إلى الوضع \"{0}\"."
+  "Could not switch to the \"{0}\" mode.": "تعذر التبديل إلى الوضع \"{0}\".",
+  "More Models": "نماذج إضافية"
 }

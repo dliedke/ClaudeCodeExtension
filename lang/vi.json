@@ -1140,5 +1140,6 @@
   "Mode": "Chế độ",
   "Mode ▾": "Chế độ ▾",
   "Change the agent mode": "Đổi chế độ của tác tử",
-  "Could not switch to the \"{0}\" mode.": "Không thể chuyển sang chế độ \"{0}\"."
+  "Could not switch to the \"{0}\" mode.": "Không thể chuyển sang chế độ \"{0}\".",
+  "More Models": "Mô hình khác"
 }

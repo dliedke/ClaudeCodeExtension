@@ -730,5 +730,129 @@ namespace ClaudeCodeExtension.Tests
         }
 
         #endregion
+
+        #region Claude Code
+
+        /// <summary>
+        /// The answer to the <c>initialize</c> request in the shape Claude Code 2.1.332 printed it,
+        /// shortened: one line, the model list among a dozen other fields, the aliases first. The
+        /// last entry has no description, as some come.
+        /// </summary>
+        private const string ClaudeInitializeAnswer =
+            "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"list-models\",\"response\":{" +
+            "\"commands\":[],\"output_style\":\"default\",\"models\":[" +
+            "{\"value\":\"default\",\"displayName\":\"Default (recommended)\",\"description\":\"Opus 5.5 · Best for everyday, complex tasks\"}," +
+            "{\"value\":\"opus\",\"displayName\":\"Opus 5.5\",\"description\":\"For complex work and everyday tasks\"}," +
+            "{\"value\":\"fable\",\"displayName\":\"Fable 5.2\",\"description\":\"For your toughest challenges\"}," +
+            "{\"value\":\"sonnet\",\"displayName\":\"Sonnet 5.5\",\"description\":\"Most efficient for simpler tasks\"}," +
+            "{\"value\":\"haiku\",\"displayName\":\"Haiku 5.5\",\"description\":\"Fastest for quick answers\"}," +
+            "{\"value\":\"claude-opus-4-8\",\"displayName\":\"Opus 4.8\",\"description\":\"Best for everyday, complex tasks\"}," +
+            "{\"value\":\"claude-opus-4-7\",\"displayName\":\"Opus 4.7\",\"description\":\"\"}" +
+            "],\"account\":{},\"pid\":1234}}}";
+
+        [TestMethod]
+        public void ParseClaudeModelList_ReadsValueNameAndDescription()
+        {
+            List<ModelOption> models = ModelCatalogParsers.ParseClaudeModelList(ClaudeInitializeAnswer + "\r\n");
+
+            CollectionAssert.AreEqual(
+                new[] { "default", "opus", "fable", "sonnet", "haiku", "claude-opus-4-8", "claude-opus-4-7" },
+                models.Select(m => m.Id).ToArray());
+            Assert.AreEqual("Opus 4.7", models[6].DisplayName);
+            Assert.AreEqual("For your toughest challenges", models[2].Description);
+            Assert.AreEqual(string.Empty, models[6].Description);
+        }
+
+        [TestMethod]
+        public void ParseClaudeModelList_SkipsTheLinesAHookPutsBeforeTheAnswer()
+        {
+            // What a SessionStart hook adds when one runs anyway: two more stream-json lines.
+            string text =
+                "{\"type\":\"system\",\"subtype\":\"hook_started\",\"hook_name\":\"SessionStart\"}\n" +
+                "{\"type\":\"system\",\"subtype\":\"hook_response\",\"output\":\"models: none\"}\n" +
+                ClaudeInitializeAnswer + "\n";
+
+            Assert.AreEqual(7, ModelCatalogParsers.ParseClaudeModelList(text).Count);
+        }
+
+        [TestMethod]
+        public void ParseClaudeModelList_ReturnsNothingForAnAnswerWithoutAList()
+        {
+            // An older CLI that does not know the request, an error, a banner, nothing at all.
+            Assert.AreEqual(0, ModelCatalogParsers.ParseClaudeModelList(
+                "{\"type\":\"control_response\",\"response\":{\"subtype\":\"error\",\"request_id\":\"list-models\",\"error\":\"Unsupported\"}}").Count);
+            Assert.AreEqual(0, ModelCatalogParsers.ParseClaudeModelList(
+                "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"response\":{\"models\":\"none\"}}}").Count);
+            Assert.AreEqual(0, ModelCatalogParsers.ParseClaudeModelList("error: unknown option '--input-format'\n{ not json").Count);
+            Assert.AreEqual(0, ModelCatalogParsers.ParseClaudeModelList(string.Empty).Count);
+            Assert.AreEqual(0, ModelCatalogParsers.ParseClaudeModelList(null).Count);
+        }
+
+        [TestMethod]
+        public void ParseClaudeModelList_SkipsEntriesWithoutAValue()
+        {
+            const string text =
+                "{\"type\":\"control_response\",\"response\":{\"response\":{\"models\":[" +
+                "{\"displayName\":\"Nameless\"},\"opus\",null,{\"value\":\"claude-opus-5\"}]}}}";
+
+            List<ModelOption> models = ModelCatalogParsers.ParseClaudeModelList(text);
+
+            Assert.AreEqual(1, models.Count);
+            Assert.AreEqual("claude-opus-5", models[0].Id);
+            Assert.AreEqual("claude-opus-5", models[0].DisplayName, "Without a name the id is the caption.");
+        }
+
+        [TestMethod]
+        public void ClaudeListedOnly_LeavesOutWhatTheFixedEntriesCover()
+        {
+            List<ModelOption> listed = ClaudeModelCatalog.ListedOnly(
+                ModelCatalogParsers.ParseClaudeModelList(ClaudeInitializeAnswer));
+
+            // "default", the four aliases and (were it listed) "opusplan" are the fixed menu.
+            CollectionAssert.AreEqual(
+                new[] { "claude-opus-4-8", "claude-opus-4-7" },
+                listed.Select(m => m.Id).ToArray());
+
+            Assert.IsTrue(ClaudeModelCatalog.IsFixedEntry("Opus"));
+            Assert.IsTrue(ClaudeModelCatalog.IsFixedEntry(" opusplan "));
+            Assert.IsFalse(ClaudeModelCatalog.IsFixedEntry("claude-opus-5-5"));
+            Assert.AreEqual(0, ClaudeModelCatalog.ListedOnly(null).Count);
+        }
+
+        [TestMethod]
+        public void ClaudeListingArguments_SwitchHooksOffOnBothPlatforms()
+        {
+            // Without it a SessionStart hook of the user's runs every time the list is read.
+            StringAssert.Contains(ClaudeModelCatalog.WindowsArguments, "--settings \"{\\\"disableAllHooks\\\":true}\"");
+            StringAssert.Contains(ClaudeModelCatalog.WslArguments, "--settings '{\"disableAllHooks\":true}'");
+
+            foreach (string arguments in new[] { ClaudeModelCatalog.WindowsArguments, ClaudeModelCatalog.WslArguments })
+            {
+                StringAssert.Contains(arguments, "--input-format stream-json");
+                StringAssert.Contains(arguments, "--no-session-persistence");
+                StringAssert.Contains(arguments, "--strict-mcp-config");
+            }
+        }
+
+        [TestMethod]
+        public void CmdArguments_WrapALineThatCarriesItsOwnQuotes()
+        {
+            // cmd /c strips the first and the last quote of a line with more than two: the outer
+            // pair is there to be the one it strips.
+            string line = "\"C:\\Program Files\\claude.exe\" " + ClaudeModelCatalog.WindowsArguments;
+
+            Assert.AreEqual("/s /c \"" + line + "\"", ClaudeCodeVS.ClaudeCodeControl.BuildCmdArguments(line));
+        }
+
+        [TestMethod]
+        public void CmdArguments_LeaveEveryOtherListingCommandAsItWas()
+        {
+            Assert.AreEqual("/c codex debug models", ClaudeCodeVS.ClaudeCodeControl.BuildCmdArguments("codex debug models"));
+            Assert.AreEqual("/c \"C:\\my tools\\agent.cmd\" --list-models",
+                ClaudeCodeVS.ClaudeCodeControl.BuildCmdArguments("\"C:\\my tools\\agent.cmd\" --list-models"));
+            Assert.AreEqual("/c ", ClaudeCodeVS.ClaudeCodeControl.BuildCmdArguments(null));
+        }
+
+        #endregion
     }
 }

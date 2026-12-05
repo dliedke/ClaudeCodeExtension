@@ -1140,5 +1140,6 @@
   "Mode": "โหมด",
   "Mode ▾": "โหมด ▾",
   "Change the agent mode": "เปลี่ยนโหมดของเอเจนต์",
-  "Could not switch to the \"{0}\" mode.": "ไม่สามารถสลับไปยังโหมด \"{0}\" ได้"
+  "Could not switch to the \"{0}\" mode.": "ไม่สามารถสลับไปยังโหมด \"{0}\" ได้",
+  "More Models": "โมเดลเพิ่มเติม"
 }

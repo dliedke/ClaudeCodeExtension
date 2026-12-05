@@ -1140,5 +1140,6 @@
   "Mode": "模式",
   "Mode ▾": "模式 ▾",
   "Change the agent mode": "更改代理模式",
-  "Could not switch to the \"{0}\" mode.": "无法切换到“{0}”模式。"
+  "Could not switch to the \"{0}\" mode.": "无法切换到“{0}”模式。",
+  "More Models": "更多模型"
 }

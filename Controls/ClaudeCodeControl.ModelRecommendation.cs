@@ -568,7 +568,10 @@ namespace ClaudeCodeVS
 
             if (session != null)
             {
-                bool tabModelChanged = session.SelectedClaudeModel != model;
+                // A model picked from the CLI's own list counts as a different model: the
+                // recommendation is one of the fixed entries and takes over from it.
+                bool tabModelChanged = session.SelectedClaudeModel != model
+                    || !string.IsNullOrWhiteSpace(session.SelectedModel);
                 bool tabEffortChanged = session.SelectedEffortLevel != effort;
                 if (!tabModelChanged && !tabEffortChanged)
                 {
@@ -576,6 +579,7 @@ namespace ClaudeCodeVS
                 }
 
                 session.SelectedClaudeModel = model;
+                session.SelectedModel = string.Empty;
                 session.SelectedEffortLevel = effort;
                 UpdateChatComposerState(session);
 
@@ -600,7 +604,8 @@ namespace ClaudeCodeVS
                 return;
             }
 
-            bool modelChanged = _settings.SelectedClaudeModel != model;
+            bool modelChanged = _settings.SelectedClaudeModel != model
+                || !string.IsNullOrWhiteSpace(GetClaudeListedModelId(GetActiveOrSelectedProvider()));
             bool effortChanged = _settings.SelectedEffortLevel != effort;
             if (!modelChanged && !effortChanged)
             {
@@ -608,6 +613,7 @@ namespace ClaudeCodeVS
             }
 
             _settings.SelectedClaudeModel = model;
+            ClearClaudeListedModel();
             _settings.SelectedEffortLevel = effort;
             if (!IsSessionOnlyEffort(effort))
             {
