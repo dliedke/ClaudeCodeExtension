@@ -191,6 +191,7 @@ A huge thank you to every developer who took the time to improve this extension 
 - [@CholmesFr](https://github.com/CholmesFr) — 1 PR
 - [@devStoner2024](https://github.com/devStoner2024) — 1 PR
 - [@fooberichu150](https://github.com/fooberichu150) — 1 PR
+- [@graealex](https://github.com/graealex) — 1 PR
 - [@iwiwb](https://github.com/iwiwb) — 1 PR
 - [@NeilN1](https://github.com/NeilN1) — 1 PR
 - [@osjimenez](https://github.com/osjimenez) — 1 PR
@@ -200,6 +201,7 @@ A huge thank you to every developer who took the time to improve this extension 
 
 ### Version 326.0
 - The Claude model menus get a new *More Models* entry listing every other model Claude Code offers your account — older versions and models only some accounts have — read from Claude Code itself, so new models appear without an extension update. Fable, Opus, Sonnet, Haiku and Opus Plan stay where they are.
+- Thanks to [@graealex](https://github.com/graealex) for this release (#275).
 
 ### Version 325.0
 - New opt-in setting *Settings → Native mode → Do not switch to a chat tab that needs input*: when another chat stops for a question, plan review or permission, the tab you are typing in keeps the focus and the waiting tab is only marked by its status symbol. Off by default.
