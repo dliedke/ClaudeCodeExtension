@@ -179,9 +179,10 @@ Prerequisites: `claude` and `gh` on PATH, `gh auth login` done, and this machine
 - **PRs first.** The issue run waits while any ready PR is still unreviewed, and skips (without
   marking handled) every issue an open PR closes or mentions by number, so an issue that someone
   also sent a PR for is closed by the PR run after review, merge and publish.
-- **Issues**: questions are answered, unclear bugs get a request for details, large features are
-  deferred with a comment, small requests that would change behavior others rely on become
-  opt-in settings, and requests that would remove features or weaken security/tests even as an
+- **Issues**: questions are answered, unclear bugs get a request for details, sensible features
+  are implemented without waiting for approval (only new providers, main layout redesigns,
+  licensing/publishing changes or unclear behavior are deferred with a comment), small requests
+  that would change behavior others rely on become opt-in settings, and requests that would remove features or weaken security/tests even as an
   opt-in are rejected and closed as not planned. Clear bugs and small features get the
   smallest fix on master, a self-review of the diff for regressions, then release, publish, reply
   and close.
