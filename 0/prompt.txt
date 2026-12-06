@@ -1,0 +1,5 @@
+Can you implement this https://github.com/dliedke/ClaudeCodeExtension/issues/276 ?
+
+---
+
+make sure to reply in the issue and close it after publish thanks
