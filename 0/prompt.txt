@@ -1,0 +1,1 @@
+Change repo-watcher so that if issue/request makes sense like the last one published, just do it. No need to dev to approve.
