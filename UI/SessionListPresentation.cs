@@ -1,4 +1,4 @@
-/* *******************************************************************************************************************
+﻿/* *******************************************************************************************************************
  * Application: ClaudeCodeExtension
  *
  * Autor:  Daniel Carvalho Liedke / Claude Code
@@ -6,7 +6,7 @@
  * Copyright © Daniel Carvalho Liedke 2026
  * Usage and reproduction in any manner whatsoever without the written permission of Daniel Carvalho Liedke is strictly forbidden.
  *
- * Purpose: How a past conversation reads in Session History and the welcome card's recent list: cleaned first-prompt preview, date group (pure)
+ * Purpose: How a past conversation reads in Session History and the welcome card's recent list: cleaned first-prompt preview, date group, git worktree mapping and label (pure)
  *
  * *******************************************************************************************************************/
 
@@ -138,6 +138,75 @@ namespace ClaudeCodeVS.UI
         private static string Truncate(string text, int maxChars)
         {
             return text.Length > maxChars ? text.Substring(0, maxChars).TrimEnd() + "…" : text;
+        }
+
+        /// <summary>
+        /// Where the same workspace sits inside another worktree of its repository (issue #276): the
+        /// workspace's path below its own worktree root, appended to <paramref name="otherWorktreeRoot"/>.
+        /// A workspace at the root maps to the other root itself. Null when the workspace is not under
+        /// <paramref name="ownWorktreeRoot"/>.
+        /// </summary>
+        public static string MapToWorktree(string workspaceDir, string ownWorktreeRoot, string otherWorktreeRoot)
+        {
+            if (string.IsNullOrWhiteSpace(workspaceDir) || string.IsNullOrWhiteSpace(ownWorktreeRoot) ||
+                string.IsNullOrWhiteSpace(otherWorktreeRoot))
+            {
+                return null;
+            }
+
+            string workspace = TrimDirectory(workspaceDir);
+            string own = TrimDirectory(ownWorktreeRoot);
+            string other = TrimDirectory(otherWorktreeRoot);
+
+            if (string.Equals(workspace, own, StringComparison.OrdinalIgnoreCase))
+            {
+                return other;
+            }
+
+            if (!workspace.StartsWith(own + "\\", StringComparison.OrdinalIgnoreCase))
+            {
+                return null;
+            }
+
+            return other + workspace.Substring(own.Length);
+        }
+
+        /// <summary>
+        /// Short name of the worktree a listed session belongs to: its folder name, or
+        /// <c>parentolder</c> when that name is the same as the open workspace's (a worktree often
+        /// keeps the repository's folder name under another parent).
+        /// </summary>
+        public static string WorktreeLabel(string sessionWorktreeDir, string workspaceDir)
+        {
+            if (string.IsNullOrWhiteSpace(sessionWorktreeDir))
+            {
+                return string.Empty;
+            }
+
+            string dir = TrimDirectory(sessionWorktreeDir);
+            string name = LastSegment(dir);
+            string own = string.IsNullOrWhiteSpace(workspaceDir) ? string.Empty : LastSegment(TrimDirectory(workspaceDir));
+            if (name.Length == 0 || !string.Equals(name, own, StringComparison.OrdinalIgnoreCase))
+            {
+                return name.Length > 0 ? name : dir;
+            }
+
+            string parent = LastSegment(dir.Substring(0, Math.Max(0, dir.Length - name.Length)).TrimEnd('\\'));
+            return parent.Length > 0 ? parent + "\\" + name : name;
+        }
+
+        private static string TrimDirectory(string path)
+        {
+            string normalized = path.Trim().Replace('/', '\\');
+            string trimmed = normalized.TrimEnd('\\');
+            // Keep "C:\" a root instead of turning it into the drive-relative "C:".
+            return trimmed.Length == 2 && trimmed[1] == ':' ? trimmed + "\\" : trimmed;
+        }
+
+        private static string LastSegment(string path)
+        {
+            int slash = path.LastIndexOf('\\');
+            return slash >= 0 ? path.Substring(slash + 1) : path;
         }
     }
 }

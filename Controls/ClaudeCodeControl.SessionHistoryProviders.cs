@@ -36,6 +36,9 @@ namespace ClaudeCodeVS
         {
             public List<SessionInfo> Sessions { get; set; }
             public string EmptyMessage { get; set; }
+
+            /// <summary>The repository has other git worktrees, so the dialog offers the "Other worktrees" toggle (issue #276).</summary>
+            public bool HasOtherWorktrees { get; set; }
         }
 
         /// <summary>
@@ -133,9 +136,29 @@ namespace ClaudeCodeVS
                 string sessionDir = await _owner.ResolveSessionDirectoryAsync(provider, workspaceDir);
                 List<SessionInfo> sessions = await _owner.LoadSessionsAsync(sessionDir, provider);
 
+                // Issue #276: sessions recorded in the other git worktrees of the same repository.
+                List<WorktreeSessionDirectory> worktrees =
+                    await _owner.ResolveWorktreeSessionDirectoriesAsync(provider, workspaceDir, sessionDir);
+                if (worktrees.Count > 0 && _owner._settings?.SessionHistoryIncludeWorktrees != false)
+                {
+                    var ids = new HashSet<string>(sessions.Select(s => s.SessionId), StringComparer.OrdinalIgnoreCase);
+                    foreach (WorktreeSessionDirectory worktree in worktrees)
+                    {
+                        foreach (SessionInfo session in await _owner.LoadSessionsAsync(worktree.SessionDir, provider))
+                        {
+                            // A transcript copied into this workspace's folder by hand is listed once, as its own.
+                            if (!ids.Add(session.SessionId)) continue;
+                            session.WorktreePath = worktree.WorktreePath;
+                            sessions.Add(session);
+                        }
+                    }
+                    sessions = sessions.OrderByDescending(s => s.LastModified).ToList();
+                }
+
                 return new SessionHistoryListResult
                 {
                     Sessions = sessions,
+                    HasOtherWorktrees = worktrees.Count > 0,
                     EmptyMessage = string.IsNullOrEmpty(sessionDir)
                         ? L("WSL not available or Claude Code project folder unreachable.")
                         : L("No sessions found in:\n{0}", sessionDir)

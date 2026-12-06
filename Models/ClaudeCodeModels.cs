@@ -485,6 +485,12 @@ namespace ClaudeCodeVS
         /// record, set in the CLI or synced from here). Null when the transcript has none.
         /// </summary>
         public string TranscriptTitle { get; set; }
+
+        /// <summary>
+        /// Claude Code only (issue #276): the directory, inside another git worktree of the same
+        /// repository, whose project folder holds this session. Empty for the open workspace's own sessions.
+        /// </summary>
+        public string WorktreePath { get; set; } = string.Empty;
     }
 
     /// <summary>
@@ -1283,6 +1289,13 @@ namespace ClaudeCodeVS
         /// window, so it persists across Visual Studio restarts (issue #95).
         /// </summary>
         public bool SessionHistoryRenamedOnly { get; set; } = false;
+
+        /// <summary>
+        /// Session History "Other worktrees" toggle (issue #276): also list the Claude Code sessions
+        /// recorded in the other git worktrees of the workspace's repository. On by default, like the
+        /// CLI's own /resume picker.
+        /// </summary>
+        public bool SessionHistoryIncludeWorktrees { get; set; } = true;
 
         /// <summary>
         /// User-assigned custom title colors ("#RRGGBB") for native mode sessions, keyed the same

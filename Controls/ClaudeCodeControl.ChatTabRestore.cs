@@ -96,8 +96,8 @@ namespace ClaudeCodeVS
 
             try
             {
-                string directory = await ResolveSessionDirectoryAsync(provider, workspace);
-                return !string.IsNullOrEmpty(directory) && File.Exists(Path.Combine(directory, sessionId + ".jsonl"));
+                // Also finds a conversation resumed from another git worktree's history (issue #276).
+                return await ResolveClaudeTranscriptPathAsync(provider, workspace, sessionId) != null;
             }
             catch (Exception ex)
             {

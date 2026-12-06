@@ -1141,5 +1141,8 @@
   "Mode ▾": "मोड ▾",
   "Change the agent mode": "एजेंट मोड बदलें",
   "Could not switch to the \"{0}\" mode.": "\"{0}\" मोड पर स्विच नहीं किया जा सका।",
-  "More Models": "और मॉडल"
+  "More Models": "और मॉडल",
+  "Worktree: {0}": "वर्कट्री: {0}",
+  "Other worktrees": "अन्य वर्कट्री",
+  "Also list the sessions recorded in the other git worktrees of this repository.": "इस रिपॉज़िटरी के अन्य git वर्कट्री में दर्ज सत्र भी दिखाएँ।"
 }

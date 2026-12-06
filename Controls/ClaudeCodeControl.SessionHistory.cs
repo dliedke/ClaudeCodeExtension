@@ -139,6 +139,114 @@ namespace ClaudeCodeVS
             return null;
         }
 
+        /// <summary>One other git worktree's Claude Code project folder (issue #276).</summary>
+        internal sealed class WorktreeSessionDirectory
+        {
+            /// <summary>The workspace's counterpart inside the other worktree (the cwd the sessions ran in).</summary>
+            public string WorktreePath { get; set; }
+
+            /// <summary>Its Claude Code project folder.</summary>
+            public string SessionDir { get; set; }
+        }
+
+        private const int WorktreeGitTimeoutMs = 5000;
+
+        /// <summary>
+        /// The Claude Code project folders of the workspace's counterparts in the other git worktrees of
+        /// its repository (issue #276) — <c>git worktree list</c>, each worktree mapped to the same
+        /// subfolder the workspace sits in, then encoded the way the CLI names its folders, next to
+        /// <paramref name="ownSessionDir"/>. Claude Code resumes a session of a sibling worktree from the
+        /// current one (measured on CLI 2.1.337), so these sessions can be resumed as they are. Empty
+        /// outside a git repository, with a single worktree, or when git is missing or slow.
+        /// </summary>
+        private async Task<List<WorktreeSessionDirectory>> ResolveWorktreeSessionDirectoriesAsync(AiProvider provider,
+            string workspaceDir, string ownSessionDir)
+        {
+            var result = new List<WorktreeSessionDirectory>();
+            if (!IsClaudeCodeSessionHistoryProvider(provider) || string.IsNullOrEmpty(workspaceDir) ||
+                string.IsNullOrEmpty(ownSessionDir))
+            {
+                return result;
+            }
+
+            try
+            {
+                string projectsRoot = Path.GetDirectoryName(ownSessionDir.TrimEnd('\\', '/'));
+                if (string.IsNullOrEmpty(projectsRoot)) return result;
+
+                List<GitWorktreeEntry> worktrees = null;
+                string ownRoot = null;
+                await Task.Run(() =>
+                {
+                    GitCommandResult top = RunGitDetailed(workspaceDir, "rev-parse --show-toplevel", WorktreeGitTimeoutMs);
+                    if (top == null || top.ExitCode != 0) return;
+                    ownRoot = GitHubIssues.NormalizeGitPath(top.StdOut);
+
+                    GitCommandResult list = RunGitDetailed(workspaceDir, "worktree list --porcelain", WorktreeGitTimeoutMs);
+                    if (list == null || list.ExitCode != 0) return;
+                    worktrees = GitHubIssues.ParseWorktreeList(list.StdOut);
+                });
+
+                if (string.IsNullOrEmpty(ownRoot) || worktrees == null) return result;
+
+                string ownEncoded = EncodeClaudeProjectPath(provider == AiProvider.ClaudeCodeWSL
+                    ? ConvertToWslPath(workspaceDir) : workspaceDir.TrimEnd('\\', '/'));
+                var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { ownEncoded };
+
+                foreach (GitWorktreeEntry worktree in worktrees)
+                {
+                    if (string.IsNullOrEmpty(worktree.Path) ||
+                        string.Equals(worktree.Path.TrimEnd('\\'), ownRoot.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase))
+                    {
+                        continue;
+                    }
+
+                    string mapped = SessionListPresentation.MapToWorktree(workspaceDir, ownRoot, worktree.Path);
+                    if (string.IsNullOrEmpty(mapped)) continue;
+
+                    string encoded = EncodeClaudeProjectPath(provider == AiProvider.ClaudeCodeWSL ? ConvertToWslPath(mapped) : mapped);
+                    if (!seen.Add(encoded)) continue;
+
+                    result.Add(new WorktreeSessionDirectory
+                    {
+                        WorktreePath = mapped,
+                        SessionDir = Path.Combine(projectsRoot, encoded)
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"Session history: could not list git worktrees of {workspaceDir}: {ex.Message}");
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// The transcript of a Claude Code session id in the workspace's project folder, else in the
+        /// folder of another git worktree of the same repository (a session resumed from there keeps
+        /// writing to its original file). Null when neither holds it.
+        /// </summary>
+        private async Task<string> ResolveClaudeTranscriptPathAsync(AiProvider provider, string workspaceDir, string sessionId)
+        {
+            if (string.IsNullOrEmpty(sessionId)) return null;
+
+            string directory = await ResolveSessionDirectoryAsync(provider, workspaceDir);
+            if (string.IsNullOrEmpty(directory)) return null;
+
+            string fileName = sessionId + ".jsonl";
+            string path = Path.Combine(directory, fileName);
+            if (File.Exists(path)) return path;
+
+            foreach (WorktreeSessionDirectory other in await ResolveWorktreeSessionDirectoriesAsync(provider, workspaceDir, directory))
+            {
+                string candidate = Path.Combine(other.SessionDir, fileName);
+                if (File.Exists(candidate)) return candidate;
+            }
+
+            return null;
+        }
+
         /// <summary>
         /// Runs <c>wslpath -w "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects/&lt;encoded&gt;"</c> so the
         /// WSL session folder is reachable from native .NET file IO, honoring a relocated config dir
@@ -679,12 +787,11 @@ namespace ClaudeCodeVS
             if (!IsClaudeCodeSessionHistoryProvider(provider) || string.IsNullOrEmpty(sessionId)) return null;
 
             string fileName = sessionId + ".jsonl";
-            string dir = await ResolveSessionDirectoryAsync(provider, await GetWorkspaceDirectoryAsync());
+            string found = await ResolveClaudeTranscriptPathAsync(provider, await GetWorkspaceDirectoryAsync(), sessionId);
 
             return await Task.Run(() =>
             {
-                string path = dir != null ? Path.Combine(dir, fileName) : null;
-                if (path != null && File.Exists(path)) return path;
+                if (found != null) return found;
                 if (provider != AiProvider.ClaudeCode) return null;
 
                 string projects = Path.Combine(GetClaudeConfigDir(), "projects");
@@ -1172,7 +1279,8 @@ namespace ClaudeCodeVS
         /// with when, the counts, the git branch and whether a chat tab already shows it.
         /// <paramref name="timeOnly"/> is set under the Today/Yesterday bands, which already say the day.
         /// </summary>
-        private static FrameworkElement CreateSessionItemContent(SessionInfo s, Brush themeFg, bool timeOnly, bool isOpen)
+        private static FrameworkElement CreateSessionItemContent(SessionInfo s, Brush themeFg, bool timeOnly, bool isOpen,
+            string workspaceDir)
         {
             bool titled = !string.IsNullOrWhiteSpace(s.CustomTitle);
 
@@ -1191,6 +1299,10 @@ namespace ClaudeCodeVS
             if (!string.IsNullOrEmpty(s.GitBranch))
             {
                 parts.Add(s.GitBranch);
+            }
+            if (!string.IsNullOrEmpty(s.WorktreePath))
+            {
+                parts.Add(L("worktree {0}", SessionListPresentation.WorktreeLabel(s.WorktreePath, workspaceDir)));
             }
             if (isOpen)
             {
@@ -1325,6 +1437,10 @@ namespace ClaudeCodeVS
             if (!string.IsNullOrEmpty(s.GitBranch))
             {
                 tip += "\n" + L("Branch: {0}", s.GitBranch);
+            }
+            if (!string.IsNullOrEmpty(s.WorktreePath))
+            {
+                tip += "\n" + L("Worktree: {0}", s.WorktreePath);
             }
             if (!string.IsNullOrWhiteSpace(s.CustomTitle))
             {
@@ -1572,6 +1688,18 @@ namespace ClaudeCodeVS
                 ToolTip = L("Show only sessions you have given a custom title.")
             };
 
+            // Issue #276: shown once the loader finds other git worktrees of the repository (Claude Code only).
+            var worktreesCheck = new CheckBox
+            {
+                Content = L("Other worktrees"),
+                Foreground = themeFg,
+                VerticalAlignment = VerticalAlignment.Center,
+                Margin = new Thickness(12, 0, 0, 0),
+                IsChecked = _settings?.SessionHistoryIncludeWorktrees != false,
+                Visibility = Visibility.Collapsed,
+                ToolTip = L("Also list the sessions recorded in the other git worktrees of this repository.")
+            };
+
             var rightFilterPanel = new StackPanel
             {
                 Orientation = Orientation.Horizontal,
@@ -1580,6 +1708,7 @@ namespace ClaudeCodeVS
             rightFilterPanel.Children.Add(sortLabel);
             rightFilterPanel.Children.Add(sortCombo);
             rightFilterPanel.Children.Add(renamedOnlyCheck);
+            rightFilterPanel.Children.Add(worktreesCheck);
             Grid.SetColumn(rightFilterPanel, 1);
             filterBar.Children.Add(rightFilterPanel);
 
@@ -1726,7 +1855,7 @@ namespace ClaudeCodeVS
 
                     if (query.Length > 0)
                     {
-                        string haystack = $"{s.CustomTitle}\n{s.Preview}\n{s.GitBranch}\n{s.LastModified:yyyy-MM-dd HH:mm}";
+                        string haystack = $"{s.CustomTitle}\n{s.Preview}\n{s.GitBranch}\n{s.WorktreePath}\n{s.LastModified:yyyy-MM-dd HH:mm}";
                         if (haystack.IndexOf(query, StringComparison.OrdinalIgnoreCase) < 0) continue;
                     }
 
@@ -1744,7 +1873,7 @@ namespace ClaudeCodeVS
                         (currentGroup == SessionDateGroup.Today || currentGroup == SessionDateGroup.Yesterday);
                     var lbi = new ListBoxItem
                     {
-                        Content = CreateSessionItemContent(s, themeFg, timeOnly, TryFindOpenChatTab(s.SessionId, out _)),
+                        Content = CreateSessionItemContent(s, themeFg, timeOnly, TryFindOpenChatTab(s.SessionId, out _), workspaceDir),
                         Tag = s,
                         ToolTip = BuildSessionTooltip(s)
                     };
@@ -1791,6 +1920,8 @@ namespace ClaudeCodeVS
                     return;
                 }
 
+                worktreesCheck.Visibility = listResult.HasOtherWorktrees ? Visibility.Visible : Visibility.Collapsed;
+
                 List<SessionInfo> sessions = listResult.Sessions ?? new List<SessionInfo>();
                 if (sessions.Count == 0)
                 {
@@ -1827,7 +1958,19 @@ namespace ClaudeCodeVS
                 applyFilter();
             };
 
+            // Persist the "Other worktrees" toggle and reload, since it changes which folders are read (issue #276).
+            Action saveIncludeWorktrees = () =>
+            {
+                bool on = worktreesCheck.IsChecked == true;
+                if (_settings == null || _settings.SessionHistoryIncludeWorktrees == on) return;
+                _settings.SessionHistoryIncludeWorktrees = on;
+                SaveSettings();
+                StartSessionHistoryTask(loadAsync, "claudecode/sessionhistory/worktrees");
+            };
+
             searchBox.TextChanged += (s, args) => applyFilter();
+            worktreesCheck.Checked += (s, args) => saveIncludeWorktrees();
+            worktreesCheck.Unchecked += (s, args) => saveIncludeWorktrees();
             renamedOnlyCheck.Checked += (s, args) => saveRenamedOnly();
             renamedOnlyCheck.Unchecked += (s, args) => saveRenamedOnly();
             sortCombo.SelectionChanged += (s, args) => saveSortMode();

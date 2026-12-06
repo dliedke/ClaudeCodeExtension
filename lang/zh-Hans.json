@@ -1141,5 +1141,8 @@
   "Mode ▾": "模式 ▾",
   "Change the agent mode": "更改代理模式",
   "Could not switch to the \"{0}\" mode.": "无法切换到“{0}”模式。",
-  "More Models": "更多模型"
+  "More Models": "更多模型",
+  "Worktree: {0}": "工作树：{0}",
+  "Other worktrees": "其他工作树",
+  "Also list the sessions recorded in the other git worktrees of this repository.": "同时列出此仓库其他 git 工作树中记录的会话。"
 }

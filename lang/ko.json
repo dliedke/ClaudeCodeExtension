@@ -1141,5 +1141,8 @@
   "Mode ▾": "모드 ▾",
   "Change the agent mode": "에이전트 모드 변경",
   "Could not switch to the \"{0}\" mode.": "\"{0}\" 모드로 전환할 수 없습니다.",
-  "More Models": "추가 모델"
+  "More Models": "추가 모델",
+  "Worktree: {0}": "워크트리: {0}",
+  "Other worktrees": "다른 워크트리",
+  "Also list the sessions recorded in the other git worktrees of this repository.": "이 리포지토리의 다른 git 워크트리에 기록된 세션도 표시합니다."
 }

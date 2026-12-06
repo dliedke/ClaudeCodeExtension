@@ -1141,5 +1141,8 @@
   "Mode ▾": "Modo ▾",
   "Change the agent mode": "Trocar o modo do agente",
   "Could not switch to the \"{0}\" mode.": "Não foi possível trocar para o modo \"{0}\".",
-  "More Models": "Mais modelos"
+  "More Models": "Mais modelos",
+  "Worktree: {0}": "Worktree: {0}",
+  "Other worktrees": "Outros worktrees",
+  "Also list the sessions recorded in the other git worktrees of this repository.": "Mostrar também as sessões registradas nos outros worktrees git deste repositório."
 }

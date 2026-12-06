@@ -1141,5 +1141,8 @@
   "Mode ▾": "Mod ▾",
   "Change the agent mode": "Ajan modunu değiştir",
   "Could not switch to the \"{0}\" mode.": "\"{0}\" moduna geçilemedi.",
-  "More Models": "Diğer modeller"
+  "More Models": "Diğer modeller",
+  "Worktree: {0}": "Çalışma ağacı: {0}",
+  "Other worktrees": "Diğer çalışma ağaçları",
+  "Also list the sessions recorded in the other git worktrees of this repository.": "Bu deponun diğer git çalışma ağaçlarında kaydedilen oturumları da listele."
 }

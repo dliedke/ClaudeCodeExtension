@@ -1141,5 +1141,8 @@
   "Mode ▾": "โหมด ▾",
   "Change the agent mode": "เปลี่ยนโหมดของเอเจนต์",
   "Could not switch to the \"{0}\" mode.": "ไม่สามารถสลับไปยังโหมด \"{0}\" ได้",
-  "More Models": "โมเดลเพิ่มเติม"
+  "More Models": "โมเดลเพิ่มเติม",
+  "Worktree: {0}": "เวิร์กทรี: {0}",
+  "Other worktrees": "เวิร์กทรีอื่น",
+  "Also list the sessions recorded in the other git worktrees of this repository.": "แสดงเซสชันที่บันทึกไว้ในเวิร์กทรี git อื่นของที่เก็บนี้ด้วย"
 }

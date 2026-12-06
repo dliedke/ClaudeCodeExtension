@@ -2521,16 +2521,11 @@ namespace ClaudeCodeVS
                     return true;
                 }
 
-                string directory = await ResolveSessionDirectoryAsync(provider, workspace);
-                if (string.IsNullOrEmpty(directory))
+                // The workspace's project folder, or another git worktree's for a session listed from there (issue #276).
+                string path = await ResolveClaudeTranscriptPathAsync(provider, workspace, sessionId);
+                if (path == null)
                 {
-                    return false;
-                }
-
-                string path = Path.Combine(directory, sessionId + ".jsonl");
-                if (!File.Exists(path))
-                {
-                    Debug.WriteLine($"Native mode: no transcript to replay at {path}");
+                    Debug.WriteLine($"Native mode: no transcript to replay for {sessionId} in {workspace}");
                     return false;
                 }
 

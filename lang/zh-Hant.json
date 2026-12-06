@@ -1141,5 +1141,8 @@
   "Mode ▾": "模式 ▾",
   "Change the agent mode": "變更代理模式",
   "Could not switch to the \"{0}\" mode.": "無法切換到「{0}」模式。",
-  "More Models": "更多模型"
+  "More Models": "更多模型",
+  "Worktree: {0}": "工作樹：{0}",
+  "Other worktrees": "其他工作樹",
+  "Also list the sessions recorded in the other git worktrees of this repository.": "同時列出此存放庫其他 git 工作樹中記錄的工作階段。"
 }

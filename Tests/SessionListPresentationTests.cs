@@ -96,5 +96,41 @@ namespace ClaudeCodeExtension.Tests
             Assert.AreEqual(SessionDateGroup.Last30Days, SessionListPresentation.GetDateGroup(new DateTime(2026, 10, 18, 12, 0, 0), now));
             Assert.AreEqual(SessionDateGroup.Older, SessionListPresentation.GetDateGroup(new DateTime(2026, 9, 25, 12, 0, 0), now));
         }
+
+        [TestMethod]
+        public void MapToWorktree_WorkspaceAtTheRootMapsToTheOtherRoot()
+        {
+            Assert.AreEqual(@"C:\repo-wt\app",
+                SessionListPresentation.MapToWorktree(@"C:\repo\app", @"C:\repo\app", @"C:\repo-wt\app"));
+        }
+
+        [TestMethod]
+        public void MapToWorktree_KeepsTheSubfolderOfTheWorkspace()
+        {
+            Assert.AreEqual(@"C:\repo-wt\app\src\Web",
+                SessionListPresentation.MapToWorktree(@"C:\repo\app\src\Web\", "C:/repo/app", @"C:\repo-wt\app"));
+        }
+
+        [TestMethod]
+        public void MapToWorktree_IsCaseInsensitiveAndRejectsAnUnrelatedFolder()
+        {
+            Assert.AreEqual(@"D:\wt\src",
+                SessionListPresentation.MapToWorktree(@"c:\REPO\src", @"C:\repo", @"D:\wt"));
+            Assert.IsNull(SessionListPresentation.MapToWorktree(@"C:\repository\src", @"C:\repo", @"D:\wt"));
+            Assert.IsNull(SessionListPresentation.MapToWorktree(@"C:\other", @"C:\repo", @"D:\wt"));
+        }
+
+        [TestMethod]
+        public void WorktreeLabel_IsTheFolderName()
+        {
+            Assert.AreEqual("issue-12", SessionListPresentation.WorktreeLabel(@"C:\repo\app-worktrees\issue-12", @"C:\repo\app"));
+        }
+
+        [TestMethod]
+        public void WorktreeLabel_AddsTheParentWhenTheNameMatchesTheWorkspace()
+        {
+            Assert.AreEqual(@"repo\app", SessionListPresentation.WorktreeLabel(@"C:\repo\app", @"C:\repo-wt\app"));
+            Assert.AreEqual(string.Empty, SessionListPresentation.WorktreeLabel("", @"C:\repo\app"));
+        }
     }
 }

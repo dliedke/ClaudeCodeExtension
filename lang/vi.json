@@ -1141,5 +1141,8 @@
   "Mode ▾": "Chế độ ▾",
   "Change the agent mode": "Đổi chế độ của tác tử",
   "Could not switch to the \"{0}\" mode.": "Không thể chuyển sang chế độ \"{0}\".",
-  "More Models": "Mô hình khác"
+  "More Models": "Mô hình khác",
+  "Worktree: {0}": "Worktree: {0}",
+  "Other worktrees": "Các worktree khác",
+  "Also list the sessions recorded in the other git worktrees of this repository.": "Hiển thị cả các phiên được ghi trong các worktree git khác của kho này."
 }

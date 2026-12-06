@@ -1141,5 +1141,8 @@
   "Mode ▾": "Режим ▾",
   "Change the agent mode": "Змінити режим агента",
   "Could not switch to the \"{0}\" mode.": "Не вдалося перемкнутися в режим \"{0}\".",
-  "More Models": "Інші моделі"
+  "More Models": "Інші моделі",
+  "Worktree: {0}": "Робоче дерево: {0}",
+  "Other worktrees": "Інші робочі дерева",
+  "Also list the sessions recorded in the other git worktrees of this repository.": "Показувати також сеанси з інших робочих дерев git цього репозиторію."
 }

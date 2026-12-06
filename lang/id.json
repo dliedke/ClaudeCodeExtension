@@ -1141,5 +1141,8 @@
   "Mode ▾": "Mode ▾",
   "Change the agent mode": "Ubah mode agen",
   "Could not switch to the \"{0}\" mode.": "Tidak dapat beralih ke mode \"{0}\".",
-  "More Models": "Model lain"
+  "More Models": "Model lain",
+  "Worktree: {0}": "Worktree: {0}",
+  "Other worktrees": "Worktree lain",
+  "Also list the sessions recorded in the other git worktrees of this repository.": "Tampilkan juga sesi yang tercatat di worktree git lain dari repositori ini."
 }

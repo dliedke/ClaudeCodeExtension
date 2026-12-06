@@ -1141,5 +1141,8 @@
   "Mode ▾": "モード ▾",
   "Change the agent mode": "エージェントのモードを変更",
   "Could not switch to the \"{0}\" mode.": "\"{0}\" モードに切り替えられませんでした。",
-  "More Models": "その他のモデル"
+  "More Models": "その他のモデル",
+  "Worktree: {0}": "ワークツリー: {0}",
+  "Other worktrees": "他のワークツリー",
+  "Also list the sessions recorded in the other git worktrees of this repository.": "このリポジトリの他の git ワークツリーで記録されたセッションも表示します。"
 }

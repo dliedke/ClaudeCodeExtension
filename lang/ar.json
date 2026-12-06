@@ -1141,5 +1141,8 @@
   "Mode ▾": "الوضع ▾",
   "Change the agent mode": "تغيير وضع الوكيل",
   "Could not switch to the \"{0}\" mode.": "تعذر التبديل إلى الوضع \"{0}\".",
-  "More Models": "نماذج إضافية"
+  "More Models": "نماذج إضافية",
+  "Worktree: {0}": "شجرة العمل: {0}",
+  "Other worktrees": "أشجار العمل الأخرى",
+  "Also list the sessions recorded in the other git worktrees of this repository.": "عرض الجلسات المسجلة في أشجار عمل git الأخرى لهذا المستودع أيضًا."
 }
