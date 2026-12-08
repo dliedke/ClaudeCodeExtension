@@ -199,6 +199,9 @@ A huge thank you to every developer who took the time to improve this extension 
 
 ## Version History
 
+### Version 329.0
+- Clicking inside a code block in the chat, or on its edge, no longer scrolls the conversation away from where you are reading.
+
 ### Version 328.0
 - Session History sessions can now carry a colored label: right-click a session and pick one under *Label*, and the label shows as a badge next to its title. *Edit Labels…* lets you name, color, add and remove labels (starting with To do, In progress, Waiting, To verify and Done).
 - A new label filter above the list shows only the sessions with one label or without a label; labels marked *Hidden* (for example Done) are left out while it shows all labels.

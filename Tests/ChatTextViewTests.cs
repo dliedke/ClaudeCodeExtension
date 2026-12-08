@@ -39,13 +39,13 @@ namespace ClaudeCodeExtension.Tests
 
                 // The header (language label + copy button); a TextBox anywhere in the block would
                 // reintroduce the WPF TextBoxView crash path.
-                var panel = (Panel)containers[0].Child;
+                var panel = (Panel)((Border)containers[0].Child).Child;
                 Assert.IsFalse(panel.Children.OfType<TextBox>().Any(),
                     "A TextBox here would reintroduce the WPF TextBoxView crash path.");
 
                 // The code is its own plain-text document viewer (a MarkdownBlock, not a TextBox), so it
                 // selects and copies within the block, with its lines and indentation intact.
-                var code = (MarkdownBlock)containers[1].Child;
+                var code = MarkdownFlowRenderer.CodeViewerOf(containers[1]);
                 Assert.IsTrue(code.IsPlainText);
                 Assert.AreEqual("var a = 1;\n  b();", code.Markdown);
 
@@ -67,8 +67,8 @@ namespace ClaudeCodeExtension.Tests
             RunOnSta(() =>
             {
                 var options = new MarkdownStyleOptions { BaseFontSize = 14, CodeFontFamily = new FontFamily("Consolas") };
-                var code = (MarkdownBlock)MarkdownFlowRenderer.BuildBlockList("```\n" + new string('a', 300) + "\n```", options)
-                    .OfType<Section>().Single().Blocks.OfType<BlockUIContainer>().Last().Child;
+                var code = MarkdownFlowRenderer.CodeViewerOf(MarkdownFlowRenderer.BuildBlockList("```\n" + new string('a', 300) + "\n```", options)
+                    .OfType<Section>().Single().Blocks.OfType<BlockUIContainer>().Last());
 
                 Assert.IsTrue(code.IsNoWrap);
                 Assert.AreEqual("Consolas", code.FontFamily.Source);
