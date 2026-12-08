@@ -2191,7 +2191,7 @@ namespace ClaudeCodeVS.UI
         /// Everything a full build depends on. Switching back to a chat tab re-parents its transcript, which
         /// re-resolves the blocks' dynamic resources and made every reply build again on Loaded although
         /// nothing had changed (0.2–0.6 s per tab switch on a slow machine, more with highlighted code;
-        /// docs/PERFORMANCE.md, section 3c). Brushes compare by instance: a theme switch brings new ones.
+        /// docs/PERFORMANCE.md, section 3c). Solid brushes compare by colour (SameInput): a re-resolved resource can be a new instance of the same brush.
         /// </summary>
         private object[] CurrentInputs()
         {
