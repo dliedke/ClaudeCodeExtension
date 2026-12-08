@@ -199,6 +199,9 @@ A huge thank you to every developer who took the time to improve this extension 
 
 ## Version History
 
+### Version 331.0
+- Switching back to a chat tab is faster: the conversation is no longer redrawn when nothing in it changed.
+
 ### Version 330.0
 - Code blocks in the chat are syntax highlighted the way the Visual Studio editor colors the same language, in the colors of your current theme — C#, VB, TypeScript, JavaScript, JSON, XML, HTML, CSS, Python, PowerShell, SQL, C++, Rust, Go, Java and more.
 - Diff blocks show added lines in green and removed lines in red, like the file edits in the chat.

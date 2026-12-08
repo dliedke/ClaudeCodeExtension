@@ -288,3 +288,26 @@ fixes, UI freeze in seconds:
   on the slow machine and a few tens of ms on the normal one; longer blocks stay plain (diff blocks, one run
   per line, are coloured at any length). Agents rarely write longer blocks into a reply; the 400–500-line
   blocks here had to be asked for.
+
+### 3c. Switching back to a chat tab (2026-12-08, v331.0)
+
+Same probe, with markers for a chat transcript leaving and entering the window and the UI going idle
+afterwards; slow machine (2 cores, power saving), Release. A chat with a 4.7 K character python block and an
+8.8 K character csharp block, switched away to another chat tab and back three times with highlighting on and
+then off.
+
+- Before: every return rebuilt every reply of the chat (the same instances: re-parenting re-resolved the
+  dynamic resources, which counted as a style change, and the pending rebuild ran on `Loaded`).
+- After: no reply is rebuilt on a return; the one rebuild seen came right after switching highlighting off,
+  as it should.
+
+| UI freeze on returning to the chat | Before | After |
+|---|---|---|
+| Highlighting on | 0.38–0.85 s | 0.21–0.29 s (idle again 60–115 ms after `Loaded`) |
+| Highlighting off | 0.21–0.36 s | 0.11 s (one clean sample) |
+
+What is left is WPF laying the tab's content out again. With the rebuild gone, the ~0.02 ms per highlighted
+character of section 3b no longer applies to tab switches; it still applies to building a block (streaming
+end, theme switch, the setting switched on). `MaxHighlightedCodeChars` stays at 10 000 until that is measured
+again.
+

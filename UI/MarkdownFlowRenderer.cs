@@ -2040,7 +2040,7 @@ namespace ClaudeCodeVS.UI
 
             if (_documentPending)
             {
-                Rebuild();
+                RebuildUnlessUnchanged();
             }
             else if (IsNoWrap && IsPlainText && _widthFont != null &&
                      _widthFont.Item3 != VisualTreeHelper.GetDpi(this).PixelsPerDip)
@@ -2058,7 +2058,7 @@ namespace ClaudeCodeVS.UI
             // that was what parsed notices and tool output as markdown before IsPlainText arrived.
             if ((bool)e.NewValue && _isLoaded && _documentPending)
             {
-                Rebuild();
+                RebuildUnlessUnchanged();
             }
         }
 
@@ -2129,6 +2129,7 @@ namespace ClaudeCodeVS.UI
                 // A caller can hand the viewer a document it built itself (the GitHub issue detail
                 // view does). That document wins: do not replace it with the empty Markdown on Loaded.
                 _documentPending = false;
+                _builtInputs = null;
                 return;
             }
 
@@ -2154,7 +2155,13 @@ namespace ClaudeCodeVS.UI
         {
             if (!_isLoaded)
             {
-                Rebuild();
+                // Out of the window (being set up, or a chat tab's transcript being re-parented, which
+                // re-resolves its dynamic resources): rebuild at once, but only for a real change.
+                if (!DocumentIsCurrent())
+                {
+                    Rebuild();
+                }
+
                 return;
             }
 
@@ -2169,9 +2176,78 @@ namespace ClaudeCodeVS.UI
                 // A rebuild in between (new Markdown) already used the latest inputs.
                 if (_visualRebuildQueued)
                 {
-                    Rebuild();
+                    RebuildUnlessUnchanged();
                 }
             }));
+        }
+
+        /// <summary>
+        /// The inputs the shown document was built from (<see cref="CurrentInputs"/>); null while there is
+        /// none, or while it is built incrementally (a streaming reply), whose text moves on without a rebuild.
+        /// </summary>
+        private object[] _builtInputs;
+
+        /// <summary>
+        /// Everything a full build depends on. Switching back to a chat tab re-parents its transcript, which
+        /// re-resolves the blocks' dynamic resources and made every reply build again on Loaded although
+        /// nothing had changed (0.2–0.6 s per tab switch on a slow machine, more with highlighted code;
+        /// docs/PERFORMANCE.md, section 3c). Brushes compare by instance: a theme switch brings new ones.
+        /// </summary>
+        private object[] CurrentInputs()
+        {
+            return new object[]
+            {
+                Markdown, IsPlainText, IsNoWrap, IsIncremental, CodeLanguage, CodeHighlighting.Enabled,
+                FontSize, FontFamily, FontStyle, FontWeight, FontStretch, Foreground,
+                CodeFontFamily, CodeBackground, CodeBorderBrush, AccentBrush, CodeCopyButtonStyle,
+                TryFindResource("DiffAddedForeground"), TryFindResource("DiffRemovedForeground"),
+                VisualTreeHelper.GetDpi(this).PixelsPerDip
+            };
+        }
+
+        /// <summary>Whether the shown document was built from exactly the current inputs.</summary>
+        private bool DocumentIsCurrent()
+        {
+            object[] built = _builtInputs;
+            if (built == null || Document == null)
+            {
+                return false;
+            }
+
+            object[] current = CurrentInputs();
+            for (int i = 0; i < current.Length; i++)
+            {
+                if (!SameInput(built[i], current[i]))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        /// <summary>Equal inputs; solid brushes by colour and opacity (a re-resolved resource can be a new instance of the same brush).</summary>
+        internal static bool SameInput(object built, object current)
+        {
+            if (built is SolidColorBrush a && current is SolidColorBrush b)
+            {
+                return a.Color == b.Color && a.Opacity.Equals(b.Opacity);
+            }
+
+            return Equals(built, current);
+        }
+
+        /// <summary>A pending or queued rebuild, skipped when the document already shows the current inputs.</summary>
+        private void RebuildUnlessUnchanged()
+        {
+            if (DocumentIsCurrent())
+            {
+                _documentPending = false;
+                _visualRebuildQueued = false;
+                return;
+            }
+
+            Rebuild();
         }
 
         public bool IsIncremental
@@ -2337,6 +2413,7 @@ namespace ClaudeCodeVS.UI
 
             if (IsIncremental && !IsPlainText)
             {
+                _builtInputs = null;
                 StartIncremental(options);
                 return;
             }
@@ -2344,6 +2421,8 @@ namespace ClaudeCodeVS.UI
             _incrementalOptions = null;
             _tailBlocks.Clear();
 
+            // Taken before the build: the inputs it is about to use.
+            object[] inputs = CurrentInputs();
             bool noWrap = IsNoWrap && IsPlainText;
             bool highlightPending = false;
             FlowDocument document;
@@ -2384,6 +2463,8 @@ namespace ClaudeCodeVS.UI
             {
                 _settingDocument = false;
             }
+
+            _builtInputs = inputs;
 
             if (highlightPending)
             {
