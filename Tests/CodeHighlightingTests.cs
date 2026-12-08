@@ -194,6 +194,14 @@ namespace ClaudeCodeExtension.Tests
 
         #endregion
 
+        [TestMethod]
+        public void LargeBlocksWaitLongerBeforeTheyAreClassified()
+        {
+            Assert.AreEqual(MarkdownBlock.HighlightDelayMs, MarkdownBlock.HighlightDelayFor(new string('x', MarkdownBlock.LargeCodeBlockChars - 1)));
+            Assert.AreEqual(MarkdownBlock.LargeCodeBlockHighlightDelayMs, MarkdownBlock.HighlightDelayFor(new string('x', MarkdownBlock.LargeCodeBlockChars)));
+            Assert.AreEqual(MarkdownBlock.HighlightDelayMs, MarkdownBlock.HighlightDelayFor(null));
+        }
+
         #region Coloured document
 
         [TestMethod]

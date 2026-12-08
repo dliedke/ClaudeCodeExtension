@@ -21,6 +21,7 @@ using System.Windows.Data;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Threading;
 using static ClaudeCodeVS.UI.Loc;
 
 namespace ClaudeCodeVS.UI
@@ -2087,8 +2088,42 @@ namespace ClaudeCodeVS.UI
             if (e.Property == FontSizeProperty || e.Property == ForegroundProperty ||
                 (IsNoWrap && e.Property == FontFamilyProperty))
             {
-                Rebuild();
+                RequestVisualRebuild();
             }
+        }
+
+        /// <summary>A visual rebuild is queued (<see cref="RequestVisualRebuild"/>); cleared by every rebuild.</summary>
+        private bool _visualRebuildQueued;
+
+        /// <summary>
+        /// Rebuilds for a change of a style input (brush, font, flag). On a block in the window the rebuild is
+        /// queued once and runs after the current burst of changes: a theme switch changes about 20 of a reply's
+        /// inputs one after another, and each used to rebuild the whole reply, its code blocks included, on the
+        /// spot — 2 000–3 300 code block builds and a 3.1 s freeze per switch (measured, docs/PERFORMANCE.md
+        /// section 3). A block not in the window (being set up, unit tests) still rebuilds at once.
+        /// </summary>
+        private void RequestVisualRebuild()
+        {
+            if (!_isLoaded)
+            {
+                Rebuild();
+                return;
+            }
+
+            if (_visualRebuildQueued)
+            {
+                return;
+            }
+
+            _visualRebuildQueued = true;
+            Dispatcher.BeginInvoke(DispatcherPriority.Render, new Action(() =>
+            {
+                // A rebuild in between (new Markdown) already used the latest inputs.
+                if (_visualRebuildQueued)
+                {
+                    Rebuild();
+                }
+            }));
         }
 
         public bool IsIncremental
@@ -2099,7 +2134,7 @@ namespace ClaudeCodeVS.UI
 
         private static void OnVisualInputChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
-            ((MarkdownBlock)d).Rebuild();
+            ((MarkdownBlock)d).RequestVisualRebuild();
         }
 
         private static void OnMarkdownChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
@@ -2241,6 +2276,7 @@ namespace ClaudeCodeVS.UI
 
         private void Rebuild()
         {
+            _visualRebuildQueued = false;
             if ((DeferRenderingUntilLoaded && !_isLoaded) ||
                 (DeferRenderingWhenCollapsed && !IsVisible))
             {
@@ -2315,6 +2351,20 @@ namespace ClaudeCodeVS.UI
         internal const int HighlightDelayMs = 150;
 
         /// <summary>
+        /// The wait for a large block (from <see cref="LargeCodeBlockChars"/> characters). A streaming 400-line
+        /// block paused often enough for 150 ms that it was classified 16–17 times while it grew, ~1 s each, and
+        /// every answer but the last was thrown away (docs/PERFORMANCE.md, section 3).
+        /// </summary>
+        internal const int LargeCodeBlockHighlightDelayMs = 1000;
+
+        internal const int LargeCodeBlockChars = 2000;
+
+        internal static int HighlightDelayFor(string code)
+        {
+            return (code?.Length ?? 0) >= LargeCodeBlockChars ? LargeCodeBlockHighlightDelayMs : HighlightDelayMs;
+        }
+
+        /// <summary>
         /// A code block's document: coloured at once when the colours are at hand (a diff block, or code the
         /// highlighter answered for before: the same block rendered again), else plain, with
         /// <paramref name="highlightPending"/> asking for the colours.
@@ -2369,7 +2419,7 @@ namespace ClaudeCodeVS.UI
             int version = ++_highlightVersion;
             try
             {
-                await System.Threading.Tasks.Task.Delay(HighlightDelayMs);
+                await System.Threading.Tasks.Task.Delay(HighlightDelayFor(code));
                 CachingCodeHighlighter highlighter = CodeHighlighting.Current;
                 if (version != _highlightVersion || highlighter == null || !CodeHighlighting.Enabled) return;
 
