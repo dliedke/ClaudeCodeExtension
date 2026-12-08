@@ -1162,5 +1162,7 @@
   "All labels": "모든 레이블",
   "No label": "레이블 없음",
   "Label": "레이블",
-  "Edit Labels…": "레이블 편집…"
+  "Edit Labels…": "레이블 편집…",
+  "Syntax highlighting in code blocks": "코드 블록 구문 강조",
+  "Colors the code blocks in the chat like the Visual Studio editor colors the same language, in the colors of the current theme (Tools > Options > Fonts and Colors). Turn it off to show code blocks in plain text.": "채팅의 코드 블록을 Visual Studio 편집기가 같은 언어를 색칠하는 방식대로 현재 테마의 색(Tools > Options > Fonts and Colors)으로 색칠합니다. 끄면 코드 블록이 일반 텍스트로 표시됩니다."
 }

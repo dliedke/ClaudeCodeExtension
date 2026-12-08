@@ -1162,5 +1162,7 @@
   "All labels": "ป้ายกำกับทั้งหมด",
   "No label": "ไม่มีป้ายกำกับ",
   "Label": "ป้ายกำกับ",
-  "Edit Labels…": "แก้ไขป้ายกำกับ…"
+  "Edit Labels…": "แก้ไขป้ายกำกับ…",
+  "Syntax highlighting in code blocks": "การเน้นไวยากรณ์ในบล็อกโค้ด",
+  "Colors the code blocks in the chat like the Visual Studio editor colors the same language, in the colors of the current theme (Tools > Options > Fonts and Colors). Turn it off to show code blocks in plain text.": "ระบายสีบล็อกโค้ดในแชตแบบเดียวกับที่ตัวแก้ไข Visual Studio ระบายสีภาษาเดียวกัน ด้วยสีของธีมปัจจุบัน (Tools > Options > Fonts and Colors) ปิดเพื่อแสดงบล็อกโค้ดเป็นข้อความธรรมดา"
 }

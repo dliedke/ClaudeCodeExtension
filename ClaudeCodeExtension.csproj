@@ -148,6 +148,8 @@
     <Compile Include="UI\WelcomeCardLayout.cs" />
     <Compile Include="UI\SettingsSearch.cs" />
     <Compile Include="UI\MarkdownFlowRenderer.cs" />
+    <Compile Include="UI\CodeHighlighting.cs" />
+    <Compile Include="UI\VsEditorCodeHighlighter.cs" />
     <Compile Include="UI\ChatTranscriptView.xaml.cs">
       <DependentUpon>ChatTranscriptView.xaml</DependentUpon>
     </Compile>

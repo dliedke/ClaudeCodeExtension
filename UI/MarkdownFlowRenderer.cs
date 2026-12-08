@@ -39,6 +39,20 @@ namespace ClaudeCodeVS.UI
         public Brush MutedBrush { get; set; } = Brushes.Gray;
         public Brush TextBrush { get; set; } = Brushes.Black;
 
+        /// <summary>Added and removed lines of a ```diff block: the colours of the tool cards' diffs (ChatTranscriptView.xaml).</summary>
+        public Brush DiffAddedBrush { get; set; } = DefaultDiffAddedBrush;
+        public Brush DiffRemovedBrush { get; set; } = DefaultDiffRemovedBrush;
+
+        internal static readonly Brush DefaultDiffAddedBrush = Frozen(Color.FromRgb(0x2E, 0xA0, 0x43));
+        internal static readonly Brush DefaultDiffRemovedBrush = Frozen(Color.FromRgb(0xD1, 0x24, 0x2F));
+
+        private static Brush Frozen(Color color)
+        {
+            var brush = new SolidColorBrush(color);
+            brush.Freeze();
+            return brush;
+        }
+
         /// <summary>Style for the copy button in each code block's top-right corner; null leaves the button out.</summary>
         public Style CodeCopyButtonStyle { get; set; }
 
@@ -261,6 +275,91 @@ namespace ClaudeCodeVS.UI
 
             document.Blocks.Add(paragraph);
             return document;
+        }
+
+        /// <summary>
+        /// <see cref="BuildPlain"/> with colours: <paramref name="text"/> (any line ends) as one paragraph whose
+        /// highlighted stretches get their brush. Spans may overlap or come unsorted (the first span to claim a
+        /// character wins) and may reach past the text (clipped). URLs stay links, as in the plain block.
+        /// </summary>
+        public static FlowDocument BuildHighlighted(string text, IReadOnlyList<CodeHighlightSpan> spans, MarkdownStyleOptions options)
+        {
+            if (options == null) options = new MarkdownStyleOptions();
+            text = (text ?? string.Empty).Replace("\r\n", "\n").Replace('\r', '\n');
+
+            var colors = new Brush[text.Length];
+            if (spans != null)
+            {
+                foreach (CodeHighlightSpan span in spans)
+                {
+                    int end = Math.Min(text.Length, span.Start + span.Length);
+                    for (int i = Math.Max(0, span.Start); i < end; i++)
+                    {
+                        if (colors[i] == null) colors[i] = span.Foreground;
+                    }
+                }
+            }
+
+            var document = new FlowDocument { PagePadding = new Thickness(0), FontSize = options.BaseFontSize };
+            var paragraph = new Paragraph { Margin = new Thickness(0) };
+
+            int lineStart = 0;
+            while (true)
+            {
+                int newline = text.IndexOf('\n', lineStart);
+                int lineEnd = newline < 0 ? text.Length : newline;
+                AddHighlightedLine(paragraph, text, lineStart, lineEnd, colors, options);
+                if (newline < 0) break;
+
+                paragraph.Inlines.Add(new LineBreak());
+                lineStart = newline + 1;
+            }
+
+            document.Blocks.Add(paragraph);
+            return document;
+        }
+
+        /// <summary>One line of <see cref="BuildHighlighted"/>: coloured runs, with its URLs as links in the link colour.</summary>
+        private static void AddHighlightedLine(Paragraph paragraph, string text, int start, int end, Brush[] colors, MarkdownStyleOptions options)
+        {
+            int position = start;
+            foreach (Match match in AutoUrlPattern.Matches(text.Substring(start, end - start)))
+            {
+                int urlStart = start + match.Index;
+                if (urlStart < position)
+                {
+                    continue;
+                }
+
+                string url = TrimTrailingPunctuation(match.Value);
+                AddColoredRuns(paragraph, text, position, urlStart, colors);
+                paragraph.Inlines.Add(BuildLink(url, url, options));
+                position = urlStart + url.Length;
+            }
+
+            AddColoredRuns(paragraph, text, position, end, colors);
+        }
+
+        /// <summary>The text from <paramref name="start"/> to <paramref name="end"/> as one run per stretch of equal colour.</summary>
+        private static void AddColoredRuns(Paragraph paragraph, string text, int start, int end, Brush[] colors)
+        {
+            int runStart = start;
+            for (int i = start + 1; i <= end; i++)
+            {
+                if (i < end && ReferenceEquals(colors[i], colors[i - 1]))
+                {
+                    continue;
+                }
+
+                var run = new Run(text.Substring(runStart, i - runStart));
+                if (colors[runStart] != null)
+                {
+                    run.Foreground = colors[runStart];
+                }
+
+                paragraph.Inlines.Add(run);
+                runStart = i;
+            }
         }
 
         #region Block level
@@ -779,7 +878,7 @@ namespace ClaudeCodeVS.UI
                 BorderBrush = options.CodeBorderBrush,
                 BorderThickness = new Thickness(1)
             };
-            MarkdownBlock viewer = BuildCodeViewer(body, options);
+            MarkdownBlock viewer = BuildCodeViewer(body, language, options);
             section.Blocks.Add(new BlockUIContainer(ClickableInset(header, new Thickness(9, 4, 4, 0))) { Margin = new Thickness(0) });
             section.Blocks.Add(new BlockUIContainer(ClickableInset(viewer, new Thickness(9, 2, 9, 8))) { Margin = new Thickness(0) });
             section.Tag = new CodeBlockParts(language, copyButton, viewer);
@@ -859,10 +958,11 @@ namespace ClaudeCodeVS.UI
         /// Every input is set here, before Markdown, so it can build at once instead of on Loaded
         /// (see <see cref="MarkdownStyleOptions.DeferCodeRendering"/>).
         /// </summary>
-        private static MarkdownBlock BuildCodeViewer(string body, MarkdownStyleOptions options)
+        private static MarkdownBlock BuildCodeViewer(string body, string language, MarkdownStyleOptions options)
         {
             return new MarkdownBlock
             {
+                CodeLanguage = string.IsNullOrWhiteSpace(language) ? null : language.Trim(),
                 DeferRenderingUntilLoaded = options.DeferCodeRendering,
                 IsPlainText = true,
                 IsNoWrap = true,
@@ -1513,6 +1613,15 @@ namespace ClaudeCodeVS.UI
     /// </summary>
     public class MarkdownBlock : FlowDocumentScrollViewer
     {
+        /// <summary>
+        /// The fence language of a code block's viewer (null elsewhere): its code is syntax highlighted
+        /// (see <see cref="ApplyHighlighting"/>). Set before <see cref="Markdown"/>, like the other inputs.
+        /// </summary>
+        public string CodeLanguage { get; set; }
+
+        /// <summary>Counts highlight requests: an answer for an older one is dropped.</summary>
+        private int _highlightVersion;
+
         public static readonly DependencyProperty MarkdownProperty = DependencyProperty.Register(
             "Markdown", typeof(string), typeof(MarkdownBlock),
             new PropertyMetadata(string.Empty, OnMarkdownChanged));
@@ -1604,7 +1713,12 @@ namespace ClaudeCodeVS.UI
             // virtualized row scrolls into view), not when the Markdown property is first bound.
             IsVisibleChanged += OnIsVisibleChanged;
             Loaded += OnLoadedForRendering;
-            Unloaded += delegate { _isLoaded = false; };
+            Unloaded += delegate
+            {
+                _isLoaded = false;
+                CodeHighlighting.ColorsChanged -= OnHighlightColorsChanged;
+                CodeHighlighting.EnabledChanged -= OnHighlightEnabledChanged;
+            };
 
             RequestBringIntoView += OnRequestBringIntoView;
 
@@ -1858,6 +1972,15 @@ namespace ClaudeCodeVS.UI
         {
             _isLoaded = true;
 
+            // Static event, so only while loaded: an unloaded block must not be kept alive by it.
+            if (CodeLanguage != null)
+            {
+                CodeHighlighting.ColorsChanged -= OnHighlightColorsChanged;
+                CodeHighlighting.ColorsChanged += OnHighlightColorsChanged;
+                CodeHighlighting.EnabledChanged -= OnHighlightEnabledChanged;
+                CodeHighlighting.EnabledChanged += OnHighlightEnabledChanged;
+            }
+
             // A nested block (a code block's own viewer) selects with the reply's colours, not the
             // system highlight its own default style would give it.
             if (ReadLocalValue(SelectionBrushProperty) == DependencyProperty.UnsetValue && FindOuterBlock() is MarkdownBlock outer)
@@ -2017,7 +2140,9 @@ namespace ClaudeCodeVS.UI
                 CodeCopyButtonStyle = CodeCopyButtonStyle,
                 AccentBrush = AccentBrush,
                 MutedBrush = Foreground,
-                TextBrush = Foreground
+                TextBrush = Foreground,
+                DiffAddedBrush = TryFindResource("DiffAddedForeground") as Brush ?? MarkdownStyleOptions.DefaultDiffAddedBrush,
+                DiffRemovedBrush = TryFindResource("DiffRemovedForeground") as Brush ?? MarkdownStyleOptions.DefaultDiffRemovedBrush
             };
         }
 
@@ -2135,11 +2260,22 @@ namespace ClaudeCodeVS.UI
             _incrementalOptions = null;
             _tailBlocks.Clear();
 
-            FlowDocument document = IsPlainText
-                ? MarkdownFlowRenderer.BuildPlain(Markdown, options)
-                : MarkdownFlowRenderer.Build(Markdown, options);
-
             bool noWrap = IsNoWrap && IsPlainText;
+            bool highlightPending = false;
+            FlowDocument document;
+            if (!IsPlainText)
+            {
+                document = MarkdownFlowRenderer.Build(Markdown, options);
+            }
+            else if (noWrap && CodeLanguage != null)
+            {
+                document = BuildCodeDocument(options, out highlightPending);
+            }
+            else
+            {
+                document = MarkdownFlowRenderer.BuildPlain(Markdown, options);
+            }
+
             if (noWrap)
             {
                 // A FlowDocument always wraps at its page width, so "no wrap" means a page as wide as
@@ -2163,6 +2299,127 @@ namespace ClaudeCodeVS.UI
             finally
             {
                 _settingDocument = false;
+            }
+
+            if (highlightPending)
+            {
+                RequestHighlight(Markdown, options);
+            }
+        }
+
+        /// <summary>
+        /// Wait after the last change of a code block's text before it is classified: a streaming block gets
+        /// new text on every chunk, and only the text it settles on is worth colouring (docs/PERFORMANCE.md,
+        /// section 3).
+        /// </summary>
+        internal const int HighlightDelayMs = 150;
+
+        /// <summary>
+        /// A code block's document: coloured at once when the colours are at hand (a diff block, or code the
+        /// highlighter answered for before: the same block rendered again), else plain, with
+        /// <paramref name="highlightPending"/> asking for the colours.
+        /// </summary>
+        private FlowDocument BuildCodeDocument(MarkdownStyleOptions options, out bool highlightPending)
+        {
+            highlightPending = false;
+            string code = Markdown ?? string.Empty;
+
+            if (!CodeHighlighting.Enabled)
+            {
+                return MarkdownFlowRenderer.BuildPlain(code, options);
+            }
+
+            if (CodeLanguages.IsDiff(CodeLanguage))
+            {
+                return MarkdownFlowRenderer.BuildHighlighted(code,
+                    DiffHighlighting.Highlight(NormalizeLineEnds(code), options.DiffAddedBrush, options.DiffRemovedBrush, options.AccentBrush),
+                    options);
+            }
+
+            CachingCodeHighlighter highlighter = CodeHighlighting.Current;
+            if (highlighter != null)
+            {
+                if (highlighter.TryGet(NormalizeLineEnds(code), CodeLanguage, out IReadOnlyList<CodeHighlightSpan> spans))
+                {
+                    if (spans != null && spans.Count > 0)
+                    {
+                        return MarkdownFlowRenderer.BuildHighlighted(code, spans, options);
+                    }
+                }
+                else
+                {
+                    highlightPending = true;
+                }
+            }
+
+            return MarkdownFlowRenderer.BuildPlain(code, options);
+        }
+
+        private static string NormalizeLineEnds(string text)
+        {
+            return (text ?? string.Empty).Replace("\r\n", "\n").Replace('\r', '\n');
+        }
+
+        /// <summary>
+        /// Asks the highlighter for the code's colours and swaps in a coloured document if the code has not
+        /// changed meanwhile; the page width and padding stay (the colours do not change the text's width).
+        /// </summary>
+        private async void RequestHighlight(string code, MarkdownStyleOptions options)
+        {
+            int version = ++_highlightVersion;
+            try
+            {
+                await System.Threading.Tasks.Task.Delay(HighlightDelayMs);
+                CachingCodeHighlighter highlighter = CodeHighlighting.Current;
+                if (version != _highlightVersion || highlighter == null || !CodeHighlighting.Enabled) return;
+
+                IReadOnlyList<CodeHighlightSpan> spans = await highlighter.HighlightAsync(NormalizeLineEnds(code), CodeLanguage);
+                if (spans == null || spans.Count == 0 || version != _highlightVersion || !CodeHighlighting.Enabled ||
+                    !string.Equals(code, Markdown, StringComparison.Ordinal) || Document == null)
+                {
+                    return;
+                }
+
+                FlowDocument colored = MarkdownFlowRenderer.BuildHighlighted(code, spans, options);
+                colored.PageWidth = Document.PageWidth;
+                colored.PagePadding = Document.PagePadding;
+
+                _settingDocument = true;
+                try
+                {
+                    Document = colored;
+                }
+                finally
+                {
+                    _settingDocument = false;
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"Code block highlighting failed: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// The theme or Fonts and Colors changed: the cached colours are gone, ask again. The block keeps
+        /// its current colours until the new ones arrive, instead of flashing plain.
+        /// </summary>
+        private void OnHighlightColorsChanged(object sender, EventArgs e)
+        {
+            if (_isLoaded && !_documentPending && Document != null && CodeLanguage != null &&
+                IsNoWrap && IsPlainText && !CodeLanguages.IsDiff(CodeLanguage) && CodeHighlighting.Enabled)
+            {
+                RequestHighlight(Markdown, CreateOptions());
+            }
+        }
+
+        /// <summary>The setting was switched: build the block again, plain or coloured.</summary>
+        private void OnHighlightEnabledChanged(object sender, EventArgs e)
+        {
+            if (_isLoaded && !_documentPending && Document != null && CodeLanguage != null)
+            {
+                ++_highlightVersion; // an answer still on its way must not colour a block switched to plain
+                Rebuild();
             }
         }
 

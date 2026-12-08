@@ -412,6 +412,7 @@ namespace ClaudeCodeVS
                 ApplyChatLanguage();
                 UI.ChatTranscriptView.PlainWorkingStatus = _settings.PlainChatWorkingStatus;
                 UI.ChatTranscriptView.ShowVoiceTypingButton = _settings.ShowVoiceTypingButton;
+                UI.CodeHighlighting.Enabled = _settings.HighlightChatCodeBlocks;
 
                 double restoredPosition = ResolveRestoredSplitterPosition(_settings.SplitterPosition);
                 if (restoredPosition > 0)

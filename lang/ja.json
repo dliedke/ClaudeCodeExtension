@@ -1162,5 +1162,7 @@
   "All labels": "すべてのラベル",
   "No label": "ラベルなし",
   "Label": "ラベル",
-  "Edit Labels…": "ラベルの編集…"
+  "Edit Labels…": "ラベルの編集…",
+  "Syntax highlighting in code blocks": "コードブロックの構文ハイライト",
+  "Colors the code blocks in the chat like the Visual Studio editor colors the same language, in the colors of the current theme (Tools > Options > Fonts and Colors). Turn it off to show code blocks in plain text.": "チャットのコードブロックを、Visual Studio エディターが同じ言語を色分けするのと同じように、現在のテーマの色 (Tools > Options > Fonts and Colors) で色分けします。オフにするとコードブロックはプレーンテキストで表示されます。"
 }

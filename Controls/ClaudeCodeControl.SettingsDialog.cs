@@ -779,6 +779,12 @@ namespace ClaudeCodeVS
                 _settings.ShowChatTokenCounts, themeFg);
             nativeDisplaySection.Children.Add(showTokenCountsCheck);
 
+            var highlightCodeBlocksCheck = MakeCheckBox(
+                L("Syntax highlighting in code blocks"),
+                L("Colors the code blocks in the chat like the Visual Studio editor colors the same language, in the colors of the current theme (Tools > Options > Fonts and Colors). Turn it off to show code blocks in plain text."),
+                _settings.HighlightChatCodeBlocks, themeFg);
+            nativeDisplaySection.Children.Add(highlightCodeBlocksCheck);
+
             var expandFailedToolsCheck = MakeCheckBox(
                 L("Open failed tool calls automatically"),
                 L("A tool call that fails (for example a command that ends with an error) opens its card in the chat so you see why. The agent usually reads the error and tries another way; turn this off to keep those cards closed — they still show the failed mark."),
@@ -2013,6 +2019,8 @@ namespace ClaudeCodeVS
             }
             _settings.PlainChatWorkingStatus  = plainWorkingStatusCheck.IsChecked == true;
             UI.ChatTranscriptView.PlainWorkingStatus = _settings.PlainChatWorkingStatus;
+            _settings.HighlightChatCodeBlocks = highlightCodeBlocksCheck.IsChecked == true;
+            UI.CodeHighlighting.Enabled = _settings.HighlightChatCodeBlocks; // open code blocks follow at once
             if (_settings.ShowVoiceTypingButton != (voiceTypingCheck.IsChecked == true))
             {
                 _settings.ShowVoiceTypingButton = voiceTypingCheck.IsChecked == true;

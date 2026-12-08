@@ -1162,5 +1162,7 @@
   "All labels": "所有标签",
   "No label": "无标签",
   "Label": "标签",
-  "Edit Labels…": "编辑标签…"
+  "Edit Labels…": "编辑标签…",
+  "Syntax highlighting in code blocks": "代码块语法高亮",
+  "Colors the code blocks in the chat like the Visual Studio editor colors the same language, in the colors of the current theme (Tools > Options > Fonts and Colors). Turn it off to show code blocks in plain text.": "按照 Visual Studio 编辑器为同一语言着色的方式，使用当前主题的颜色 (Tools > Options > Fonts and Colors) 为聊天中的代码块着色。关闭后代码块以纯文本显示。"
 }

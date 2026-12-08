@@ -175,6 +175,8 @@ ClaudeCodeExtension/
 │   ├── SettingsSearch.cs                # Settings dialog search: accent/case-insensitive matching (localized + English) and the tab/section/hint filter
 │   ├── HostedWindowBounds.cs            # Detects a native child window (Usage WebView2) drifted from its WPF slot (pure)
 │   ├── MarkdownFlowRenderer.cs          # Markdown → FlowDocument + the MarkdownBlock control
+│   ├── CodeHighlighting.cs              # Code block syntax highlighting: highlighter contract, fence languages, diff colours, shared result cache (pure, unit-tested)
+│   ├── VsEditorCodeHighlighter.cs       # Code block colours from VS: Roslyn (C#/VB), editor classifiers, TextMate grammars, Fonts and Colors
 │   └── DiffViewerControl.xaml(.cs)
 ├── ToolWindows/                         # VS tool window hosts
 │   ├── ClaudeCodeToolWindow.cs

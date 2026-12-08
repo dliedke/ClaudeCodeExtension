@@ -121,6 +121,10 @@ namespace ClaudeCodeExtension
             ScheduleUsageWindowRestore(cancellationToken);
             SchedulePanelBackgroundLoad(cancellationToken);
             ScheduleToolbarFirstShow(cancellationToken);
+
+            // Syntax highlighting of the chat's code blocks with the editor's own colouring (UI thread, cheap:
+            // only looks up editor services; the languages load on the first code block).
+            ClaudeCodeVS.UI.VsEditorCodeHighlighter.Install();
         }
 
         private const string ToolbarSettingsCollection = "ClaudeCodeExtension";

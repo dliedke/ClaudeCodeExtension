@@ -1162,5 +1162,7 @@
   "All labels": "Todos os rótulos",
   "No label": "Sem rótulo",
   "Label": "Rótulo",
-  "Edit Labels…": "Editar rótulos…"
+  "Edit Labels…": "Editar rótulos…",
+  "Syntax highlighting in code blocks": "Realce de sintaxe nos blocos de código",
+  "Colors the code blocks in the chat like the Visual Studio editor colors the same language, in the colors of the current theme (Tools > Options > Fonts and Colors). Turn it off to show code blocks in plain text.": "Colore os blocos de código do chat como o editor do Visual Studio colore a mesma linguagem, com as cores do tema atual (Tools > Options > Fonts and Colors). Desative para mostrar os blocos de código como texto simples."
 }

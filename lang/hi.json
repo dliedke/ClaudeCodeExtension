@@ -1162,5 +1162,7 @@
   "All labels": "सभी लेबल",
   "No label": "कोई लेबल नहीं",
   "Label": "लेबल",
-  "Edit Labels…": "लेबल संपादित करें…"
+  "Edit Labels…": "लेबल संपादित करें…",
+  "Syntax highlighting in code blocks": "कोड ब्लॉक में सिंटैक्स हाइलाइटिंग",
+  "Colors the code blocks in the chat like the Visual Studio editor colors the same language, in the colors of the current theme (Tools > Options > Fonts and Colors). Turn it off to show code blocks in plain text.": "चैट के कोड ब्लॉक को उसी तरह रंगता है जैसे Visual Studio एडिटर उसी भाषा को रंगता है, मौजूदा थीम के रंगों में (Tools > Options > Fonts and Colors)। कोड ब्लॉक को सादे टेक्स्ट में दिखाने के लिए इसे बंद करें।"
 }

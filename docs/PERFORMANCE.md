@@ -198,3 +198,45 @@ Findings:
   and stalls reached 661 ms. That is Visual Studio's own work on the big solution, not the chat.
 - Conclusion: streaming is in better shape than after #198; nothing here needs optimizing. The only
   headroom is the ~30 ms hand-over wait, which is not noticeable in use.
+
+---
+
+## 3. Code block syntax highlighting (2026-12-08, v329.0)
+
+Measured in the Exp instance (Debug build, `ClaudeCodeExtension.sln` open, so Roslyn is loaded) with temporary
+probe code (not merged): a per-language probe that ran sample snippets through every route twice
+(`syntax-probe.txt`), and timing lines around the highlighter and its cache (`highlight-measure.log`).
+
+**Per block, by route** (second pass, the language already loaded; first pass in brackets where different):
+
+| Route | Languages | Time per block |
+|---|---|---|
+| Roslyn `Classifier`, `AdhocWorkspace` | C#, VB | 9–11 ms (first: 250–350 ms) |
+| Own content type, `Document` | TypeScript, JavaScript, TSX, HTML, CSS, SCSS, YAML, Razor | 200–330 ms |
+| Own content type, `View` | JSON | 1.8 s with the `Document` timeout before it; after skipping it: 0.6 s for the first block of the session, ~0.3 s later |
+| `code++` (TextMate), `Document` | Python, PowerShell, SQL, C/C++, Rust, Go, Java, bash, bat, Ruby, PHP, Lua, INI, Markdown | 250–340 ms |
+| `code++` after the own content type timed out twice | XML, XAML, F# | 3.3–3.4 s; after skipping the own content type: XML 1.27 s (first block of the session, TextMate's first use), F# 0.36 s |
+| nothing answers | TOML, Kotlin, diff | 3.0 s, once per language and session |
+
+The editor routes are dominated by the classifiers answering 0–400 ms after the buffer is created plus the
+quiet wait. Hence the values in `VsEditorCodeHighlighter`: `ClassifyTimeoutMs` 1500 (the slowest real
+answer seen was ~400 ms) and `ClassifyQuietMs` 200; the dead ends of the table (XML/XAML/MSBuild/F# own
+content type, JSON without a view, C#/VB content types) are skipped outright, since each cost the whole
+timeout before the route that works.
+
+**Repeated rendering, before and after the cache** (`CachingCodeHighlighter`):
+
+| | Before (prototype without cache) | After |
+|---|---|---|
+| Theme switch, 19 code blocks open | 380 classifications in ~2 s (every block ~20×: each changed brush rebuilds the reply and recreates its code viewers), 1.5–2.4 s each from contention | 6 blocks open: one cache clear, 6 classifications, all done 0.31 s after the switch |
+| Reopened chat tabs (15 blocks of several replies) | – | 15 classifications, all coloured within 0.9 s |
+| Streaming a reply with 7 blocks | each block classified again on the final whole rebuild | a block grows through 1–3 classifications while streaming (`HighlightDelayMs` 150 waits for chunks to pause), the final rebuild and later rebuilds are cache hits (524 hits, built coloured at once) |
+
+- `HighlightDelayMs` 150: a streaming reply gets a chunk every ~33 ms on average (section 2: 1 830 chunks in
+  61 s), so 150 ms only lets a classification start when the block pauses; with it a block was classified
+  1–3 times while streaming.
+- `MaxEntries` 256: blocks carry 10–220 spans (a 2 K char Python block: 219), an estimated few KB each; 256 covers
+  every block of a long conversation. Not a measured limit, a bound on memory.
+- `ColorsChangedDelayMs` 300: not measured on its own. A theme switch rebuilt the open replies about 20 times
+  within ~2 s in the prototype log, and the format map changes with it; the delay turns that burst into one
+  cache clear (seen: one clear per switch, 0.31 s from the switch to all blocks recoloured).

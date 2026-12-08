@@ -1162,5 +1162,7 @@
   "All labels": "Alle labels",
   "No label": "Geen label",
   "Label": "Label",
-  "Edit Labels…": "Labels bewerken…"
+  "Edit Labels…": "Labels bewerken…",
+  "Syntax highlighting in code blocks": "Syntaxisaccentuering in codeblokken",
+  "Colors the code blocks in the chat like the Visual Studio editor colors the same language, in the colors of the current theme (Tools > Options > Fonts and Colors). Turn it off to show code blocks in plain text.": "Kleurt de codeblokken in de chat zoals de Visual Studio-editor dezelfde taal kleurt, in de kleuren van het huidige thema (Tools > Options > Fonts and Colors). Zet dit uit om codeblokken als platte tekst te tonen."
 }

@@ -1162,5 +1162,7 @@
   "All labels": "Alle Labels",
   "No label": "Kein Label",
   "Label": "Label",
-  "Edit Labels…": "Labels bearbeiten…"
+  "Edit Labels…": "Labels bearbeiten…",
+  "Syntax highlighting in code blocks": "Syntaxhervorhebung in Codeblöcken",
+  "Colors the code blocks in the chat like the Visual Studio editor colors the same language, in the colors of the current theme (Tools > Options > Fonts and Colors). Turn it off to show code blocks in plain text.": "Färbt die Codeblöcke im Chat so ein, wie der Visual Studio-Editor dieselbe Sprache färbt, in den Farben des aktuellen Designs (Tools > Options > Fonts and Colors). Ausschalten, um Codeblöcke als einfachen Text anzuzeigen."
 }
