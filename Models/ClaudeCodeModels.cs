@@ -494,6 +494,28 @@ namespace ClaudeCodeVS
     }
 
     /// <summary>
+    /// A user-defined label that can be put on a session in Session History (issue #278): a name,
+    /// a color and whether sessions carrying it are left out while the list shows all labels.
+    /// </summary>
+    public class SessionLabel
+    {
+        /// <summary>Stable id the session assignments point to, so renaming a label keeps them.</summary>
+        public string Id { get; set; } = string.Empty;
+
+        /// <summary>Name shown on the badge and in the menus.</summary>
+        public string Name { get; set; } = string.Empty;
+
+        /// <summary>Badge color, "#RRGGBB".</summary>
+        public string Color { get; set; } = string.Empty;
+
+        /// <summary>
+        /// When true, sessions with this label are hidden while the label filter is "All labels"
+        /// (e.g. "Done"); choosing the label itself in the filter still lists them.
+        /// </summary>
+        public bool HideInList { get; set; }
+    }
+
+    /// <summary>
     /// Represents a single prompt history entry with optional file attachments
     /// </summary>
     public class PromptHistoryEntry
@@ -1296,6 +1318,25 @@ namespace ClaudeCodeVS
         /// CLI's own /resume picker.
         /// </summary>
         public bool SessionHistoryIncludeWorktrees { get; set; } = true;
+
+        /// <summary>
+        /// Labels the user can put on sessions in Session History (issue #278). Null until the label
+        /// menu is first used, when a starter list is created (and can then be edited freely).
+        /// </summary>
+        public System.Collections.Generic.List<SessionLabel> SessionLabels { get; set; }
+
+        /// <summary>
+        /// The label put on each session, keyed by session id the same way as
+        /// <see cref="SessionCustomTitles"/>; the value is a <see cref="SessionLabel.Id"/>.
+        /// </summary>
+        public System.Collections.Generic.Dictionary<string, string> SessionLabelAssignments { get; set; }
+            = new System.Collections.Generic.Dictionary<string, string>(System.StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>
+        /// Remembered label filter of the Session History list: empty = all labels, "none" = sessions
+        /// without a label, otherwise a <see cref="SessionLabel.Id"/>.
+        /// </summary>
+        public string SessionHistoryLabelFilter { get; set; } = string.Empty;
 
         /// <summary>
         /// User-assigned custom title colors ("#RRGGBB") for native mode sessions, keyed the same

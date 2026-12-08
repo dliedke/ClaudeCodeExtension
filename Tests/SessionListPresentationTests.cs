@@ -132,5 +132,50 @@ namespace ClaudeCodeExtension.Tests
             Assert.AreEqual(@"repo\app", SessionListPresentation.WorktreeLabel(@"C:\repo\app", @"C:\repo-wt\app"));
             Assert.AreEqual(string.Empty, SessionListPresentation.WorktreeLabel("", @"C:\repo\app"));
         }
+    
+
+        [TestMethod]
+        public void PassesLabelFilter_AllLabelsHidesOnlyHiddenLabels()
+        {
+            Assert.IsTrue(SessionListPresentation.PassesLabelFilter(SessionListPresentation.LabelFilterAll, null, false));
+            Assert.IsTrue(SessionListPresentation.PassesLabelFilter(SessionListPresentation.LabelFilterAll, "a", false));
+            Assert.IsFalse(SessionListPresentation.PassesLabelFilter(SessionListPresentation.LabelFilterAll, "a", true));
+            Assert.IsTrue(SessionListPresentation.PassesLabelFilter(null, null, false));
+        }
+
+        [TestMethod]
+        public void PassesLabelFilter_OneLabelListsItEvenWhenHidden()
+        {
+            Assert.IsTrue(SessionListPresentation.PassesLabelFilter("A", "a", true));
+            Assert.IsFalse(SessionListPresentation.PassesLabelFilter("a", "b", false));
+            Assert.IsFalse(SessionListPresentation.PassesLabelFilter("a", null, false));
+        }
+
+        [TestMethod]
+        public void PassesLabelFilter_NoLabelListsOnlyUnlabeledSessions()
+        {
+            Assert.IsTrue(SessionListPresentation.PassesLabelFilter(SessionListPresentation.LabelFilterNone, null, false));
+            Assert.IsTrue(SessionListPresentation.PassesLabelFilter(SessionListPresentation.LabelFilterNone, "", false));
+            Assert.IsFalse(SessionListPresentation.PassesLabelFilter(SessionListPresentation.LabelFilterNone, "a", false));
+        }
+
+        [TestMethod]
+        public void NormalizeHexColor_AcceptsOnlySixDigitColors()
+        {
+            Assert.AreEqual("#1C8AE0", SessionListPresentation.NormalizeHexColor("#1c8ae0"));
+            Assert.AreEqual("#1C8AE0", SessionListPresentation.NormalizeHexColor(" 1C8AE0 "));
+            Assert.IsNull(SessionListPresentation.NormalizeHexColor("#FFF"));
+            Assert.IsNull(SessionListPresentation.NormalizeHexColor("#GGGGGG"));
+            Assert.IsNull(SessionListPresentation.NormalizeHexColor(null));
+        }
+
+        [TestMethod]
+        public void PrefersDarkText_OnLightBadgesOnly()
+        {
+            Assert.IsTrue(SessionListPresentation.PrefersDarkText(255, 255, 255));
+            Assert.IsTrue(SessionListPresentation.PrefersDarkText(0xD9, 0x9A, 0x00));
+            Assert.IsFalse(SessionListPresentation.PrefersDarkText(0, 0, 0));
+            Assert.IsFalse(SessionListPresentation.PrefersDarkText(0x1C, 0x8A, 0xE0));
+        }
     }
 }

@@ -1278,9 +1278,10 @@ namespace ClaudeCodeVS
         /// hand or generated from the first prompt), else the first prompt itself — over a dim line
         /// with when, the counts, the git branch and whether a chat tab already shows it.
         /// <paramref name="timeOnly"/> is set under the Today/Yesterday bands, which already say the day.
+        /// <paramref name="label"/> is the session's label (issue #278), shown as a badge, or null.
         /// </summary>
         private static FrameworkElement CreateSessionItemContent(SessionInfo s, Brush themeFg, bool timeOnly, bool isOpen,
-            string workspaceDir)
+            string workspaceDir, SessionLabel label)
         {
             bool titled = !string.IsNullOrWhiteSpace(s.CustomTitle);
 
@@ -1311,14 +1312,28 @@ namespace ClaudeCodeVS
 
             var stack = new StackPanel { Orientation = Orientation.Vertical };
 
-            stack.Children.Add(new TextBlock
+            var titleText = new TextBlock
             {
                 Text = s.DisplayTitle,
                 Foreground = themeFg,
                 FontSize = 13,
                 FontWeight = titled ? FontWeights.SemiBold : FontWeights.Normal,
                 TextTrimming = TextTrimming.CharacterEllipsis
-            });
+            };
+            if (label != null)
+            {
+                // Issue #278: the session's label as a colored badge before the title.
+                var titleRow = new DockPanel();
+                FrameworkElement badge = CreateSessionLabelBadge(label);
+                DockPanel.SetDock(badge, Dock.Left);
+                titleRow.Children.Add(badge);
+                titleRow.Children.Add(titleText);
+                stack.Children.Add(titleRow);
+            }
+            else
+            {
+                stack.Children.Add(titleText);
+            }
 
             stack.Children.Add(new TextBlock
             {
@@ -1598,11 +1613,11 @@ namespace ClaudeCodeVS
             var dialog = new Window
             {
                 Title = L("{0} Session History — {1}", GetSessionHistoryProviderName(selected.Value), workspaceDir),
-                Width = 760,
+                Width = 900,
                 Height = 480,
                 WindowStartupLocation = WindowStartupLocation.CenterOwner,
                 ResizeMode = ResizeMode.CanResize,
-                MinWidth = 560,
+                MinWidth = 700,
                 MinHeight = 320,
                 Background = themeBg,
                 Foreground = themeFg,
@@ -1700,11 +1715,54 @@ namespace ClaudeCodeVS
                 ToolTip = L("Also list the sessions recorded in the other git worktrees of this repository.")
             };
 
+            // Label filter (issue #278): all labels (minus the hidden ones), one label, or no label.
+            var labelCombo = MakeThemedComboBox(comboRes, themeFg);
+            labelCombo.MinWidth = 130;
+            labelCombo.Height = 30;
+            labelCombo.Margin = new Thickness(0, 0, 12, 0);
+            labelCombo.ToolTip = L("Show only the sessions with this label. Right-click a session to label it.");
+            bool fillingLabelCombo = false;
+            Action fillLabelCombo = () =>
+            {
+                fillingLabelCombo = true;
+                try
+                {
+                    labelCombo.Items.Clear();
+                    string savedFilter = _settings?.SessionHistoryLabelFilter ?? SessionListPresentation.LabelFilterAll;
+                    Action<string, string> addOption = (key, text) =>
+                    {
+                        var item = new ComboBoxItem { Content = text, Tag = key, Foreground = themeFg };
+                        if (comboRes["cbi"] is Style cbiStyle) item.Style = cbiStyle;
+                        labelCombo.Items.Add(item);
+                        if (string.Equals(key, savedFilter, StringComparison.OrdinalIgnoreCase))
+                        {
+                            labelCombo.SelectedItem = item;
+                        }
+                    };
+                    addOption(SessionListPresentation.LabelFilterAll, L("All labels"));
+                    foreach (SessionLabel label in GetSessionLabels().Where(l => l != null && !string.IsNullOrEmpty(l.Id)))
+                    {
+                        addOption(label.Id, label.Name);
+                    }
+                    addOption(SessionListPresentation.LabelFilterNone, L("No label"));
+                    if (labelCombo.SelectedItem == null)
+                    {
+                        labelCombo.SelectedIndex = 0;
+                    }
+                }
+                finally
+                {
+                    fillingLabelCombo = false;
+                }
+            };
+            fillLabelCombo();
+
             var rightFilterPanel = new StackPanel
             {
                 Orientation = Orientation.Horizontal,
                 VerticalAlignment = VerticalAlignment.Center
             };
+            rightFilterPanel.Children.Add(labelCombo);
             rightFilterPanel.Children.Add(sortLabel);
             rightFilterPanel.Children.Add(sortCombo);
             rightFilterPanel.Children.Add(renamedOnlyCheck);
@@ -1811,6 +1869,8 @@ namespace ClaudeCodeVS
 
                 string query = (searchBox.Text ?? string.Empty).Trim();
                 bool renamedOnly = renamedOnlyCheck.IsChecked == true;
+                string labelFilter = (labelCombo.SelectedItem as ComboBoxItem)?.Tag as string
+                    ?? SessionListPresentation.LabelFilterAll;
 
                 listBox.Items.Clear();
 
@@ -1853,9 +1913,12 @@ namespace ClaudeCodeVS
                     bool isRenamed = !string.IsNullOrWhiteSpace(s.CustomTitle) && !IsAutoSessionTitle(s.SessionId);
                     if (renamedOnly && !isRenamed) continue;
 
+                    SessionLabel sessionLabel = FindSessionLabel(s.SessionId);
+                    if (!SessionListPresentation.PassesLabelFilter(labelFilter, sessionLabel?.Id, sessionLabel?.HideInList == true)) continue;
+
                     if (query.Length > 0)
                     {
-                        string haystack = $"{s.CustomTitle}\n{s.Preview}\n{s.GitBranch}\n{s.WorktreePath}\n{s.LastModified:yyyy-MM-dd HH:mm}";
+                        string haystack = $"{s.CustomTitle}\n{s.Preview}\n{s.GitBranch}\n{s.WorktreePath}\n{sessionLabel?.Name}\n{s.LastModified:yyyy-MM-dd HH:mm}";
                         if (haystack.IndexOf(query, StringComparison.OrdinalIgnoreCase) < 0) continue;
                     }
 
@@ -1873,7 +1936,8 @@ namespace ClaudeCodeVS
                         (currentGroup == SessionDateGroup.Today || currentGroup == SessionDateGroup.Yesterday);
                     var lbi = new ListBoxItem
                     {
-                        Content = CreateSessionItemContent(s, themeFg, timeOnly, TryFindOpenChatTab(s.SessionId, out _), workspaceDir),
+                        Content = CreateSessionItemContent(s, themeFg, timeOnly, TryFindOpenChatTab(s.SessionId, out _), workspaceDir,
+                            sessionLabel),
                         Tag = s,
                         ToolTip = BuildSessionTooltip(s)
                     };
@@ -1975,6 +2039,19 @@ namespace ClaudeCodeVS
             renamedOnlyCheck.Unchecked += (s, args) => saveRenamedOnly();
             sortCombo.SelectionChanged += (s, args) => saveSortMode();
 
+            // Persist the label filter (issue #278); a refill after editing the labels is not a choice.
+            labelCombo.SelectionChanged += (s, args) =>
+            {
+                if (fillingLabelCombo || labelCombo.SelectedItem == null) return;
+                string key = (labelCombo.SelectedItem as ComboBoxItem)?.Tag as string ?? SessionListPresentation.LabelFilterAll;
+                if (_settings != null && !string.Equals(_settings.SessionHistoryLabelFilter ?? string.Empty, key, StringComparison.Ordinal))
+                {
+                    _settings.SessionHistoryLabelFilter = key;
+                    SaveSettings();
+                }
+                applyFilter();
+            };
+
             // Wire up buttons.
             Func<ListBoxItem> currentSelectionItem = () => listBox.SelectedItem as ListBoxItem;
             Func<SessionInfo> currentSelection = () => currentSelectionItem()?.Tag as SessionInfo;
@@ -2042,7 +2119,8 @@ namespace ClaudeCodeVS
                     await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
                     bool hadTitle = _settings.SessionCustomTitles?.Remove(sel.SessionId) == true;
                     bool hadAutoMark = _settings.SessionAutoTitleIds?.Remove(sel.SessionId) == true;
-                    if (hadTitle || hadAutoMark)
+                    bool hadLabel = _settings.SessionLabelAssignments?.Remove(sel.SessionId) == true;
+                    if (hadTitle || hadAutoMark || hadLabel)
                     {
                         SaveSettings();
                     }
@@ -2105,8 +2183,61 @@ namespace ClaudeCodeVS
             var refreshMenuItem = new MenuItem { Header = L("Refresh List") };
             refreshMenuItem.Click += (s, args) =>
                 StartSessionHistoryTask(loadAsync, "claudecode/sessionhistory/refresh");
+            // Label submenu (issue #278): one entry per label, "No label", then the label editor.
+            // Rebuilt every time the menu opens, so it follows edits and the selected row.
+            var labelMenuItem = new MenuItem { Header = L("Label") };
+            Action fillLabelMenu = () =>
+            {
+                labelMenuItem.Items.Clear();
+                var sel = currentSelection();
+                string currentId = sel != null ? FindSessionLabel(sel.SessionId)?.Id : null;
+                foreach (SessionLabel label in GetSessionLabels().Where(l => l != null && !string.IsNullOrEmpty(l.Id)))
+                {
+                    string labelId = label.Id;
+                    var item = new MenuItem
+                    {
+                        Header = CreateSessionLabelMenuHeader(label),
+                        IsChecked = string.Equals(labelId, currentId, StringComparison.OrdinalIgnoreCase),
+                        IsEnabled = sel != null
+                    };
+                    item.Click += (s, args) =>
+                    {
+                        var target = currentSelection();
+                        if (target == null) return;
+                        SetSessionLabel(target.SessionId, labelId);
+                        applyFilter();
+                    };
+                    labelMenuItem.Items.Add(item);
+                }
+                var noLabelItem = new MenuItem
+                {
+                    Header = L("No label"),
+                    IsChecked = sel != null && currentId == null,
+                    IsEnabled = sel != null
+                };
+                noLabelItem.Click += (s, args) =>
+                {
+                    var target = currentSelection();
+                    if (target == null) return;
+                    SetSessionLabel(target.SessionId, null);
+                    applyFilter();
+                };
+                labelMenuItem.Items.Add(noLabelItem);
+                labelMenuItem.Items.Add(new Separator());
+                var editLabelsItem = new MenuItem { Header = L("Edit Labels…") };
+                editLabelsItem.Click += (s, args) =>
+                {
+                    if (!ShowEditSessionLabelsDialog(dialog)) return;
+                    fillLabelCombo();
+                    applyFilter();
+                };
+                labelMenuItem.Items.Add(editLabelsItem);
+            };
+            fillLabelMenu();
+
             listContextMenu.Items.Add(viewMenuItem);
             listContextMenu.Items.Add(renameMenuItem);
+            listContextMenu.Items.Add(labelMenuItem);
             listContextMenu.Items.Add(deleteMenuItem);
             listContextMenu.Items.Add(new Separator());
             listContextMenu.Items.Add(refreshMenuItem);
@@ -2115,6 +2246,7 @@ namespace ClaudeCodeVS
             listContextMenu.Opened += (s, args) =>
             {
                 bool hasSel = currentSelection() != null;
+                fillLabelMenu();
                 viewMenuItem.IsEnabled = hasSel && adapter.CanViewTranscript;
                 renameMenuItem.IsEnabled = hasSel;
                 deleteMenuItem.IsEnabled = hasSel && adapter.CanDelete;
@@ -2255,6 +2387,392 @@ namespace ClaudeCodeVS
 
             bool? ok = dialog.ShowDialog();
             return ok == true ? (titleBox.Text ?? string.Empty) : null;
+        }
+
+        /// <summary>
+        /// Starter labels (issue #278), created the first time the labels are needed: name, color and
+        /// whether the label is left out of "All labels". The user edits them freely afterwards.
+        /// </summary>
+        private static readonly string[][] DefaultSessionLabels =
+        {
+            new[] { N("To do"), "#1C8AE0", "false" },
+            new[] { N("In progress"), "#D99A00", "false" },
+            new[] { N("Waiting"), "#8E5CC4", "false" },
+            new[] { N("To verify"), "#E0681C", "false" },
+            new[] { N("Done"), "#2E9E5B", "false" }
+        };
+
+        /// <summary>Colors handed out in turn to labels added in the label editor.</summary>
+        private static readonly string[] SessionLabelPalette =
+        {
+            "#1C8AE0", "#D99A00", "#8E5CC4", "#E0681C", "#2E9E5B", "#D13438", "#00A3A3", "#7A7574"
+        };
+
+        /// <summary>
+        /// The user's session labels (issue #278). Created from <see cref="DefaultSessionLabels"/>, in the
+        /// current UI language, the first time they are needed; saved with the next settings save.
+        /// </summary>
+        private List<SessionLabel> GetSessionLabels()
+        {
+            if (_settings == null)
+            {
+                return new List<SessionLabel>();
+            }
+
+            if (_settings.SessionLabels == null)
+            {
+                _settings.SessionLabels = DefaultSessionLabels
+                    .Select(d => new SessionLabel
+                    {
+                        Id = Guid.NewGuid().ToString("N"),
+                        Name = L(d[0]),
+                        Color = d[1],
+                        HideInList = d[2] == "true"
+                    })
+                    .ToList();
+            }
+
+            return _settings.SessionLabels;
+        }
+
+        /// <summary>The label put on a session, or null when it has none (or its label was deleted).</summary>
+        private SessionLabel FindSessionLabel(string sessionId)
+        {
+            if (string.IsNullOrEmpty(sessionId) || _settings?.SessionLabelAssignments == null ||
+                !_settings.SessionLabelAssignments.TryGetValue(sessionId, out string labelId))
+            {
+                return null;
+            }
+
+            return _settings.SessionLabels?.FirstOrDefault(l =>
+                l != null && string.Equals(l.Id, labelId, StringComparison.OrdinalIgnoreCase));
+        }
+
+        /// <summary>Puts a label on a session, or removes it when <paramref name="labelId"/> is null, and saves.</summary>
+        private void SetSessionLabel(string sessionId, string labelId)
+        {
+            if (string.IsNullOrEmpty(sessionId) || _settings == null)
+            {
+                return;
+            }
+
+            if (_settings.SessionLabelAssignments == null)
+            {
+                _settings.SessionLabelAssignments = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            }
+
+            if (string.IsNullOrEmpty(labelId))
+            {
+                _settings.SessionLabelAssignments.Remove(sessionId);
+            }
+            else
+            {
+                _settings.SessionLabelAssignments[sessionId] = labelId;
+            }
+
+            SaveSettings();
+        }
+
+        /// <summary>The brush of a label color; gray when the stored value is not a "#RRGGBB" color.</summary>
+        private static SolidColorBrush SessionLabelBrush(string hex)
+        {
+            Color color = Color.FromRgb(0x7A, 0x75, 0x74);
+            string normalized = SessionListPresentation.NormalizeHexColor(hex);
+            if (normalized != null)
+            {
+                color = Color.FromRgb(
+                    Convert.ToByte(normalized.Substring(1, 2), 16),
+                    Convert.ToByte(normalized.Substring(3, 2), 16),
+                    Convert.ToByte(normalized.Substring(5, 2), 16));
+            }
+            var brush = new SolidColorBrush(color);
+            brush.Freeze();
+            return brush;
+        }
+
+        /// <summary>The colored badge shown before the title of a labeled session.</summary>
+        private static FrameworkElement CreateSessionLabelBadge(SessionLabel label)
+        {
+            SolidColorBrush fill = SessionLabelBrush(label.Color);
+            Color c = fill.Color;
+            return new Border
+            {
+                Background = fill,
+                CornerRadius = new CornerRadius(8),
+                Padding = new Thickness(7, 0, 7, 1),
+                Margin = new Thickness(0, 0, 8, 0),
+                VerticalAlignment = VerticalAlignment.Center,
+                Child = new TextBlock
+                {
+                    Text = label.Name,
+                    FontSize = 11,
+                    FontWeight = FontWeights.SemiBold,
+                    MaxWidth = 160,
+                    TextTrimming = TextTrimming.CharacterEllipsis,
+                    Foreground = SessionListPresentation.PrefersDarkText(c.R, c.G, c.B)
+                        ? new SolidColorBrush(Color.FromRgb(0x1E, 0x1E, 0x1E))
+                        : Brushes.White
+                }
+            };
+        }
+
+        /// <summary>A menu header with a colored dot before the label name.</summary>
+        private static FrameworkElement CreateSessionLabelMenuHeader(SessionLabel label)
+        {
+            var panel = new StackPanel { Orientation = Orientation.Horizontal };
+            panel.Children.Add(new System.Windows.Shapes.Ellipse
+            {
+                Width = 10,
+                Height = 10,
+                Fill = SessionLabelBrush(label.Color),
+                Margin = new Thickness(0, 0, 8, 0),
+                VerticalAlignment = VerticalAlignment.Center
+            });
+            panel.Children.Add(new TextBlock { Text = label.Name, VerticalAlignment = VerticalAlignment.Center });
+            return panel;
+        }
+
+        /// <summary>
+        /// Editor for the session labels (issue #278): name, color and "Hidden" per label, add and
+        /// remove. Returns true when the user saved changes. Assignments to removed labels are dropped,
+        /// and a label filter pointing at one goes back to "All labels".
+        /// </summary>
+        private bool ShowEditSessionLabelsDialog(Window owner)
+        {
+            GetThemeBrushes(out Brush themeBg, out Brush themeFg);
+
+            List<SessionLabel> working = GetSessionLabels()
+                .Where(l => l != null)
+                .Select(l => new SessionLabel { Id = l.Id, Name = l.Name, Color = l.Color, HideInList = l.HideInList })
+                .ToList();
+
+            var dialog = new Window
+            {
+                Title = L("Session Labels"),
+                Width = 480,
+                Height = 440,
+                MinWidth = 400,
+                MinHeight = 300,
+                WindowStartupLocation = WindowStartupLocation.CenterOwner,
+                ResizeMode = ResizeMode.CanResize,
+                Background = themeBg,
+                Foreground = themeFg,
+                ShowInTaskbar = false,
+                Owner = owner
+            };
+            ThemedDialog.PrepareResources(dialog);
+
+            var root = new Grid { Margin = new Thickness(16, 6, 16, 16) };
+            root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+            root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+
+            var intro = new TextBlock
+            {
+                Text = L("Put a label on a session with a right-click in Session History. " +
+                         "Sessions with a hidden label are left out while the filter shows all labels."),
+                Foreground = themeFg,
+                TextWrapping = TextWrapping.Wrap,
+                Opacity = 0.8,
+                Margin = new Thickness(0, 0, 0, 10)
+            };
+            root.Children.Add(intro);
+
+            var rowsPanel = new StackPanel { Margin = new Thickness(8, 6, 8, 6) };
+            var scroll = new ScrollViewer
+            {
+                VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+                HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+                Content = rowsPanel
+            };
+            Border frame = ThemedDialog.ListFrame(scroll);
+            Grid.SetRow(frame, 1);
+            root.Children.Add(frame);
+
+            Style textBoxStyle = ThemedDialog.GetStyle(dialog, "ThemedDialogTextBoxStyle");
+            Style iconButtonStyle = ThemedDialog.GetStyle(dialog, "ThemedDialogIconButtonStyle");
+            Style buttonStyle = ThemedDialog.GetStyle(dialog, "ThemedDialogButtonStyle");
+
+            Action rebuild = null;
+            Func<SessionLabel, FrameworkElement> buildRow = label =>
+            {
+                var row = new Grid { Margin = new Thickness(0, 3, 0, 3) };
+                row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+                var swatch = new Border
+                {
+                    Width = 22,
+                    Height = 22,
+                    CornerRadius = new CornerRadius(11),
+                    Background = SessionLabelBrush(label.Color),
+                    BorderBrush = themeFg,
+                    BorderThickness = new Thickness(1),
+                    Cursor = Cursors.Hand,
+                    VerticalAlignment = VerticalAlignment.Center,
+                    ToolTip = L("Choose color")
+                };
+                swatch.MouseLeftButtonUp += (s, args) =>
+                {
+                    Color current = SessionLabelBrush(label.Color).Color;
+                    using (var cd = new System.Windows.Forms.ColorDialog
+                    {
+                        FullOpen = true,
+                        Color = System.Drawing.Color.FromArgb(current.R, current.G, current.B)
+                    })
+                    {
+                        if (cd.ShowDialog() != System.Windows.Forms.DialogResult.OK)
+                        {
+                            return;
+                        }
+                        label.Color = $"#{cd.Color.R:X2}{cd.Color.G:X2}{cd.Color.B:X2}";
+                    }
+                    swatch.Background = SessionLabelBrush(label.Color);
+                };
+                row.Children.Add(swatch);
+
+                var nameBox = new TextBox
+                {
+                    Text = label.Name ?? string.Empty,
+                    Style = textBoxStyle,
+                    Margin = new Thickness(8, 0, 8, 0),
+                    VerticalAlignment = VerticalAlignment.Center
+                };
+                nameBox.TextChanged += (s, args) => label.Name = nameBox.Text;
+                Grid.SetColumn(nameBox, 1);
+                row.Children.Add(nameBox);
+
+                var hiddenCheck = new CheckBox
+                {
+                    Content = L("Hidden"),
+                    Foreground = themeFg,
+                    IsChecked = label.HideInList,
+                    VerticalAlignment = VerticalAlignment.Center,
+                    ToolTip = L("Leave sessions with this label out of the list while the filter shows all labels.")
+                };
+                hiddenCheck.Checked += (s, args) => label.HideInList = true;
+                hiddenCheck.Unchecked += (s, args) => label.HideInList = false;
+                Grid.SetColumn(hiddenCheck, 2);
+                row.Children.Add(hiddenCheck);
+
+                var removeButton = new Button
+                {
+                    Content = "\uE74D", // Delete
+                    Style = iconButtonStyle,
+                    Margin = new Thickness(8, 0, 0, 0),
+                    ToolTip = L("Remove label")
+                };
+                removeButton.Click += (s, args) =>
+                {
+                    working.Remove(label);
+                    rebuild();
+                };
+                Grid.SetColumn(removeButton, 3);
+                row.Children.Add(removeButton);
+
+                return row;
+            };
+            rebuild = () =>
+            {
+                rowsPanel.Children.Clear();
+                foreach (SessionLabel label in working)
+                {
+                    rowsPanel.Children.Add(buildRow(label));
+                }
+            };
+            rebuild();
+
+            var addButton = new Button { Content = L("Add Label"), Style = buttonStyle };
+            addButton.Click += (s, args) =>
+            {
+                var label = new SessionLabel
+                {
+                    Id = Guid.NewGuid().ToString("N"),
+                    Name = L("New label"),
+                    Color = SessionLabelPalette[working.Count % SessionLabelPalette.Length]
+                };
+                working.Add(label);
+                rebuild();
+                scroll.ScrollToEnd();
+                if (rowsPanel.Children.Count > 0 &&
+                    rowsPanel.Children[rowsPanel.Children.Count - 1] is Grid lastRow)
+                {
+                    TextBox box = lastRow.Children.OfType<TextBox>().FirstOrDefault();
+                    if (box != null)
+                    {
+                        box.Focus();
+                        box.SelectAll();
+                    }
+                }
+            };
+
+            var okButton = new Button
+            {
+                Content = L("OK"),
+                Style = ThemedDialog.GetStyle(dialog, "ThemedDialogPrimaryButtonStyle"),
+                IsDefault = true
+            };
+            var cancelButton = new Button
+            {
+                Content = L("Cancel"),
+                Style = buttonStyle,
+                Margin = new Thickness(8, 0, 0, 0),
+                IsCancel = true
+            };
+            okButton.Click += (s, args) => { dialog.DialogResult = true; };
+
+            var buttonBar = new DockPanel { LastChildFill = false, Margin = new Thickness(0, 12, 0, 0) };
+            DockPanel.SetDock(addButton, Dock.Left);
+            buttonBar.Children.Add(addButton);
+            var rightButtons = new StackPanel { Orientation = Orientation.Horizontal };
+            rightButtons.Children.Add(okButton);
+            rightButtons.Children.Add(cancelButton);
+            DockPanel.SetDock(rightButtons, Dock.Right);
+            buttonBar.Children.Add(rightButtons);
+            Grid.SetRow(buttonBar, 2);
+            root.Children.Add(buttonBar);
+
+            dialog.Content = root;
+            ThemedDialog.ApplyChrome(dialog);
+
+            if (dialog.ShowDialog() != true || _settings == null)
+            {
+                return false;
+            }
+
+            // A label left without a name is dropped, the same as removing it.
+            List<SessionLabel> saved = working
+                .Where(l => !string.IsNullOrWhiteSpace(l.Name))
+                .Select(l =>
+                {
+                    l.Name = l.Name.Trim();
+                    return l;
+                })
+                .ToList();
+            _settings.SessionLabels = saved;
+
+            var keptIds = new HashSet<string>(saved.Select(l => l.Id), StringComparer.OrdinalIgnoreCase);
+            if (_settings.SessionLabelAssignments != null)
+            {
+                foreach (string sessionId in _settings.SessionLabelAssignments
+                             .Where(kv => !keptIds.Contains(kv.Value ?? string.Empty))
+                             .Select(kv => kv.Key)
+                             .ToList())
+                {
+                    _settings.SessionLabelAssignments.Remove(sessionId);
+                }
+            }
+
+            string filter = _settings.SessionHistoryLabelFilter ?? string.Empty;
+            if (filter.Length > 0 && filter != SessionListPresentation.LabelFilterNone && !keptIds.Contains(filter))
+            {
+                _settings.SessionHistoryLabelFilter = SessionListPresentation.LabelFilterAll;
+            }
+
+            SaveSettings();
+            return true;
         }
 
         #endregion

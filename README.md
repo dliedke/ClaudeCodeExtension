@@ -28,7 +28,7 @@ Enjoying the extension? [Buy me a coffee](https://www.buymeacoffee.com/dliedke) 
 
 - **Prompt history** — Last 50 prompts saved (with attached files). Browse with **Ctrl+Up / Ctrl+Down**; clear via right-click.
 
-- **Claude Code, Codex and Devin session history** — 📜 toolbar button lists past sessions for the current workspace; view, rename, delete, or resume any session, including the most recent one. Works on Windows and WSL.
+- **Claude Code, Codex and Devin session history** — 📜 toolbar button lists past sessions for the current workspace; view, rename, label, delete, or resume any session, including the most recent one. Works on Windows and WSL.
 
 - **Claude usage in VS** — 📊 button (when Claude is active) opens the claude.ai usage page inside a dockable tab. Inline session/weekly progress bars below the prompt update automatically and adapt to the active theme.
 
@@ -198,6 +198,11 @@ A huge thank you to every developer who took the time to improve this extension 
 - [@wluisdev](https://github.com/wluisdev) — 1 PR
 
 ## Version History
+
+### Version 328.0
+- Session History sessions can now carry a colored label: right-click a session and pick one under *Label*, and the label shows as a badge next to its title. *Edit Labels…* lets you name, color, add and remove labels (starting with To do, In progress, Waiting, To verify and Done).
+- A new label filter above the list shows only the sessions with one label or without a label; labels marked *Hidden* (for example Done) are left out while it shows all labels.
+- Thanks to [@bpaolo71](https://github.com/bpaolo71) for reporting (#278).
 
 ### Version 327.0
 - Session History now also lists the Claude Code sessions recorded in the other git worktrees of the same repository, each marked with its worktree, so a conversation started in the main checkout can be resumed from a Visual Studio opened on the worktree. The new *Other worktrees* checkbox turns this off.

@@ -6,7 +6,7 @@
  * Copyright © Daniel Carvalho Liedke 2026
  * Usage and reproduction in any manner whatsoever without the written permission of Daniel Carvalho Liedke is strictly forbidden.
  *
- * Purpose: How a past conversation reads in Session History and the welcome card's recent list: cleaned first-prompt preview, date group, git worktree mapping and label (pure)
+ * Purpose: How a past conversation reads in Session History and the welcome card's recent list: cleaned first-prompt preview, date group, git worktree mapping and label, session label filter and badge colors (pure)
  *
  * *******************************************************************************************************************/
 
@@ -193,6 +193,58 @@ namespace ClaudeCodeVS.UI
 
             string parent = LastSegment(dir.Substring(0, Math.Max(0, dir.Length - name.Length)).TrimEnd('\\'));
             return parent.Length > 0 ? parent + "\\" + name : name;
+        }
+
+        /// <summary>Label filter value (issue #278) that lists every session except those whose label is hidden.</summary>
+        public const string LabelFilterAll = "";
+
+        /// <summary>Label filter value that lists only the sessions without a label.</summary>
+        public const string LabelFilterNone = "none";
+
+        /// <summary>
+        /// Whether a session passes the Session History label filter. <paramref name="labelId"/> is the
+        /// id of the session's label (null or empty when it has none, or its label was deleted);
+        /// <paramref name="labelHidden"/> says that label is left out of "All labels" (e.g. "Done").
+        /// </summary>
+        public static bool PassesLabelFilter(string filter, string labelId, bool labelHidden)
+        {
+            bool hasLabel = !string.IsNullOrEmpty(labelId);
+            if (string.IsNullOrEmpty(filter))
+            {
+                return !hasLabel || !labelHidden;
+            }
+            if (string.Equals(filter, LabelFilterNone, StringComparison.Ordinal))
+            {
+                return !hasLabel;
+            }
+            return hasLabel && string.Equals(filter, labelId, StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>"#RRGGBB" (upper case) when the text is a six-digit hex color, with or without '#'; else null.</summary>
+        public static string NormalizeHexColor(string text)
+        {
+            string hex = (text ?? string.Empty).Trim().TrimStart('#');
+            if (hex.Length != 6)
+            {
+                return null;
+            }
+            foreach (char c in hex)
+            {
+                if (!Uri.IsHexDigit(c))
+                {
+                    return null;
+                }
+            }
+            return "#" + hex.ToUpperInvariant();
+        }
+
+        /// <summary>
+        /// True when dark text reads better than white on a badge of this color (perceived brightness
+        /// above the middle), so a label stays legible whatever color the user picks.
+        /// </summary>
+        public static bool PrefersDarkText(byte r, byte g, byte b)
+        {
+            return (r * 299 + g * 587 + b * 114) / 1000 > 150;
         }
 
         private static string TrimDirectory(string path)
