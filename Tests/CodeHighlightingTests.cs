@@ -220,13 +220,47 @@ namespace ClaudeCodeExtension.Tests
                 List<Run> runs = paragraph.Inlines.OfType<Run>().ToList();
 
                 Assert.AreEqual("int x;\n// c", MarkdownFormattingTests.TextOf(paragraph.Inlines));
-                Assert.AreEqual("int", runs[0].Text);
+                Assert.AreEqual("int ", runs[0].Text, "the blank after a token takes its colour");
                 Assert.AreSame(Brushes.Blue, runs[0].Foreground);
-                Assert.AreEqual(" x;", runs[1].Text);
+                Assert.AreEqual("x;", runs[1].Text);
                 Assert.IsFalse(runs[1].ReadLocalValue(TextElement.ForegroundProperty) is Brush, "plain text keeps the block's colour");
                 Assert.AreEqual("// c", runs[2].Text);
                 Assert.AreSame(Brushes.Green, runs[2].Foreground);
             });
+        }
+
+        [TestMethod]
+        public void SameColouredTokensAndTheBlanksBetweenThemBecomeOneRun()
+        {
+            MarkdownFormattingTests.RunOnSta(() =>
+            {
+                // "public" and "void" come from different classifications with brushes of the same colour.
+                var keyword = new SolidColorBrush(Colors.Blue);
+                var control = new SolidColorBrush(Colors.Blue);
+                var spans = new[]
+                {
+                    new CodeHighlightSpan(4, 6, keyword, "keyword"),
+                    new CodeHighlightSpan(11, 4, control, "keyword - control"),
+                    new CodeHighlightSpan(16, 3, Brushes.Green, "method name")
+                };
+
+                Paragraph paragraph = (Paragraph)MarkdownFlowRenderer.BuildHighlighted("    public void Run()", spans, null).Blocks.Single();
+                List<Run> runs = paragraph.Inlines.OfType<Run>().ToList();
+
+                CollectionAssert.AreEqual(new[] { "    public void ", "Run", "()" }, runs.Select(r => r.Text).ToArray(),
+                    "indentation joins the first token, the blank between same-coloured tokens joins them");
+                Assert.AreSame(keyword, runs[0].Foreground);
+            });
+        }
+
+        [TestMethod]
+        public void BlankLinesAndTrailingBlanksStayPlain()
+        {
+            Brush[] colors = MarkdownFlowRenderer.ColorsPerCharacter("a  \n   \nb", new[] { new CodeHighlightSpan(0, 1, Brushes.Red, "x") });
+
+            Assert.AreSame(Brushes.Red, colors[1], "a blank after a token takes its colour");
+            Assert.IsNull(colors[4], "a line of blanks has no text to take a colour from");
+            Assert.IsNull(colors[8]);
         }
 
         [TestMethod]

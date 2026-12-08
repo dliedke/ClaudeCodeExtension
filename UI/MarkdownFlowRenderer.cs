@@ -288,18 +288,7 @@ namespace ClaudeCodeVS.UI
             if (options == null) options = new MarkdownStyleOptions();
             text = (text ?? string.Empty).Replace("\r\n", "\n").Replace('\r', '\n');
 
-            var colors = new Brush[text.Length];
-            if (spans != null)
-            {
-                foreach (CodeHighlightSpan span in spans)
-                {
-                    int end = Math.Min(text.Length, span.Start + span.Length);
-                    for (int i = Math.Max(0, span.Start); i < end; i++)
-                    {
-                        if (colors[i] == null) colors[i] = span.Foreground;
-                    }
-                }
-            }
+            Brush[] colors = ColorsPerCharacter(text, spans);
 
             var document = new FlowDocument { PagePadding = new Thickness(0), FontSize = options.BaseFontSize };
             var paragraph = new Paragraph { Margin = new Thickness(0) };
@@ -318,6 +307,65 @@ namespace ClaudeCodeVS.UI
 
             document.Blocks.Add(paragraph);
             return document;
+        }
+
+        /// <summary>
+        /// The brush of every character (null: the block's own colour), arranged for as few runs as possible:
+        /// a large block's thousands of runs made building and laying it out cost seconds on a slow machine
+        /// (docs/PERFORMANCE.md, section 3). Brushes of the same colour become one instance (different
+        /// classifications often share a colour), and spaces and tabs, whose colour is invisible, take the
+        /// colour of the text before them on the line (leading indentation: of the first text after it), so
+        /// "public static void" is one run, not five.
+        /// </summary>
+        internal static Brush[] ColorsPerCharacter(string text, IReadOnlyList<CodeHighlightSpan> spans)
+        {
+            var colors = new Brush[text.Length];
+            if (spans == null)
+            {
+                return colors;
+            }
+
+            var sameColor = new Dictionary<Color, Brush>();
+            foreach (CodeHighlightSpan span in spans)
+            {
+                Brush brush = span.Foreground;
+                if (brush is SolidColorBrush solid)
+                {
+                    if (sameColor.TryGetValue(solid.Color, out Brush shared)) brush = shared;
+                    else sameColor[solid.Color] = brush;
+                }
+
+                int end = Math.Min(text.Length, span.Start + span.Length);
+                for (int i = Math.Max(0, span.Start); i < end; i++)
+                {
+                    if (colors[i] == null) colors[i] = brush;
+                }
+            }
+
+            int lineStart = 0;
+            for (int i = 0; i <= text.Length; i++)
+            {
+                if (i < text.Length && text[i] != '\n') continue;
+
+                // Leading indentation takes the colour of the line's first text, the rest of the blanks the
+                // colour of the text before them.
+                int first = lineStart;
+                while (first < i && IsBlank(text[first])) first++;
+                for (int j = lineStart; j < first; j++) colors[j] = first < i ? colors[first] : null;
+                for (int j = first + 1; j < i; j++)
+                {
+                    if (IsBlank(text[j])) colors[j] = colors[j - 1];
+                }
+
+                lineStart = i + 1;
+            }
+
+            return colors;
+        }
+
+        private static bool IsBlank(char c)
+        {
+            return c == ' ' || c == '\t';
         }
 
         /// <summary>One line of <see cref="BuildHighlighted"/>: coloured runs, with its URLs as links in the link colour.</summary>
