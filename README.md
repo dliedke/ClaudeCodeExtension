@@ -205,6 +205,7 @@ A huge thank you to every developer who took the time to improve this extension 
 - Very long code blocks (over 10,000 characters) stay plain, so switching chat tabs and themes stays quick.
 - Switching the Visual Studio theme redraws the chat once instead of many times over, so the freeze is much shorter.
 - On by default; turn it off under *Settings → Native mode → Syntax highlighting in code blocks*.
+- Thanks to [@Gh61](https://github.com/Gh61) for this release (#281).
 
 ### Version 329.0
 - Clicking inside a code block in the chat, or on its edge, no longer scrolls the conversation away from where you are reading.
