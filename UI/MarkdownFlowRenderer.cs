@@ -1589,6 +1589,13 @@ namespace ClaudeCodeVS.UI
 
             RequestBringIntoView += OnRequestBringIntoView;
 
+            // A press on an element embedded in the document (a code block's header, the margin around its
+            // code, a <kbd> key cap) puts this document's caret beside that element; see OnRequestBringIntoView.
+            AddHandler(PreviewMouseDownEvent, new MouseButtonEventHandler((s, e) =>
+                _pressOnEmbeddedElement = IsInEmbeddedElement(e.OriginalSource as DependencyObject)), true);
+            AddHandler(PreviewMouseUpEvent, new MouseButtonEventHandler((s, e) => _pressOnEmbeddedElement = false), true);
+            LostMouseCapture += (s, e) => _pressOnEmbeddedElement = false;
+
             // The document viewer has no built-in context menu; keep the select-and-copy affordance
             // the old TextBox/RichTextBox supplied.
             var copy = new MenuItem { Header = L("Copy") };
@@ -1625,10 +1632,40 @@ namespace ClaudeCodeVS.UI
         /// </summary>
         private void OnRequestBringIntoView(object sender, RequestBringIntoViewEventArgs e)
         {
-            if ((e.TargetObject is MarkdownBlock && e.TargetRect.IsEmpty) || (IsNoWrap && IsPlainText))
+            if ((e.TargetObject is MarkdownBlock && e.TargetRect.IsEmpty) || (IsNoWrap && IsPlainText) || _pressOnEmbeddedElement)
             {
                 e.Handled = true;
             }
+        }
+
+        /// <summary>
+        /// The mouse button went down on an element embedded in this block's document (and is still down).
+        /// A click on a code block's edge — the header row, the margin around the code — hits the
+        /// <see cref="BlockUIContainer"/> rather than the code viewer's text, and the document puts its caret
+        /// after the embedded element and scrolls it into view: the transcript jumped to the end of the code
+        /// block. Nothing outside needs to scroll for a click on an element that is already on screen, so every
+        /// request during that press is swallowed.
+        /// </summary>
+        private bool _pressOnEmbeddedElement;
+
+        /// <summary>Whether <paramref name="source"/> sits inside an element embedded in this block's document.</summary>
+        internal bool IsInEmbeddedElement(DependencyObject source)
+        {
+            DependencyObject current = source;
+            while (current != null && !ReferenceEquals(current, this))
+            {
+                if (current is FrameworkElement element &&
+                    (element.Parent is BlockUIContainer || element.Parent is InlineUIContainer))
+                {
+                    return true;
+                }
+
+                // Text elements (a Run) have only a logical parent; visuals have a visual one.
+                DependencyObject visualParent = current is Visual ? VisualTreeHelper.GetParent(current) : null;
+                current = visualParent ?? LogicalTreeHelper.GetParent(current);
+            }
+
+            return false;
         }
 
         /// <summary>Raised when a rendered link is clicked, carrying its URL (or bare file reference).</summary>
