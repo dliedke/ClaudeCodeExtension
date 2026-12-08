@@ -202,6 +202,14 @@ namespace ClaudeCodeExtension.Tests
             Assert.AreEqual(MarkdownBlock.HighlightDelayMs, MarkdownBlock.HighlightDelayFor(null));
         }
 
+        [TestMethod]
+        public void BlocksOverTheLimitStayPlain()
+        {
+            Assert.IsFalse(MarkdownBlock.IsTooLargeToHighlight(new string('x', MarkdownBlock.MaxHighlightedCodeChars)));
+            Assert.IsTrue(MarkdownBlock.IsTooLargeToHighlight(new string('x', MarkdownBlock.MaxHighlightedCodeChars + 1)));
+            Assert.IsFalse(MarkdownBlock.IsTooLargeToHighlight(null));
+        }
+
         #region Coloured document
 
         [TestMethod]

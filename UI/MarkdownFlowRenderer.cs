@@ -2407,6 +2407,19 @@ namespace ClaudeCodeVS.UI
 
         internal const int LargeCodeBlockChars = 2000;
 
+        /// <summary>
+        /// Code blocks longer than this stay plain (diff blocks excepted: one run per line). A highlighted
+        /// 430–520-line block (14–18 K characters, ~1 300–1 900 coloured spans) made switching back to the chat
+        /// tab 0.3–0.4 s slower per block on a slow machine, since a chat tab builds its replies again;
+        /// agents rarely put blocks this long into a reply (docs/PERFORMANCE.md, section 3).
+        /// </summary>
+        internal const int MaxHighlightedCodeChars = 10000;
+
+        internal static bool IsTooLargeToHighlight(string code)
+        {
+            return (code?.Length ?? 0) > MaxHighlightedCodeChars;
+        }
+
         internal static int HighlightDelayFor(string code)
         {
             return (code?.Length ?? 0) >= LargeCodeBlockChars ? LargeCodeBlockHighlightDelayMs : HighlightDelayMs;
@@ -2434,7 +2447,7 @@ namespace ClaudeCodeVS.UI
                     options);
             }
 
-            CachingCodeHighlighter highlighter = CodeHighlighting.Current;
+            CachingCodeHighlighter highlighter = IsTooLargeToHighlight(code) ? null : CodeHighlighting.Current;
             if (highlighter != null)
             {
                 if (highlighter.TryGet(NormalizeLineEnds(code), CodeLanguage, out IReadOnlyList<CodeHighlightSpan> spans))
@@ -2469,7 +2482,7 @@ namespace ClaudeCodeVS.UI
             {
                 await System.Threading.Tasks.Task.Delay(HighlightDelayFor(code));
                 CachingCodeHighlighter highlighter = CodeHighlighting.Current;
-                if (version != _highlightVersion || highlighter == null || !CodeHighlighting.Enabled) return;
+                if (version != _highlightVersion || highlighter == null || !CodeHighlighting.Enabled || IsTooLargeToHighlight(code)) return;
 
                 IReadOnlyList<CodeHighlightSpan> spans = await highlighter.HighlightAsync(NormalizeLineEnds(code), CodeLanguage);
                 if (spans == null || spans.Count == 0 || version != _highlightVersion || !CodeHighlighting.Enabled ||
