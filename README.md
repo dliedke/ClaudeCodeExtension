@@ -203,6 +203,7 @@ A huge thank you to every developer who took the time to improve this extension 
 - Code blocks in the chat are syntax highlighted the way the Visual Studio editor colors the same language, in the colors of your current theme — C#, VB, TypeScript, JavaScript, JSON, XML, HTML, CSS, Python, PowerShell, SQL, C++, Rust, Go, Java and more.
 - Diff blocks show added lines in green and removed lines in red, like the file edits in the chat.
 - Very long code blocks (over 10,000 characters) stay plain, so switching chat tabs and themes stays quick.
+- Switching the Visual Studio theme redraws the chat once instead of many times over, so the freeze is much shorter.
 - On by default; turn it off under *Settings → Native mode → Syntax highlighting in code blocks*.
 
 ### Version 329.0
