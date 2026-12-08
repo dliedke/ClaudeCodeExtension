@@ -178,7 +178,7 @@ Pull requests for new features are welcome. Bug fixes too — if you find an iss
 
 A huge thank you to every developer who took the time to improve this extension with pull requests. Your features, fixes and ideas made it better for everyone!
 
-- [@Gh61](https://github.com/Gh61) — 23 PRs
+- [@Gh61](https://github.com/Gh61) — 27 PRs
 - [@ClaudioCas](https://github.com/ClaudioCas) — 13 PRs
 - [@rbuss93](https://github.com/rbuss93) — 13 PRs
 - [@MartinWooChina](https://github.com/MartinWooChina) — 6 PRs
@@ -208,6 +208,7 @@ A huge thank you to every developer who took the time to improve this extension 
 
 ### Version 329.0
 - Clicking inside a code block in the chat, or on its edge, no longer scrolls the conversation away from where you are reading.
+- Thanks to [@Gh61](https://github.com/Gh61) for this release (#280).
 
 ### Version 328.0
 - Session History sessions can now carry a colored label: right-click a session and pick one under *Label*, and the label shows as a badge next to its title. *Edit Labels…* lets you name, color, add and remove labels (starting with To do, In progress, Waiting, To verify and Done).
