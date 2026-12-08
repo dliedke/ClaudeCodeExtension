@@ -1609,16 +1609,23 @@ namespace ClaudeCodeVS.UI
         }
 
         /// <summary>
-        /// Swallows the "show all of me" request a block raises when it takes keyboard focus
-        /// (FrameworkElement.OnGotFocus calls BringIntoView() with an empty rectangle). A click into a
-        /// code block focuses its viewer (or the reply's), and the transcript then scrolled to that
-        /// viewer's top: with several code blocks under each other, clicking a lower one jumped the
-        /// conversation up to the first. Requests for a part of the block (caret, selection) carry a
-        /// rectangle and still go through. Same family as the link focus fix (#250).
+        /// Keeps a click into a code block from scrolling the transcript. Two requests did that:
+        /// <list type="bullet">
+        /// <item>The "show all of me" request a block raises when it takes keyboard focus
+        /// (FrameworkElement.OnGotFocus calls BringIntoView() with an empty rectangle). Swallowed for
+        /// every block; requests for a part of a block (caret, selection) carry a rectangle.</item>
+        /// <item>The caret's request from inside a no-wrap viewer (a code block, raw tool output). Its own
+        /// scroll viewer scrolls sideways to the caret and then passes the request on to the reply's
+        /// viewer, which maps the rectangle of an embedded element to the top of the reply's first
+        /// embedded block; the transcript jumped up there (measured: 554 px for a click into the fourth
+        /// of four code blocks). The sideways scroll has already happened by then, and the block's
+        /// vertical scrolling is off, so nothing outside the viewer needs the request.</item>
+        /// </list>
+        /// Same family as the link focus fix (#250).
         /// </summary>
-        private static void OnRequestBringIntoView(object sender, RequestBringIntoViewEventArgs e)
+        private void OnRequestBringIntoView(object sender, RequestBringIntoViewEventArgs e)
         {
-            if (e.TargetObject is MarkdownBlock && e.TargetRect.IsEmpty)
+            if ((e.TargetObject is MarkdownBlock && e.TargetRect.IsEmpty) || (IsNoWrap && IsPlainText))
             {
                 e.Handled = true;
             }
