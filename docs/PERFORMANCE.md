@@ -240,3 +240,51 @@ timeout before the route that works.
 - `ColorsChangedDelayMs` 300: not measured on its own. A theme switch rebuilt the open replies about 20 times
   within ~2 s in the prototype log, and the format map changes with it; the delay turns that burst into one
   cache clear (seen: one clear per switch, 0.31 s from the switch to all blocks recoloured).
+
+### 3b. UI thread cost and large blocks (2026-12-08, Release build)
+
+Temporary probe (local branch, not merged): a background thread posts an empty Input-priority callback to the
+UI thread every 20 ms and logs how long it waited (a stall = the UI thread busy that long), plus the UI-thread
+time of each highlighting step and the number of block builds. Release build, `ClaudeCodeExtension.sln`
+open. Same scenario with highlighting on and then off (Settings), in the same chat: two ~400–500-line blocks
+(python, csharp), 16 small blocks, theme switch light/dark, chat tab switched away and back.
+
+**UI-thread cost of highlighting itself** (normal machine): a small block (8–12 lines) 2–12 ms to classify
+and 2–3 ms to put the colours in; the first block of a language in a session 110–230 ms once (TextMate or the
+TypeScript service loading); Roslyn's part on the UI thread < 3 ms (it classifies in the background). A
+15–17 K character block (~1 500 spans): classify 4–5 ms, colouring the document 50–125 ms once.
+
+**Normal machine** (24 logical CPUs), UI freeze in seconds:
+
+| | Off, before the fixes | On, before the fixes | Off, after | On, after |
+|---|---|---|---|---|
+| Theme switch (twice) | 3.1 / 3.1 | 8.1 / 4.8 | 1.0 / 0.6 | 2.3 / 1.3 |
+| Code block builds per switch | ~3 300 | ~2 200 | – | 144 |
+| Tab switch | – | ~0.8 | 0.6–0.66 | 0.75–0.8 |
+| Large block classifications while streaming (python / csharp) | – | 17 / 16 | – | 3 / 1 |
+
+The fixes: style changes of a loaded `MarkdownBlock` queue one rebuild for the whole burst
+(`RequestVisualRebuild`; before, each of ~20 changed inputs rebuilt the reply and all its code blocks on the
+spot), and `LargeCodeBlockHighlightDelayMs` 1000 for blocks from `LargeCodeBlockChars` 2 000 characters.
+Streaming a large block costs the same with highlighting on and off (p95 UI latency 52–121 ms either way):
+the block is rebuilt whole on every chunk, which predates highlighting.
+
+**Slow machine** (same Exp limited to 2 cores, `ProcessorAffinity = 3`, Windows power saving on), after the
+fixes, UI freeze in seconds:
+
+| | Off | On, two 430–520-line blocks | On, fewer runs | On, 5.3 K + 8.6 K chars |
+|---|---|---|---|---|
+| Tab switch | 0.34–0.6 | 2.1–2.25 | 1.1–1.4 | 0.38–0.85 (off in the same run: 0.21–0.36) |
+| Theme switch | 1.4–2.2 | 4.5 / 3.3 | 4.3 / 2.1 | not measured |
+| Colouring one large block | – | 125–240 ms | 90–200 ms | 34–64 ms |
+
+- Fewer runs (`ColorsPerCharacter`: same-coloured brushes shared, blanks take the colour of the text before
+  them): a 433-line python block went to ~1 900 runs for ~1 300 spans; tab switch 2.1–2.25 → 1.1–1.4 s.
+  The theme switch did not change beyond the run-to-run spread (about ±0.5 s).
+- A chat tab builds its replies again when it is switched back to (0.2–0.6 s with highlighting off, it
+  predates highlighting); a highlighted block adds roughly 0.02 ms per character there on the slow machine
+  (5.3 K + 8.6 K characters: ~0.3 s; two 15–18 K blocks: ~0.6–0.8 s).
+- `MaxHighlightedCodeChars` 10 000: from the numbers above, a block at the limit adds ~0.2 s to a tab switch
+  on the slow machine and a few tens of ms on the normal one; longer blocks stay plain (diff blocks, one run
+  per line, are coloured at any length). Agents rarely write longer blocks into a reply; the 400–500-line
+  blocks here had to be asked for.
