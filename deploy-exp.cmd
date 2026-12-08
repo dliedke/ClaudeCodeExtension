@@ -9,6 +9,13 @@ REM                              with this solution loaded.
 REM    deploy-exp.cmd -run -open <path>
 REM                              Start Exp with another solution or folder
 REM                              instead (e.g. a demo app, so F5 debugs it).
+REM    deploy-exp.cmd -run -log  Also write Exp's ActivityLog, to
+REM                              %TEMP%\ClaudeCodeExtension-Exp-ActivityLog.xml.
+REM
+REM  Never start Exp by hand as "devenv /log <solution>": /log takes an
+REM  optional file name, so the path after it becomes the log file and the
+REM  solution is overwritten with ActivityLog XML. -log always passes an
+REM  explicit log path for that reason.
 REM
 REM  F5 and Ctrl+F5 from Visual Studio already deploy on their own, for
 REM  Debug and Release alike (the csproj sets DeployExtension for builds
@@ -34,11 +41,13 @@ REM --- Arguments (order-independent) -----------------------------------
 set "CONFIG=Debug"
 set "RUNAFTER="
 set "OPENPATH="
+set "LOGARGS="
 :parseargs
 if "%~1"=="" goto parsed
 if /i "%~1"=="-release" set "CONFIG=Release"
 if /i "%~1"=="-debug"   set "CONFIG=Debug"
 if /i "%~1"=="-run"     set "RUNAFTER=1"
+if /i "%~1"=="-log"     set "LOGARGS=/log "%TEMP%\ClaudeCodeExtension-Exp-ActivityLog.xml""
 if /i "%~1"=="-open" (
     set "OPENPATH=%~2"
     shift
@@ -107,7 +116,8 @@ echo [OK] Deployed to %LocalAppData%\Microsoft\VisualStudio\^<version^>Exp\Exten
 
 if defined RUNAFTER (
     echo Starting the experimental instance...
-    start "" "%DEVENV%" /rootsuffix Exp "%SLN%"
+    if defined LOGARGS echo ActivityLog: %TEMP%\ClaudeCodeExtension-Exp-ActivityLog.xml
+    start "" "%DEVENV%" /rootsuffix Exp !LOGARGS! "%SLN%"
 )
 
 endlocal
