@@ -1162,5 +1162,7 @@
   "All labels": "كل التسميات",
   "No label": "بلا تسمية",
   "Label": "التسمية",
-  "Edit Labels…": "تحرير التسميات…"
+  "Edit Labels…": "تحرير التسميات…",
+  "Syntax highlighting in code blocks": "تمييز بناء الجملة في كتل التعليمات البرمجية",
+  "Colors the code blocks in the chat like the Visual Studio editor colors the same language, in the colors of the current theme (Tools > Options > Fonts and Colors). Turn it off to show code blocks in plain text.": "يلوّن كتل التعليمات البرمجية في الدردشة كما يلوّن محرر Visual Studio اللغة نفسها، بألوان السمة الحالية (Tools > Options > Fonts and Colors). أوقف تشغيله لعرض كتل التعليمات البرمجية كنص عادي."
 }

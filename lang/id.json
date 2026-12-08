@@ -1162,5 +1162,7 @@
   "All labels": "Semua label",
   "No label": "Tanpa label",
   "Label": "Label",
-  "Edit Labels…": "Edit Label…"
+  "Edit Labels…": "Edit Label…",
+  "Syntax highlighting in code blocks": "Penyorotan sintaks di blok kode",
+  "Colors the code blocks in the chat like the Visual Studio editor colors the same language, in the colors of the current theme (Tools > Options > Fonts and Colors). Turn it off to show code blocks in plain text.": "Mewarnai blok kode di chat seperti editor Visual Studio mewarnai bahasa yang sama, dengan warna tema saat ini (Tools > Options > Fonts and Colors). Matikan untuk menampilkan blok kode sebagai teks biasa."
 }

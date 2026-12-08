@@ -791,6 +791,12 @@ namespace ClaudeCodeVS
         public bool PlainChatWorkingStatus { get; set; }
 
         /// <summary>
+        /// Native chat: code blocks are syntax highlighted like the Visual Studio editor colours the same
+        /// language, in the current theme's Fonts and Colors (diff blocks: added/removed lines). On by default.
+        /// </summary>
+        public bool HighlightChatCodeBlocks { get; set; } = true;
+
+        /// <summary>
         /// Native chat file links: file types (e.g. ".sql, .html, .pdf") that open in their default
         /// Windows program instead of a Visual Studio editor. Empty (default) = every file opens in
         /// Visual Studio as before. Program and script types are never opened this way. Issue #271.

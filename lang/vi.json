@@ -1162,5 +1162,7 @@
   "All labels": "Tất cả nhãn",
   "No label": "Không có nhãn",
   "Label": "Nhãn",
-  "Edit Labels…": "Sửa nhãn…"
+  "Edit Labels…": "Sửa nhãn…",
+  "Syntax highlighting in code blocks": "Tô sáng cú pháp trong khối mã",
+  "Colors the code blocks in the chat like the Visual Studio editor colors the same language, in the colors of the current theme (Tools > Options > Fonts and Colors). Turn it off to show code blocks in plain text.": "Tô màu các khối mã trong cuộc trò chuyện giống như trình soạn thảo Visual Studio tô màu cùng ngôn ngữ, theo màu của chủ đề hiện tại (Tools > Options > Fonts and Colors). Tắt để hiển thị khối mã dưới dạng văn bản thuần."
 }

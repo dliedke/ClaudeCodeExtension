@@ -1162,5 +1162,7 @@
   "All labels": "Tüm etiketler",
   "No label": "Etiket yok",
   "Label": "Etiket",
-  "Edit Labels…": "Etiketleri Düzenle…"
+  "Edit Labels…": "Etiketleri Düzenle…",
+  "Syntax highlighting in code blocks": "Kod bloklarında sözdizimi vurgulama",
+  "Colors the code blocks in the chat like the Visual Studio editor colors the same language, in the colors of the current theme (Tools > Options > Fonts and Colors). Turn it off to show code blocks in plain text.": "Sohbetteki kod bloklarını, Visual Studio düzenleyicisinin aynı dili renklendirdiği gibi geçerli temanın renkleriyle (Tools > Options > Fonts and Colors) renklendirir. Kod bloklarını düz metin olarak göstermek için kapatın."
 }

@@ -1162,5 +1162,7 @@
   "All labels": "Усі мітки",
   "No label": "Без мітки",
   "Label": "Мітка",
-  "Edit Labels…": "Редагувати мітки…"
+  "Edit Labels…": "Редагувати мітки…",
+  "Syntax highlighting in code blocks": "Підсвічування синтаксису в блоках коду",
+  "Colors the code blocks in the chat like the Visual Studio editor colors the same language, in the colors of the current theme (Tools > Options > Fonts and Colors). Turn it off to show code blocks in plain text.": "Розфарбовує блоки коду в чаті так само, як редактор Visual Studio розфарбовує ту саму мову, у кольорах поточної теми (Tools > Options > Fonts and Colors). Вимкніть, щоб показувати блоки коду звичайним текстом."
 }

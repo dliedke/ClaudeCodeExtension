@@ -1162,5 +1162,7 @@
   "All labels": "所有標籤",
   "No label": "無標籤",
   "Label": "標籤",
-  "Edit Labels…": "編輯標籤…"
+  "Edit Labels…": "編輯標籤…",
+  "Syntax highlighting in code blocks": "程式碼區塊語法醒目提示",
+  "Colors the code blocks in the chat like the Visual Studio editor colors the same language, in the colors of the current theme (Tools > Options > Fonts and Colors). Turn it off to show code blocks in plain text.": "依照 Visual Studio 編輯器為同一語言著色的方式，使用目前佈景主題的色彩 (Tools > Options > Fonts and Colors) 為聊天中的程式碼區塊著色。關閉後程式碼區塊會以純文字顯示。"
 }
