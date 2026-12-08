@@ -611,7 +611,7 @@ namespace ClaudeCodeExtension.Tests
 
         private static string CodeOf(Section codeBlock)
         {
-            return ((MarkdownBlock)((BlockUIContainer)codeBlock.Blocks.LastBlock).Child).Markdown;
+            return MarkdownFlowRenderer.CodeViewerOf((BlockUIContainer)codeBlock.Blocks.LastBlock).Markdown;
         }
 
         internal static Paragraph Render(string markdown)

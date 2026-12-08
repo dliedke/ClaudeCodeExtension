@@ -745,7 +745,7 @@ namespace ClaudeCodeVS.UI
             // .NET Framework (dotnet/wpf#11481). Not a bare TextBlock in the UI container either: the document
             // treats an embedded element as one unselectable object, and a drag that starts on it moves the
             // caret past the block, which scrolled the transcript to the block's end.
-            var header = new DockPanel { LastChildFill = false, Margin = new Thickness(9, 4, 4, 0) };
+            var header = new DockPanel { LastChildFill = false };
 
             if (!string.IsNullOrEmpty(language))
             {
@@ -780,10 +780,30 @@ namespace ClaudeCodeVS.UI
                 BorderThickness = new Thickness(1)
             };
             MarkdownBlock viewer = BuildCodeViewer(body, options);
-            section.Blocks.Add(new BlockUIContainer(header) { Margin = new Thickness(0) });
-            section.Blocks.Add(new BlockUIContainer(viewer) { Margin = new Thickness(0) });
+            section.Blocks.Add(new BlockUIContainer(ClickableInset(header, new Thickness(9, 4, 4, 0))) { Margin = new Thickness(0) });
+            section.Blocks.Add(new BlockUIContainer(ClickableInset(viewer, new Thickness(9, 2, 9, 8))) { Margin = new Thickness(0) });
             section.Tag = new CodeBlockParts(language, copyButton, viewer);
             return section;
+        }
+
+        /// <summary>
+        /// <paramref name="content"/> inset by <paramref name="inset"/> inside a transparent border that takes the
+        /// presses on the inset. As a margin the inset was not part of the embedded element: a press there hit the
+        /// reply's document, which put its caret beside the code block (after it, on the right) and scrolled the
+        /// transcript to the end of the block. The border also handles the press, so the reply's document does
+        /// not move its caret for it; the copy button and the code viewer handle their own presses first.
+        /// </summary>
+        private static Border ClickableInset(FrameworkElement content, Thickness inset)
+        {
+            var border = new Border { Background = Brushes.Transparent, Padding = inset, Child = content };
+            border.MouseLeftButtonDown += (s, e) => e.Handled = true;
+            return border;
+        }
+
+        /// <summary>The code viewer of a code block built by <see cref="BuildCodeBlock"/> (its second container).</summary>
+        internal static MarkdownBlock CodeViewerOf(BlockUIContainer container)
+        {
+            return (container?.Child as Border)?.Child as MarkdownBlock ?? container?.Child as MarkdownBlock;
         }
 
         /// <summary>The parts of a fenced code block that change while its code is still streaming.</summary>
@@ -850,7 +870,6 @@ namespace ClaudeCodeVS.UI
                 FontSize = Math.Max(9, options.BaseFontSize - 1),
                 Foreground = options.TextBrush,
                 AccentBrush = options.AccentBrush,
-                Margin = new Thickness(9, 2, 9, 8),
                 Markdown = body
             };
         }
@@ -1593,8 +1612,10 @@ namespace ClaudeCodeVS.UI
             // code, a <kbd> key cap) puts this document's caret beside that element; see OnRequestBringIntoView.
             AddHandler(PreviewMouseDownEvent, new MouseButtonEventHandler((s, e) =>
                 _pressOnEmbeddedElement = IsInEmbeddedElement(e.OriginalSource as DependencyObject)), true);
-            AddHandler(PreviewMouseUpEvent, new MouseButtonEventHandler((s, e) => _pressOnEmbeddedElement = false), true);
-            LostMouseCapture += (s, e) => _pressOnEmbeddedElement = false;
+            // Released only once the layout after the press is done: a scroll viewer repeats a request it
+            // took during the press from its next layout pass, which can come after the button is up.
+            AddHandler(PreviewMouseUpEvent, new MouseButtonEventHandler((s, e) => EndPressOnEmbeddedElement()), true);
+            LostMouseCapture += (s, e) => EndPressOnEmbeddedElement();
 
             // The document viewer has no built-in context menu; keep the select-and-copy affordance
             // the old TextBox/RichTextBox supplied.
@@ -1647,6 +1668,17 @@ namespace ClaudeCodeVS.UI
         /// request during that press is swallowed.
         /// </summary>
         private bool _pressOnEmbeddedElement;
+
+        private void EndPressOnEmbeddedElement()
+        {
+            if (!_pressOnEmbeddedElement)
+            {
+                return;
+            }
+
+            Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ContextIdle,
+                new Action(() => _pressOnEmbeddedElement = false));
+        }
 
         /// <summary>Whether <paramref name="source"/> sits inside an element embedded in this block's document.</summary>
         internal bool IsInEmbeddedElement(DependencyObject source)

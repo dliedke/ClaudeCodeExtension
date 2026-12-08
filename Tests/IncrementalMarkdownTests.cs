@@ -187,7 +187,7 @@ namespace ClaudeCodeExtension.Tests
                     codeBlock = current;
                 }
 
-                var viewer = (MarkdownBlock)((BlockUIContainer)codeBlock.Blocks.LastBlock).Child;
+                var viewer = MarkdownFlowRenderer.CodeViewerOf((BlockUIContainer)codeBlock.Blocks.LastBlock);
                 Assert.AreEqual("int a = 1;\n\nint b = 2;\nint c = 3;", viewer.Markdown);
                 CollectionAssert.AreEqual(Describe(MarkdownFlowRenderer.BuildBlockList(text, null)),
                     block.Document.Blocks.Select(b => b.GetType().Name + ": " + new TextRange(b.ContentStart, b.ContentEnd).Text).ToList());
