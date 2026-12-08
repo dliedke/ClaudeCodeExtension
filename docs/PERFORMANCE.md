@@ -201,7 +201,7 @@ Findings:
 
 ---
 
-## 3. Code block syntax highlighting (2026-12-08, v329.0)
+## 3. Code block syntax highlighting (2026-12-08, v330.0)
 
 Measured in the Exp instance (Debug build, `ClaudeCodeExtension.sln` open, so Roslyn is loaded) with temporary
 probe code (not merged): a per-language probe that ran sample snippets through every route twice
