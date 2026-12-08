@@ -1587,6 +1587,8 @@ namespace ClaudeCodeVS.UI
             Loaded += OnLoadedForRendering;
             Unloaded += delegate { _isLoaded = false; };
 
+            RequestBringIntoView += OnRequestBringIntoView;
+
             // The document viewer has no built-in context menu; keep the select-and-copy affordance
             // the old TextBox/RichTextBox supplied.
             var copy = new MenuItem { Header = L("Copy") };
@@ -1604,6 +1606,22 @@ namespace ClaudeCodeVS.UI
                     ContextMenu.Style = menuStyle;
                 }
             };
+        }
+
+        /// <summary>
+        /// Swallows the "show all of me" request a block raises when it takes keyboard focus
+        /// (FrameworkElement.OnGotFocus calls BringIntoView() with an empty rectangle). A click into a
+        /// code block focuses its viewer (or the reply's), and the transcript then scrolled to that
+        /// viewer's top: with several code blocks under each other, clicking a lower one jumped the
+        /// conversation up to the first. Requests for a part of the block (caret, selection) carry a
+        /// rectangle and still go through. Same family as the link focus fix (#250).
+        /// </summary>
+        private static void OnRequestBringIntoView(object sender, RequestBringIntoViewEventArgs e)
+        {
+            if (e.TargetObject is MarkdownBlock && e.TargetRect.IsEmpty)
+            {
+                e.Handled = true;
+            }
         }
 
         /// <summary>Raised when a rendered link is clicked, carrying its URL (or bare file reference).</summary>
