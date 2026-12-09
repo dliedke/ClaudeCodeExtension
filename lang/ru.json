@@ -1164,5 +1164,12 @@
   "Label": "Метка",
   "Edit Labels…": "Изменить метки…",
   "Syntax highlighting in code blocks": "Подсветка синтаксиса в блоках кода",
-  "Colors the code blocks in the chat like the Visual Studio editor colors the same language, in the colors of the current theme (Tools > Options > Fonts and Colors). Turn it off to show code blocks in plain text.": "Раскрашивает блоки кода в чате так же, как редактор Visual Studio раскрашивает тот же язык, в цветах текущей темы (Tools > Options > Fonts and Colors). Отключите, чтобы показывать блоки кода обычным текстом."
+  "Colors the code blocks in the chat like the Visual Studio editor colors the same language, in the colors of the current theme (Tools > Options > Fonts and Colors). Turn it off to show code blocks in plain text.": "Раскрашивает блоки кода в чате так же, как редактор Visual Studio раскрашивает тот же язык, в цветах текущей темы (Tools > Options > Fonts and Colors). Отключите, чтобы показывать блоки кода обычным текстом.",
+  "Response Language...": "Язык ответов...",
+  "Choose the language Claude Code answers in. Applies to open chats right away.": "Выберите язык, на котором отвечает Claude Code. Сразу применяется к открытым чатам.",
+  "Response Language": "Язык ответов",
+  "Could not change the response language: {0}": "Не удалось изменить язык ответов: {0}",
+  "Language Claude Code answers in (any language name, e.g. japanese). Leave empty to use Claude Code's own setting.": "Язык, на котором отвечает Claude Code (любое название языка, напр. japanese). Оставьте пустым, чтобы использовать собственную настройку Claude Code.",
+  "Use Default": "По умолчанию",
+  "Send no language, so Claude Code's own setting applies.": "Язык не передаётся, поэтому действует собственная настройка Claude Code."
 }

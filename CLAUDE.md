@@ -6,7 +6,7 @@ Visual Studio Extension (VSIX) for VS 2022/2026 — integrates AI code assistant
 
 - Author: Daniel Carvalho Liedke | License: MIT
 - Repository: https://github.com/dliedke/ClaudeCodeExtension
-- Current Version: 328.0 | Target Framework: .NET Framework 4.7.2
+- Current Version: 332.0 | Target Framework: .NET Framework 4.7.2
 
 Step-by-step procedures for recurring tasks (release, Exp-hive debugging, publish, adding a
 provider/setting/UI file) live in `docs/SKILLS.md`. Short build/style brief for non-Claude agents: `docs/AGENTS.md`.
@@ -119,6 +119,7 @@ ClaudeCodeExtension/
 │   ├── ClaudeCodeControl.ModelRecommendation.cs # "Recommend AI Model" (Claude Code only): one-shot Opus/xhigh advisor call, confirm dialog, applies model + effort
 │   ├── ClaudeCodeControl.SubagentCount.cs # "Show active subagent count": polls Claude Code session transcripts, live running-subagent badge in the panel toolbar or each native chat composer
 │   ├── ClaudeCodeControl.OpenPets.cs    # "Install latest OpenPets" (Automation tab): GitHub release download with progress, SHA-256 check, starts the installer
+│   ├── ClaudeCodeControl.ResponseLanguage.cs # Native mode "Response Language...": Claude's answer language, passed at launch + switched live on open chats
 │   ├── ClaudeCodeControl.GitHubIssues.cs # "GitHub Issues": issue list window, fix in a fix/issue-N branch + worktree + chat tab, commit/push, merge into base, reply + close
 │   ├── ClaudeCodeControl.Interop.cs     # Win32 API declarations (P/Invoke)
 │   ├── ClaudeCodeControl.Theme.cs       # Dark/light theme support
@@ -295,7 +296,7 @@ Five cross-cutting rules (full text in `docs/ARCHITECTURE.md` → *Cross-Cutting
 | `Controls/ClaudeCodeControl.AtMention.cs`, `Controls/ClaudeCodeControl.SlashCommands.cs` | "@" File/Folder Picker · "/" Command Picker — index, popup, ranking, insert |
 | `Controls/ClaudeCodeControl.PendingReview.cs`, `Diff/PendingReviewTracker.cs` | Pending Review — turn keys, reference snapshot, accumulation, overlapping turns, Keep/Undo, Changes view scope |
 | `Controls/ClaudeCodeControl.TfvcCheckout.cs`, `Agents/ClaudeEditHook.cs` | TFVC Checkout — PreToolUse hook over the control channel, QueryEdit checkout, deny-with-reason |
-| `Controls/ClaudeCodeControl.NativeMode.cs`, `Agents/*`, `UI/ChatTranscriptView.xaml` | Native Mode — Agent Sessions: `IAgentSession` contract, the six adapters, event map, streaming-duplication traps, `SendTextToAgentAsync` bifurcation |
+| `Controls/ClaudeCodeControl.NativeMode.cs`, `Controls/ClaudeCodeControl.ResponseLanguage.cs`, `Agents/*`, `UI/ChatTranscriptView.xaml` | Native Mode — Agent Sessions: `IAgentSession` contract, the six adapters, event map, streaming-duplication traps, `SendTextToAgentAsync` bifurcation |
 | `UI/Loc.cs`, `UI/LocExtension.cs`, `lang/*.json` | Chat UI Localization — English-as-key, lang file loading/override, XAML timing, what is never translated |
 | `Controls/ClaudeCodeControl.NativeChat.cs`, `Controls/ClaudeCodeControl.ChatTabStatus.cs`, `Controls/ClaudeCodeControl.ChatTabRestore.cs`, `ToolWindows/NativeChatToolWindow.cs`, `ToolWindows/ChatContainerToolWindow.cs` | Native Mode — Chat tab and composer (incl. tab status glyph + auto title, reopening tabs with the solution): MDI document-tab hosting, transcript re-parenting, composer reuse of the panel send path, live model/effort/permission switching via resume |
 

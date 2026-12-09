@@ -116,7 +116,7 @@ namespace ClaudeCodeExtension.Tests
             new[] { new CodeHighlightSpan(0, 3, Brushes.Blue, "keyword") };
 
         [TestMethod]
-        public async Task TheSameCodeIsClassifiedOnceEvenWhileTheFirstRequestRuns()
+        public async Task TheSameCodeIsClassifiedOnceEvenWhileTheFirstRequestRunsAsync()
         {
             var inner = new FakeHighlighter();
             var cache = new CachingCodeHighlighter(inner);
@@ -135,7 +135,7 @@ namespace ClaudeCodeExtension.Tests
         }
 
         [TestMethod]
-        public async Task AFailureCountsAsNotSupportedAndIsNotRetriedForTheSameCode()
+        public async Task AFailureCountsAsNotSupportedAndIsNotRetriedForTheSameCodeAsync()
         {
             var inner = new FakeHighlighter { Failure = new InvalidOperationException("boom") };
             var cache = new CachingCodeHighlighter(inner);
@@ -148,7 +148,7 @@ namespace ClaudeCodeExtension.Tests
         }
 
         [TestMethod]
-        public async Task NoLanguageOrNoCodeNeverReachesTheHighlighter()
+        public async Task NoLanguageOrNoCodeNeverReachesTheHighlighterAsync()
         {
             var inner = new FakeHighlighter();
             var cache = new CachingCodeHighlighter(inner);
@@ -165,7 +165,7 @@ namespace ClaudeCodeExtension.Tests
             var cache = new CachingCodeHighlighter(inner);
             int cleared = 0;
             cache.Cleared += (s, e) => cleared++;
-            cache.HighlightAsync("a", "python");
+            _ = cache.HighlightAsync("a", "python");
             inner.Pending["a"].SetResult(OneSpan());
 
             inner.RaiseColorsChanged();
@@ -183,7 +183,7 @@ namespace ClaudeCodeExtension.Tests
 
             for (int i = 0; i <= CachingCodeHighlighter.MaxEntries; i++)
             {
-                cache.HighlightAsync("code " + i, "python");
+                _ = cache.HighlightAsync("code " + i, "python");
                 inner.Pending["code " + i].SetResult(OneSpan());
             }
 

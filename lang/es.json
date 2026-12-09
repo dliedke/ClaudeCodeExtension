@@ -1164,5 +1164,12 @@
   "Label": "Etiqueta",
   "Edit Labels…": "Editar etiquetas…",
   "Syntax highlighting in code blocks": "Resaltado de sintaxis en bloques de código",
-  "Colors the code blocks in the chat like the Visual Studio editor colors the same language, in the colors of the current theme (Tools > Options > Fonts and Colors). Turn it off to show code blocks in plain text.": "Colorea los bloques de código del chat como el editor de Visual Studio colorea el mismo lenguaje, con los colores del tema actual (Tools > Options > Fonts and Colors). Desactívalo para mostrar los bloques de código como texto sin formato."
+  "Colors the code blocks in the chat like the Visual Studio editor colors the same language, in the colors of the current theme (Tools > Options > Fonts and Colors). Turn it off to show code blocks in plain text.": "Colorea los bloques de código del chat como el editor de Visual Studio colorea el mismo lenguaje, con los colores del tema actual (Tools > Options > Fonts and Colors). Desactívalo para mostrar los bloques de código como texto sin formato.",
+  "Response Language...": "Idioma de las respuestas...",
+  "Choose the language Claude Code answers in. Applies to open chats right away.": "Elige el idioma en que responde Claude Code. Se aplica de inmediato a los chats abiertos.",
+  "Response Language": "Idioma de las respuestas",
+  "Could not change the response language: {0}": "No se pudo cambiar el idioma de las respuestas: {0}",
+  "Language Claude Code answers in (any language name, e.g. japanese). Leave empty to use Claude Code's own setting.": "Idioma en que responde Claude Code (cualquier nombre de idioma, p. ej. japanese). Déjalo vacío para usar la configuración propia de Claude Code.",
+  "Use Default": "Usar predeterminado",
+  "Send no language, so Claude Code's own setting applies.": "No envía ningún idioma, así que se aplica la configuración propia de Claude Code."
 }

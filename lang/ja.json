@@ -1164,5 +1164,12 @@
   "Label": "ラベル",
   "Edit Labels…": "ラベルの編集…",
   "Syntax highlighting in code blocks": "コードブロックの構文ハイライト",
-  "Colors the code blocks in the chat like the Visual Studio editor colors the same language, in the colors of the current theme (Tools > Options > Fonts and Colors). Turn it off to show code blocks in plain text.": "チャットのコードブロックを、Visual Studio エディターが同じ言語を色分けするのと同じように、現在のテーマの色 (Tools > Options > Fonts and Colors) で色分けします。オフにするとコードブロックはプレーンテキストで表示されます。"
+  "Colors the code blocks in the chat like the Visual Studio editor colors the same language, in the colors of the current theme (Tools > Options > Fonts and Colors). Turn it off to show code blocks in plain text.": "チャットのコードブロックを、Visual Studio エディターが同じ言語を色分けするのと同じように、現在のテーマの色 (Tools > Options > Fonts and Colors) で色分けします。オフにするとコードブロックはプレーンテキストで表示されます。",
+  "Response Language...": "応答言語...",
+  "Choose the language Claude Code answers in. Applies to open chats right away.": "Claude Code が応答する言語を選択します。開いているチャットにすぐ適用されます。",
+  "Response Language": "応答言語",
+  "Could not change the response language: {0}": "応答言語を変更できませんでした: {0}",
+  "Language Claude Code answers in (any language name, e.g. japanese). Leave empty to use Claude Code's own setting.": "Claude Code が応答する言語 (任意の言語名、例: japanese)。空欄にすると Claude Code 自身の設定を使用します。",
+  "Use Default": "既定値を使用",
+  "Send no language, so Claude Code's own setting applies.": "言語を送信しないため、Claude Code 自身の設定が適用されます。"
 }

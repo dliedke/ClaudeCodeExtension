@@ -1164,5 +1164,12 @@
   "Label": "标签",
   "Edit Labels…": "编辑标签…",
   "Syntax highlighting in code blocks": "代码块语法高亮",
-  "Colors the code blocks in the chat like the Visual Studio editor colors the same language, in the colors of the current theme (Tools > Options > Fonts and Colors). Turn it off to show code blocks in plain text.": "按照 Visual Studio 编辑器为同一语言着色的方式，使用当前主题的颜色 (Tools > Options > Fonts and Colors) 为聊天中的代码块着色。关闭后代码块以纯文本显示。"
+  "Colors the code blocks in the chat like the Visual Studio editor colors the same language, in the colors of the current theme (Tools > Options > Fonts and Colors). Turn it off to show code blocks in plain text.": "按照 Visual Studio 编辑器为同一语言着色的方式，使用当前主题的颜色 (Tools > Options > Fonts and Colors) 为聊天中的代码块着色。关闭后代码块以纯文本显示。",
+  "Response Language...": "回复语言...",
+  "Choose the language Claude Code answers in. Applies to open chats right away.": "选择 Claude Code 回复所用的语言。立即应用到已打开的聊天。",
+  "Response Language": "回复语言",
+  "Could not change the response language: {0}": "无法更改回复语言：{0}",
+  "Language Claude Code answers in (any language name, e.g. japanese). Leave empty to use Claude Code's own setting.": "Claude Code 回复所用的语言（任意语言名称，例如 japanese）。留空则使用 Claude Code 自身的设置。",
+  "Use Default": "使用默认值",
+  "Send no language, so Claude Code's own setting applies.": "不发送语言，因此使用 Claude Code 自身的设置。"
 }

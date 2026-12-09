@@ -132,7 +132,10 @@ namespace ClaudeCodeVS.UI
                 return false;
             }
 
+            // The status check above guarantees the task already finished, so this read cannot block.
+#pragma warning disable VSTHRD002
             spans = task.Result;
+#pragma warning restore VSTHRD002
             return true;
         }
 

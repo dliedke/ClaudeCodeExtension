@@ -13,6 +13,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using Newtonsoft.Json;
 
 namespace ClaudeCodeVS.Agents
 {
@@ -78,6 +79,14 @@ namespace ClaudeCodeVS.Agents
         /// </para>
         /// </summary>
         public string Effort { get; set; } = string.Empty;
+
+        /// <summary>
+        /// The language Claude answers in — the CLI's own <c>language</c> setting (e.g. <c>portuguese</c>),
+        /// sent as <c>--settings {"language":…}</c>. Empty sends nothing, leaving it to the user's
+        /// settings.json. Measured on CLI 2.1.339: honoured in <c>--print</c> stream-json mode, and
+        /// <c>apply_flag_settings</c> switches it live (see <c>ClaudeStreamJsonSession.SetLanguageAsync</c>).
+        /// </summary>
+        public string Language { get; set; } = string.Empty;
 
         /// <summary>
         /// Maps the existing <c>ClaudeDangerouslySkipPermissions</c> setting: bypass every check.
@@ -348,6 +357,9 @@ namespace ClaudeCodeVS.Agents
                 flags.Append(" --model ").Append(QuoteArgument(options.Model, isWsl));
             }
 
+            // And in the conversation's language.
+            AppendLanguageSettings(flags, options, isWsl);
+
             if (!isWsl)
             {
                 return flags.ToString();
@@ -464,6 +476,8 @@ namespace ClaudeCodeVS.Agents
                 sb.Append(" --effort ").Append(QuoteArgument(options.Effort, isWsl));
             }
 
+            AppendLanguageSettings(sb, options, isWsl);
+
             if (options.DangerouslySkipPermissions)
             {
                 sb.Append(" --dangerously-skip-permissions");
@@ -501,6 +515,29 @@ namespace ClaudeCodeVS.Agents
             }
 
             return sb.ToString();
+        }
+
+        /// <summary>
+        /// Appends <c>--settings {"language":…}</c> for <see cref="ClaudeSessionOptions.Language"/>. Skipped
+        /// when it is empty, or when the user's own extra arguments already pass <c>--settings</c>: the CLI
+        /// keeps only one of them, and the user's explicit flag wins (same rule as the terminal theme).
+        /// </summary>
+        private static void AppendLanguageSettings(StringBuilder sb, ClaudeSessionOptions options, bool isWsl)
+        {
+            string language = options.Language?.Trim();
+            if (string.IsNullOrEmpty(language))
+            {
+                return;
+            }
+
+            if (!string.IsNullOrEmpty(options.ExtraArguments) &&
+                options.ExtraArguments.IndexOf("--settings", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                return;
+            }
+
+            string json = JsonConvert.SerializeObject(new { language });
+            sb.Append(" --settings ").Append(QuoteArgument(json, isWsl));
         }
 
         private static string QuoteArgument(string value, bool isWsl)

@@ -410,13 +410,17 @@ namespace ClaudeCodeVS.UI
         private void ComposerVoiceButton_Click(object sender, RoutedEventArgs e)
         {
             FocusComposer();
-            Dispatcher.BeginInvoke(new Action(() =>
+            // Input priority is the point (see above) and the VS threading helpers cannot express it;
+            // this is a click handler, already on the UI thread.
+#pragma warning disable VSTHRD001, VSTHRD110
+            _ = Dispatcher.BeginInvoke(new Action(() =>
             {
                 if (ComposerInput.IsKeyboardFocused)
                 {
                     VoiceTyping.Start();
                 }
             }), System.Windows.Threading.DispatcherPriority.Input);
+#pragma warning restore VSTHRD001, VSTHRD110
         }
 
         /// <summary>Mirrors the panel's Ctrl+Enter preference. Ignored while <see cref="SendWithEnter"/> is on.</summary>

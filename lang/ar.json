@@ -1164,5 +1164,12 @@
   "Label": "التسمية",
   "Edit Labels…": "تحرير التسميات…",
   "Syntax highlighting in code blocks": "تمييز بناء الجملة في كتل التعليمات البرمجية",
-  "Colors the code blocks in the chat like the Visual Studio editor colors the same language, in the colors of the current theme (Tools > Options > Fonts and Colors). Turn it off to show code blocks in plain text.": "يلوّن كتل التعليمات البرمجية في الدردشة كما يلوّن محرر Visual Studio اللغة نفسها، بألوان السمة الحالية (Tools > Options > Fonts and Colors). أوقف تشغيله لعرض كتل التعليمات البرمجية كنص عادي."
+  "Colors the code blocks in the chat like the Visual Studio editor colors the same language, in the colors of the current theme (Tools > Options > Fonts and Colors). Turn it off to show code blocks in plain text.": "يلوّن كتل التعليمات البرمجية في الدردشة كما يلوّن محرر Visual Studio اللغة نفسها، بألوان السمة الحالية (Tools > Options > Fonts and Colors). أوقف تشغيله لعرض كتل التعليمات البرمجية كنص عادي.",
+  "Response Language...": "لغة الردود...",
+  "Choose the language Claude Code answers in. Applies to open chats right away.": "اختر اللغة التي يرد بها Claude Code. يُطبَّق فورًا على المحادثات المفتوحة.",
+  "Response Language": "لغة الردود",
+  "Could not change the response language: {0}": "تعذّر تغيير لغة الردود: {0}",
+  "Language Claude Code answers in (any language name, e.g. japanese). Leave empty to use Claude Code's own setting.": "اللغة التي يرد بها Claude Code (أي اسم لغة، مثل japanese). اتركه فارغًا لاستخدام إعداد Claude Code نفسه.",
+  "Use Default": "استخدام الافتراضي",
+  "Send no language, so Claude Code's own setting applies.": "لا يتم إرسال أي لغة، فيُطبَّق إعداد Claude Code نفسه."
 }

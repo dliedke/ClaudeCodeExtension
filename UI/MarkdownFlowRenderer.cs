@@ -1839,8 +1839,12 @@ namespace ClaudeCodeVS.UI
                 return;
             }
 
-            Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ContextIdle,
+            // Must run after the click's own scroll requests (ContextIdle); the VS threading helpers cannot
+            // express a dispatcher priority, and this already runs on the UI thread.
+#pragma warning disable VSTHRD001, VSTHRD110
+            _ = Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ContextIdle,
                 new Action(() => _pressOnEmbeddedElement = false));
+#pragma warning restore VSTHRD001, VSTHRD110
         }
 
         /// <summary>Whether <paramref name="source"/> sits inside an element embedded in this block's document.</summary>
@@ -2171,7 +2175,10 @@ namespace ClaudeCodeVS.UI
             }
 
             _visualRebuildQueued = true;
-            Dispatcher.BeginInvoke(DispatcherPriority.Render, new Action(() =>
+            // Coalesces bursts into one rebuild at Render priority, which the VS threading helpers cannot
+            // express; this already runs on the UI thread.
+#pragma warning disable VSTHRD001, VSTHRD110
+            _ = Dispatcher.BeginInvoke(DispatcherPriority.Render, new Action(() =>
             {
                 // A rebuild in between (new Markdown) already used the latest inputs.
                 if (_visualRebuildQueued)
@@ -2179,6 +2186,7 @@ namespace ClaudeCodeVS.UI
                     RebuildUnlessUnchanged();
                 }
             }));
+#pragma warning restore VSTHRD001, VSTHRD110
         }
 
         /// <summary>
@@ -2468,7 +2476,7 @@ namespace ClaudeCodeVS.UI
 
             if (highlightPending)
             {
-                RequestHighlight(Markdown, options);
+                _ = RequestHighlightAsync(Markdown, options);
             }
         }
 
@@ -2555,8 +2563,9 @@ namespace ClaudeCodeVS.UI
         /// <summary>
         /// Asks the highlighter for the code's colours and swaps in a coloured document if the code has not
         /// changed meanwhile; the page width and padding stay (the colours do not change the text's width).
+        /// Fire-and-forget: every failure is caught and logged inside, so the returned task never faults.
         /// </summary>
-        private async void RequestHighlight(string code, MarkdownStyleOptions options)
+        private async System.Threading.Tasks.Task RequestHighlightAsync(string code, MarkdownStyleOptions options)
         {
             int version = ++_highlightVersion;
             try
@@ -2601,7 +2610,7 @@ namespace ClaudeCodeVS.UI
             if (_isLoaded && !_documentPending && Document != null && CodeLanguage != null &&
                 IsNoWrap && IsPlainText && !CodeLanguages.IsDiff(CodeLanguage) && CodeHighlighting.Enabled)
             {
-                RequestHighlight(Markdown, CreateOptions());
+                _ = RequestHighlightAsync(Markdown, CreateOptions());
             }
         }
 

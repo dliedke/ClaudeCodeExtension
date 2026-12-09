@@ -1029,6 +1029,14 @@ namespace ClaudeCodeVS
         public bool ClaudeDangerouslySkipPermissions { get; set; } = false;
 
         /// <summary>
+        /// Native mode only: the language Claude Code answers in (the CLI's own <c>language</c> setting,
+        /// e.g. <c>portuguese</c>, <c>japanese</c>). Passed as <c>--settings {"language":…}</c> on every
+        /// native Claude launch and applied live to open chats. Empty = no flag, so the CLI's own
+        /// settings.json (what the terminal's /config "Language" writes) decides.
+        /// </summary>
+        public string ClaudeResponseLanguage { get; set; } = string.Empty;
+
+        /// <summary>
         /// Legacy compatibility toggle for Codex startup automation.
         /// If true, starts Codex with --ask-for-approval never.
         /// Applies to Codex (Windows native) and Codex (WSL).

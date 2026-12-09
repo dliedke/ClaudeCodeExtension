@@ -4689,6 +4689,8 @@ namespace ClaudeCodeVS
             bool showChangeAccountNative = IsNativeModeActive && isClaudeProvider;
             ChangeAccountNativeMenuItem.Visibility = showChangeAccountNative ? Visibility.Visible : Visibility.Collapsed;
             ChangeAccountNativeSeparator.Visibility = showChangeAccountNative ? Visibility.Visible : Visibility.Collapsed;
+            // Same for Set Language: the terminal drives /config, native mode has its own picker.
+            SetLanguageNativeMenuItem.Visibility = showChangeAccountNative ? Visibility.Visible : Visibility.Collapsed;
 
             // Terminal-only: native mode decides the prompt box from where the chat is drawn instead.
             HidePromptPanelMenuItem.Visibility = IsNativeModeActive ? Visibility.Collapsed : Visibility.Visible;

@@ -688,6 +688,42 @@ namespace ClaudeCodeExtension.Tests
         }
 
         [TestMethod]
+        public void ClaudeCommandBuilder_ResponseLanguageIsPassedAsSettings()
+        {
+            // Measured on CLI 2.1.339: --settings {"language":…} makes the headless CLI answer in it.
+            string windows = ClaudeCommandBuilder.GetArguments(new ClaudeSessionOptions { Language = "brazilian portuguese" });
+            StringAssert.Contains(windows, "--settings \"{\\\"language\\\":\\\"brazilian portuguese\\\"}\"");
+
+            string wsl = ClaudeCommandBuilder.GetArguments(new ClaudeSessionOptions
+            {
+                UseWsl = true,
+                WslWorkingDirectory = "/mnt/c/repo",
+                Language = "japanese"
+            });
+            // Single-quoted for bash, then the whole bash command double-quoted for wsl.exe.
+            StringAssert.Contains(wsl, "--settings '{\\\"language\\\":\\\"japanese\\\"}'");
+
+            // The /btw side question answers in the same language.
+            string side = ClaudeCommandBuilder.GetSideQuestionArguments(new ClaudeSessionOptions { Language = "german" }, "abc");
+            StringAssert.Contains(side, "--settings \"{\\\"language\\\":\\\"german\\\"}\"");
+        }
+
+        [TestMethod]
+        public void ClaudeCommandBuilder_ResponseLanguageIsOmittedWhenEmptyOrTheUserPassesSettings()
+        {
+            Assert.IsFalse(ClaudeCommandBuilder.GetArguments(new ClaudeSessionOptions { Language = "  " }).Contains("--settings"));
+
+            // The CLI keeps only one --settings; the user's own extra arguments win.
+            string args = ClaudeCommandBuilder.GetArguments(new ClaudeSessionOptions
+            {
+                Language = "french",
+                ExtraArguments = "--settings C:\\mine.json"
+            });
+            Assert.IsFalse(args.Contains("language"));
+            StringAssert.Contains(args, "--settings C:\\mine.json");
+        }
+
+        [TestMethod]
         public void ClaudeCommandBuilder_AutoModeIsPassedToTheCli()
         {
             // The composer's "Auto mode" entry (v188.0, renamed v189.0) is nothing but this flag value —

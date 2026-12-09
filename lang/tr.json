@@ -1164,5 +1164,12 @@
   "Label": "Etiket",
   "Edit Labels…": "Etiketleri Düzenle…",
   "Syntax highlighting in code blocks": "Kod bloklarında sözdizimi vurgulama",
-  "Colors the code blocks in the chat like the Visual Studio editor colors the same language, in the colors of the current theme (Tools > Options > Fonts and Colors). Turn it off to show code blocks in plain text.": "Sohbetteki kod bloklarını, Visual Studio düzenleyicisinin aynı dili renklendirdiği gibi geçerli temanın renkleriyle (Tools > Options > Fonts and Colors) renklendirir. Kod bloklarını düz metin olarak göstermek için kapatın."
+  "Colors the code blocks in the chat like the Visual Studio editor colors the same language, in the colors of the current theme (Tools > Options > Fonts and Colors). Turn it off to show code blocks in plain text.": "Sohbetteki kod bloklarını, Visual Studio düzenleyicisinin aynı dili renklendirdiği gibi geçerli temanın renkleriyle (Tools > Options > Fonts and Colors) renklendirir. Kod bloklarını düz metin olarak göstermek için kapatın.",
+  "Response Language...": "Yanıt Dili...",
+  "Choose the language Claude Code answers in. Applies to open chats right away.": "Claude Code'un yanıt verdiği dili seçin. Açık sohbetlere hemen uygulanır.",
+  "Response Language": "Yanıt Dili",
+  "Could not change the response language: {0}": "Yanıt dili değiştirilemedi: {0}",
+  "Language Claude Code answers in (any language name, e.g. japanese). Leave empty to use Claude Code's own setting.": "Claude Code'un yanıt verdiği dil (herhangi bir dil adı, ör. japanese). Claude Code'un kendi ayarını kullanmak için boş bırakın.",
+  "Use Default": "Varsayılanı Kullan",
+  "Send no language, so Claude Code's own setting applies.": "Dil gönderilmez, böylece Claude Code'un kendi ayarı geçerli olur."
 }

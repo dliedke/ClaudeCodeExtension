@@ -1164,5 +1164,12 @@
   "Label": "레이블",
   "Edit Labels…": "레이블 편집…",
   "Syntax highlighting in code blocks": "코드 블록 구문 강조",
-  "Colors the code blocks in the chat like the Visual Studio editor colors the same language, in the colors of the current theme (Tools > Options > Fonts and Colors). Turn it off to show code blocks in plain text.": "채팅의 코드 블록을 Visual Studio 편집기가 같은 언어를 색칠하는 방식대로 현재 테마의 색(Tools > Options > Fonts and Colors)으로 색칠합니다. 끄면 코드 블록이 일반 텍스트로 표시됩니다."
+  "Colors the code blocks in the chat like the Visual Studio editor colors the same language, in the colors of the current theme (Tools > Options > Fonts and Colors). Turn it off to show code blocks in plain text.": "채팅의 코드 블록을 Visual Studio 편집기가 같은 언어를 색칠하는 방식대로 현재 테마의 색(Tools > Options > Fonts and Colors)으로 색칠합니다. 끄면 코드 블록이 일반 텍스트로 표시됩니다.",
+  "Response Language...": "응답 언어...",
+  "Choose the language Claude Code answers in. Applies to open chats right away.": "Claude Code가 응답할 언어를 선택합니다. 열려 있는 채팅에 바로 적용됩니다.",
+  "Response Language": "응답 언어",
+  "Could not change the response language: {0}": "응답 언어를 변경할 수 없습니다: {0}",
+  "Language Claude Code answers in (any language name, e.g. japanese). Leave empty to use Claude Code's own setting.": "Claude Code가 응답할 언어(아무 언어 이름, 예: japanese). 비워 두면 Claude Code 자체 설정을 사용합니다.",
+  "Use Default": "기본값 사용",
+  "Send no language, so Claude Code's own setting applies.": "언어를 보내지 않으므로 Claude Code 자체 설정이 적용됩니다."
 }

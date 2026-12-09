@@ -1164,5 +1164,12 @@
   "Label": "Nhãn",
   "Edit Labels…": "Sửa nhãn…",
   "Syntax highlighting in code blocks": "Tô sáng cú pháp trong khối mã",
-  "Colors the code blocks in the chat like the Visual Studio editor colors the same language, in the colors of the current theme (Tools > Options > Fonts and Colors). Turn it off to show code blocks in plain text.": "Tô màu các khối mã trong cuộc trò chuyện giống như trình soạn thảo Visual Studio tô màu cùng ngôn ngữ, theo màu của chủ đề hiện tại (Tools > Options > Fonts and Colors). Tắt để hiển thị khối mã dưới dạng văn bản thuần."
+  "Colors the code blocks in the chat like the Visual Studio editor colors the same language, in the colors of the current theme (Tools > Options > Fonts and Colors). Turn it off to show code blocks in plain text.": "Tô màu các khối mã trong cuộc trò chuyện giống như trình soạn thảo Visual Studio tô màu cùng ngôn ngữ, theo màu của chủ đề hiện tại (Tools > Options > Fonts and Colors). Tắt để hiển thị khối mã dưới dạng văn bản thuần.",
+  "Response Language...": "Ngôn ngữ trả lời...",
+  "Choose the language Claude Code answers in. Applies to open chats right away.": "Chọn ngôn ngữ Claude Code dùng để trả lời. Áp dụng ngay cho các cuộc trò chuyện đang mở.",
+  "Response Language": "Ngôn ngữ trả lời",
+  "Could not change the response language: {0}": "Không thể đổi ngôn ngữ trả lời: {0}",
+  "Language Claude Code answers in (any language name, e.g. japanese). Leave empty to use Claude Code's own setting.": "Ngôn ngữ Claude Code dùng để trả lời (tên ngôn ngữ bất kỳ, vd. japanese). Để trống để dùng cài đặt riêng của Claude Code.",
+  "Use Default": "Dùng mặc định",
+  "Send no language, so Claude Code's own setting applies.": "Không gửi ngôn ngữ, nên cài đặt riêng của Claude Code được áp dụng."
 }

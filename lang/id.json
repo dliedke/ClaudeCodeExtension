@@ -1164,5 +1164,12 @@
   "Label": "Label",
   "Edit Labels…": "Edit Label…",
   "Syntax highlighting in code blocks": "Penyorotan sintaks di blok kode",
-  "Colors the code blocks in the chat like the Visual Studio editor colors the same language, in the colors of the current theme (Tools > Options > Fonts and Colors). Turn it off to show code blocks in plain text.": "Mewarnai blok kode di chat seperti editor Visual Studio mewarnai bahasa yang sama, dengan warna tema saat ini (Tools > Options > Fonts and Colors). Matikan untuk menampilkan blok kode sebagai teks biasa."
+  "Colors the code blocks in the chat like the Visual Studio editor colors the same language, in the colors of the current theme (Tools > Options > Fonts and Colors). Turn it off to show code blocks in plain text.": "Mewarnai blok kode di chat seperti editor Visual Studio mewarnai bahasa yang sama, dengan warna tema saat ini (Tools > Options > Fonts and Colors). Matikan untuk menampilkan blok kode sebagai teks biasa.",
+  "Response Language...": "Bahasa Jawaban...",
+  "Choose the language Claude Code answers in. Applies to open chats right away.": "Pilih bahasa yang digunakan Claude Code untuk menjawab. Langsung berlaku untuk chat yang terbuka.",
+  "Response Language": "Bahasa Jawaban",
+  "Could not change the response language: {0}": "Tidak dapat mengubah bahasa jawaban: {0}",
+  "Language Claude Code answers in (any language name, e.g. japanese). Leave empty to use Claude Code's own setting.": "Bahasa yang digunakan Claude Code untuk menjawab (nama bahasa apa pun, mis. japanese). Kosongkan untuk memakai pengaturan Claude Code sendiri.",
+  "Use Default": "Gunakan Default",
+  "Send no language, so Claude Code's own setting applies.": "Tidak mengirim bahasa, sehingga pengaturan Claude Code sendiri yang berlaku."
 }

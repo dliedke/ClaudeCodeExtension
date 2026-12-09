@@ -63,7 +63,7 @@ namespace ClaudeCodeExtension.Tests
         }
 
         [TestMethod]
-        public void DeferredClaudeStartLaunchesNothing()
+        public async System.Threading.Tasks.Task DeferredClaudeStartLaunchesNothingAsync()
         {
             var events = new List<AgentEvent>();
             var session = new ClaudeStreamJsonSession(new ClaudeSessionOptions
@@ -75,7 +75,7 @@ namespace ClaudeCodeExtension.Tests
             });
             session.Received += (s, e) => events.Add(e);
 
-            session.StartAsync(System.IO.Path.GetTempPath(), CancellationToken.None).GetAwaiter().GetResult();
+            await session.StartAsync(System.IO.Path.GetTempPath(), CancellationToken.None);
 
             // A real launch of a missing CLI reports a session error; a deferred start must not try.
             Assert.AreEqual(0, events.Count);

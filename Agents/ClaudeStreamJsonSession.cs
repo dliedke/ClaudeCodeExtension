@@ -322,6 +322,38 @@ namespace ClaudeCodeVS.Agents
         }
 
         /// <summary>
+        /// Switches the language Claude answers in via <c>apply_flag_settings</c> — the live counterpart
+        /// of the <c>--settings {"language":…}</c> launch flag. Measured against CLI 2.1.339: accepted
+        /// between turns and the next answer comes back in the new language. The launch options follow
+        /// first, so a relaunch of this process (interrupt recovery) keeps the choice. An empty value
+        /// sends <c>null</c>, which the CLI accepts but which leaves an ongoing conversation in whatever
+        /// language it was already speaking; the next new chat starts without the flag. Returns false —
+        /// never throws — when the CLI does not confirm.
+        /// </summary>
+        public async Task<bool> SetLanguageAsync(string language, CancellationToken cancellationToken)
+        {
+            if (_disposed)
+            {
+                return false;
+            }
+
+            string value = string.IsNullOrWhiteSpace(language) ? null : language.Trim();
+            _options.Language = value ?? string.Empty;
+
+            if (_interruptRequested)
+            {
+                return true;
+            }
+
+            JObject response = await SendControlRequestAsync(
+                new { subtype = "apply_flag_settings", settings = new { language = value } },
+                "apply_flag_settings(language)",
+                cancellationToken).ConfigureAwait(false);
+
+            return IsSuccess(response);
+        }
+
+        /// <summary>
         /// Switches the running session's permission mode via <c>set_permission_mode</c> — the live
         /// counterpart of <c>--permission-mode</c>/<c>--dangerously-skip-permissions</c> (issue #193).
         /// Measured against CLI 2.1.296: the request is honoured in the middle of a turn and the turn
@@ -483,6 +515,7 @@ namespace ClaudeCodeVS.Agents
                 ResumeSessionId = _resumeId,
                 Model = _options.Model,
                 Effort = _options.Effort,
+                Language = _options.Language,
                 DangerouslySkipPermissions = _options.DangerouslySkipPermissions,
                 PermissionMode = _options.PermissionMode,
                 InteractivePermissions = _options.InteractivePermissions,

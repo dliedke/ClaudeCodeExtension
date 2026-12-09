@@ -1164,5 +1164,12 @@
   "Label": "लेबल",
   "Edit Labels…": "लेबल संपादित करें…",
   "Syntax highlighting in code blocks": "कोड ब्लॉक में सिंटैक्स हाइलाइटिंग",
-  "Colors the code blocks in the chat like the Visual Studio editor colors the same language, in the colors of the current theme (Tools > Options > Fonts and Colors). Turn it off to show code blocks in plain text.": "चैट के कोड ब्लॉक को उसी तरह रंगता है जैसे Visual Studio एडिटर उसी भाषा को रंगता है, मौजूदा थीम के रंगों में (Tools > Options > Fonts and Colors)। कोड ब्लॉक को सादे टेक्स्ट में दिखाने के लिए इसे बंद करें।"
+  "Colors the code blocks in the chat like the Visual Studio editor colors the same language, in the colors of the current theme (Tools > Options > Fonts and Colors). Turn it off to show code blocks in plain text.": "चैट के कोड ब्लॉक को उसी तरह रंगता है जैसे Visual Studio एडिटर उसी भाषा को रंगता है, मौजूदा थीम के रंगों में (Tools > Options > Fonts and Colors)। कोड ब्लॉक को सादे टेक्स्ट में दिखाने के लिए इसे बंद करें।",
+  "Response Language...": "उत्तर की भाषा...",
+  "Choose the language Claude Code answers in. Applies to open chats right away.": "वह भाषा चुनें जिसमें Claude Code उत्तर देता है। खुली चैट पर तुरंत लागू होता है।",
+  "Response Language": "उत्तर की भाषा",
+  "Could not change the response language: {0}": "उत्तर की भाषा नहीं बदली जा सकी: {0}",
+  "Language Claude Code answers in (any language name, e.g. japanese). Leave empty to use Claude Code's own setting.": "वह भाषा जिसमें Claude Code उत्तर देता है (कोई भी भाषा नाम, जैसे japanese)। Claude Code की अपनी सेटिंग इस्तेमाल करने के लिए खाली छोड़ें।",
+  "Use Default": "डिफ़ॉल्ट इस्तेमाल करें",
+  "Send no language, so Claude Code's own setting applies.": "कोई भाषा नहीं भेजी जाती, इसलिए Claude Code की अपनी सेटिंग लागू होती है।"
 }

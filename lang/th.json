@@ -1164,5 +1164,12 @@
   "Label": "ป้ายกำกับ",
   "Edit Labels…": "แก้ไขป้ายกำกับ…",
   "Syntax highlighting in code blocks": "การเน้นไวยากรณ์ในบล็อกโค้ด",
-  "Colors the code blocks in the chat like the Visual Studio editor colors the same language, in the colors of the current theme (Tools > Options > Fonts and Colors). Turn it off to show code blocks in plain text.": "ระบายสีบล็อกโค้ดในแชตแบบเดียวกับที่ตัวแก้ไข Visual Studio ระบายสีภาษาเดียวกัน ด้วยสีของธีมปัจจุบัน (Tools > Options > Fonts and Colors) ปิดเพื่อแสดงบล็อกโค้ดเป็นข้อความธรรมดา"
+  "Colors the code blocks in the chat like the Visual Studio editor colors the same language, in the colors of the current theme (Tools > Options > Fonts and Colors). Turn it off to show code blocks in plain text.": "ระบายสีบล็อกโค้ดในแชตแบบเดียวกับที่ตัวแก้ไข Visual Studio ระบายสีภาษาเดียวกัน ด้วยสีของธีมปัจจุบัน (Tools > Options > Fonts and Colors) ปิดเพื่อแสดงบล็อกโค้ดเป็นข้อความธรรมดา",
+  "Response Language...": "ภาษาของคำตอบ...",
+  "Choose the language Claude Code answers in. Applies to open chats right away.": "เลือกภาษาที่ Claude Code ใช้ตอบ มีผลกับแชทที่เปิดอยู่ทันที",
+  "Response Language": "ภาษาของคำตอบ",
+  "Could not change the response language: {0}": "ไม่สามารถเปลี่ยนภาษาของคำตอบได้: {0}",
+  "Language Claude Code answers in (any language name, e.g. japanese). Leave empty to use Claude Code's own setting.": "ภาษาที่ Claude Code ใช้ตอบ (ชื่อภาษาใดก็ได้ เช่น japanese) เว้นว่างไว้เพื่อใช้การตั้งค่าของ Claude Code เอง",
+  "Use Default": "ใช้ค่าเริ่มต้น",
+  "Send no language, so Claude Code's own setting applies.": "ไม่ส่งภาษา จึงใช้การตั้งค่าของ Claude Code เอง"
 }

@@ -1164,5 +1164,12 @@
   "Label": "Label",
   "Edit Labels…": "Labels bewerken…",
   "Syntax highlighting in code blocks": "Syntaxisaccentuering in codeblokken",
-  "Colors the code blocks in the chat like the Visual Studio editor colors the same language, in the colors of the current theme (Tools > Options > Fonts and Colors). Turn it off to show code blocks in plain text.": "Kleurt de codeblokken in de chat zoals de Visual Studio-editor dezelfde taal kleurt, in de kleuren van het huidige thema (Tools > Options > Fonts and Colors). Zet dit uit om codeblokken als platte tekst te tonen."
+  "Colors the code blocks in the chat like the Visual Studio editor colors the same language, in the colors of the current theme (Tools > Options > Fonts and Colors). Turn it off to show code blocks in plain text.": "Kleurt de codeblokken in de chat zoals de Visual Studio-editor dezelfde taal kleurt, in de kleuren van het huidige thema (Tools > Options > Fonts and Colors). Zet dit uit om codeblokken als platte tekst te tonen.",
+  "Response Language...": "Antwoordtaal...",
+  "Choose the language Claude Code answers in. Applies to open chats right away.": "Kies de taal waarin Claude Code antwoordt. Geldt direct voor geopende chats.",
+  "Response Language": "Antwoordtaal",
+  "Could not change the response language: {0}": "Kan de antwoordtaal niet wijzigen: {0}",
+  "Language Claude Code answers in (any language name, e.g. japanese). Leave empty to use Claude Code's own setting.": "Taal waarin Claude Code antwoordt (elke taalnaam, bijv. japanese). Laat leeg om de eigen instelling van Claude Code te gebruiken.",
+  "Use Default": "Standaard gebruiken",
+  "Send no language, so Claude Code's own setting applies.": "Geen taal meesturen, zodat de eigen instelling van Claude Code geldt."
 }

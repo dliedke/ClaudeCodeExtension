@@ -825,6 +825,9 @@ namespace ClaudeCodeVS
                     ? MapEffortArgument(session.SelectedEffortLevel)
                     : GetNativeEffortArgument(),
 
+                // ⚙ → "Response Language..." (empty = the CLI's own settings.json decides).
+                Language = _settings?.ClaudeResponseLanguage ?? string.Empty,
+
                 DangerouslySkipPermissions = permissionChoice == ClaudePermissionChoice.SkipPermissions,
                 PermissionMode = ClaudeCommandBuilder.ToPermissionMode(permissionChoice),
 

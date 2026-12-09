@@ -139,6 +139,7 @@ Then choose it via *⚙ → Settings... → Terminal*.
 **⚙ Settings menu** (gear button, top-right):
 - Pick an AI provider, *Configure Visible Code Agents...*
 - Provider-specific flags: Claude *Skip Permissions* and *Start in Plan Mode*, Codex *Approval Never*, Cursor *Yolo Mode*, Devin *Dangerous Mode*, Antigravity *Skip Permissions*, Qwen Code *Yolo Mode*, Grok *Always Approve*
+- Native mode with Claude: *Change Account*, *Response Language...*
 - *Hide Prompt Input Box*, *Configure Custom Commands...*, *Settings...*, About
 - *Settings...* opens the consolidated dialog with tabs for On Agent Finish, Prompt (send key, Send button position, large prompts, clipboard, selection as reference, last prompt, font size, @ file picker, usage bars), Automation (auto-open Changes, track agent changes for review, pull before sending, TFVC checkout, auto-send build and runtime errors, Install Caveman, Install latest OpenPets), Terminal (prompt panel position, prompt box, terminal type, encoding, fonts), Native mode (chat tabs, chat window, chat display, icons, chat font), Toolbar (incl. subagent count, ☰/⚡/⚙ position), Appearance (language, theme), CLI Paths (including extra launch arguments), and Backup (save/load all settings to a file)
 
@@ -198,6 +199,10 @@ A huge thank you to every developer who took the time to improve this extension 
 - [@wluisdev](https://github.com/wluisdev) — 1 PR
 
 ## Version History
+
+### Version 332.0
+- Native mode can now set the language Claude Code answers in: *⚙ → Response Language...* lists common languages or takes any language name, and applies to open chats right away.
+- Leave it empty (or pick *Use Default*) to keep Claude Code's own language setting.
 
 ### Version 331.0
 - Switching back to a chat tab is faster: the conversation is no longer redrawn when nothing in it changed.
