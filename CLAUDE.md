@@ -52,7 +52,10 @@ The VSSDK targets default `DeployExtension` to false, so the csproj sets `VSSDKT
 ./deploy-exp.cmd -release   # build Release instead of Debug
 ./deploy-exp.cmd -run       # the above, then start devenv /rootsuffix Exp with the solution
 ./deploy-exp.cmd -run -open <path.sln>   # start Exp with another solution (e.g. a demo app, so F5 debugs it)
+./deploy-exp.cmd -run -log  # also write Exp's ActivityLog to %TEMP%\ClaudeCodeExtension-Exp-ActivityLog.xml
 ```
+
+- Never run `devenv /rootsuffix Exp /log <path.sln>` by hand: `/log` takes an optional file name, so VS overwrites the solution with the ActivityLog XML. Use `-log`.
 
 - Close the Exp instance before deploying — otherwise it keeps running the previous build.
 - A first deploy into a hive that never had the extension fails with `VSSDK1031 ... could not be found`; the script recovers by running `devenv /rootsuffix Exp /updateconfiguration` and retrying.
