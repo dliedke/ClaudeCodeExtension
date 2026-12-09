@@ -1,0 +1,18 @@
+We don't have a way to set claude code language in native mode right? Can we have this implemented?
+
+---
+
+Fix the warnings
+
+ 1>C:\GitLab\ClaudeCodeExtension\UI\CodeHighlighting.cs(135,26,135,32): warning VSTHRD002: Synchronously waiting on tasks or awaiters may cause deadlocks. Use await or JoinableTaskFactory.Run instead. (https://microsoft.github.io/vs-threading/analyzers/VSTHRD002.html)
+10:11:48:731 1>C:\GitLab\ClaudeCodeExtension\UI\MarkdownFlowRenderer.cs(1842,24,1842,35): warning VSTHRD001: Await JoinableTaskFactory.SwitchToMainThreadAsync() to switch to the UI thread instead of APIs that can deadlock or require specifying a priority (https://microsoft.github.io/vs-threading/analyzers/VSTHRD001.html)
+10:11:48:731 1>C:\GitLab\ClaudeCodeExtension\UI\MarkdownFlowRenderer.cs(1842,13,1843,67): warning VSTHRD110: Observe the awaitable result of this method call by awaiting it, assigning to a variable, or passing it to another method (https://microsoft.github.io/vs-threading/analyzers/VSTHRD110.html)
+10:11:48:732 1>C:\GitLab\ClaudeCodeExtension\UI\MarkdownFlowRenderer.cs(2174,24,2174,35): warning VSTHRD001: Await JoinableTaskFactory.SwitchToMainThreadAsync() to switch to the UI thread instead of APIs that can deadlock or require specifying a priority (https://microsoft.github.io/vs-threading/analyzers/VSTHRD001.html)
+10:11:48:732 1>C:\GitLab\ClaudeCodeExtension\UI\MarkdownFlowRenderer.cs(2174,13,2181,16): warning VSTHRD110: Observe the awaitable result of this method call by awaiting it, assigning to a variable, or passing it to another method (https://microsoft.github.io/vs-threading/analyzers/VSTHRD110.html)
+10:11:48:732 1>C:\GitLab\ClaudeCodeExtension\UI\ChatTranscriptView.xaml.cs(413,24,413,35): warning VSTHRD001: Await JoinableTaskFactory.SwitchToMainThreadAsync() to switch to the UI thread instead of APIs that can deadlock or require specifying a priority (https://microsoft.github.io/vs-threading/analyzers/VSTHRD001.html)
+10:11:48:734 1>C:\GitLab\ClaudeCodeExtension\UI\ChatTranscriptView.xaml.cs(413,13,419,67): warning VSTHRD110: Observe the awaitable result of this method call by awaiting it, assigning to a variable, or passing it to another method (https://microsoft.github.io/vs-threading/analyzers/VSTHRD110.html)
+10:11:48:734 1>C:\GitLab\ClaudeCodeExtension\UI\MarkdownFlowRenderer.cs(2559,28,2559,44): warning VSTHRD100: Avoid "async void" methods, because any exceptions not handled by the method will crash the process (https://microsoft.github.io/vs-threading/analyzers/VSTHRD100.html)
+
+---
+
+publish, commit and push please
