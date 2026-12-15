@@ -40,12 +40,19 @@ namespace ClaudeCodeVS.UI
         public Brush MutedBrush { get; set; } = Brushes.Gray;
         public Brush TextBrush { get; set; } = Brushes.Black;
 
-        /// <summary>Added and removed lines of a ```diff block: the colours of the tool cards' diffs (ChatTranscriptView.xaml).</summary>
+        /// <summary>
+        /// Added and removed lines of a ```diff block, in the colours of the tool cards' diffs
+        /// (ChatTranscriptView.xaml): the row's background, and the "+"/"-" marker in the foreground colour.
+        /// </summary>
         public Brush DiffAddedBrush { get; set; } = DefaultDiffAddedBrush;
         public Brush DiffRemovedBrush { get; set; } = DefaultDiffRemovedBrush;
+        public Brush DiffAddedBackground { get; set; } = DefaultDiffAddedBackground;
+        public Brush DiffRemovedBackground { get; set; } = DefaultDiffRemovedBackground;
 
         internal static readonly Brush DefaultDiffAddedBrush = Frozen(Color.FromRgb(0x2E, 0xA0, 0x43));
         internal static readonly Brush DefaultDiffRemovedBrush = Frozen(Color.FromRgb(0xD1, 0x24, 0x2F));
+        internal static readonly Brush DefaultDiffAddedBackground = Frozen(Color.FromArgb(0x24, 0x2E, 0xA0, 0x43));
+        internal static readonly Brush DefaultDiffRemovedBackground = Frozen(Color.FromArgb(0x24, 0xD1, 0x24, 0x2F));
 
         private static Brush Frozen(Color color)
         {
@@ -306,6 +313,53 @@ namespace ClaudeCodeVS.UI
             }
 
             document.Blocks.Add(paragraph);
+            return document;
+        }
+
+        /// <summary>
+        /// A ```diff block drawn like the tool cards' diffs: one paragraph per line, added and removed lines on a
+        /// green or red background with their "+"/"-" marker in the matching colour and the rest of the text in
+        /// the block's own colour; hunk headers ("@@") in the accent colour. URLs stay links.
+        /// </summary>
+        public static FlowDocument BuildDiff(string text, MarkdownStyleOptions options)
+        {
+            if (options == null) options = new MarkdownStyleOptions();
+            text = (text ?? string.Empty).Replace("\r\n", "\n").Replace('\r', '\n');
+
+            var colors = new Brush[text.Length];
+            var kinds = new Dictionary<int, DiffLineKind>();
+            foreach ((int start, int length, DiffLineKind kind) in DiffHighlighting.Classify(text))
+            {
+                kinds[start] = kind;
+                if (kind == DiffLineKind.Hunk)
+                {
+                    for (int i = start; i < start + length; i++) colors[i] = options.AccentBrush;
+                }
+                else
+                {
+                    colors[start] = kind == DiffLineKind.Added ? options.DiffAddedBrush : options.DiffRemovedBrush;
+                }
+            }
+
+            var document = new FlowDocument { PagePadding = new Thickness(0), FontSize = options.BaseFontSize };
+            int lineStart = 0;
+            while (true)
+            {
+                int newline = text.IndexOf('\n', lineStart);
+                int lineEnd = newline < 0 ? text.Length : newline;
+                var paragraph = new Paragraph { Margin = new Thickness(0) };
+                if (kinds.TryGetValue(lineStart, out DiffLineKind kind) && kind != DiffLineKind.Hunk)
+                {
+                    paragraph.Background = kind == DiffLineKind.Added ? options.DiffAddedBackground : options.DiffRemovedBackground;
+                }
+
+                AddHighlightedLine(paragraph, text, lineStart, lineEnd, colors, options);
+                document.Blocks.Add(paragraph);
+                if (newline < 0) break;
+
+                lineStart = newline + 1;
+            }
+
             return document;
         }
 
@@ -1770,6 +1824,10 @@ namespace ClaudeCodeVS.UI
             };
 
             RequestBringIntoView += OnRequestBringIntoView;
+            SizeChanged += (s, e) =>
+            {
+                if (e.WidthChanged && Document != null) FitDiffRowsToViewer(Document);
+            };
 
             // A press on an element embedded in the document (a code block's header, the margin around its
             // code, a <kbd> key cap) puts this document's caret beside that element; see OnRequestBringIntoView.
@@ -2209,6 +2267,7 @@ namespace ClaudeCodeVS.UI
                 FontSize, FontFamily, FontStyle, FontWeight, FontStretch, Foreground,
                 CodeFontFamily, CodeBackground, CodeBorderBrush, AccentBrush, CodeCopyButtonStyle,
                 TryFindResource("DiffAddedForeground"), TryFindResource("DiffRemovedForeground"),
+                TryFindResource("DiffAddedBackground"), TryFindResource("DiffRemovedBackground"),
                 VisualTreeHelper.GetDpi(this).PixelsPerDip
             };
         }
@@ -2309,7 +2368,9 @@ namespace ClaudeCodeVS.UI
                 MutedBrush = Foreground,
                 TextBrush = Foreground,
                 DiffAddedBrush = TryFindResource("DiffAddedForeground") as Brush ?? MarkdownStyleOptions.DefaultDiffAddedBrush,
-                DiffRemovedBrush = TryFindResource("DiffRemovedForeground") as Brush ?? MarkdownStyleOptions.DefaultDiffRemovedBrush
+                DiffRemovedBrush = TryFindResource("DiffRemovedForeground") as Brush ?? MarkdownStyleOptions.DefaultDiffRemovedBrush,
+                DiffAddedBackground = TryFindResource("DiffAddedBackground") as Brush ?? MarkdownStyleOptions.DefaultDiffAddedBackground,
+                DiffRemovedBackground = TryFindResource("DiffRemovedBackground") as Brush ?? MarkdownStyleOptions.DefaultDiffRemovedBackground
             };
         }
 
@@ -2451,13 +2512,15 @@ namespace ClaudeCodeVS.UI
             {
                 // A FlowDocument always wraps at its page width, so "no wrap" means a page as wide as
                 // the longest line; the viewer then scrolls it sideways, as the TextBox did before.
-                document.PageWidth = MeasurePageWidth(Markdown,
+                _naturalPageWidth = MeasurePageWidth(Markdown,
                     new Typeface(FontFamily, FontStyle, FontWeight, FontStretch), FontSize,
                     VisualTreeHelper.GetDpi(this).PixelsPerDip);
+                document.PageWidth = _naturalPageWidth;
 
                 // A little room above the text and between it and the horizontal scrollbar, which
                 // otherwise sits right against the last line. Vertical only: the page width stays.
                 document.PagePadding = new Thickness(0, NoWrapVerticalPadding, 0, NoWrapVerticalPadding);
+                FitDiffRowsToViewer(document);
             }
 
             HorizontalScrollBarVisibility = noWrap ? ScrollBarVisibility.Auto : ScrollBarVisibility.Disabled;
@@ -2531,9 +2594,7 @@ namespace ClaudeCodeVS.UI
 
             if (CodeLanguages.IsDiff(CodeLanguage))
             {
-                return MarkdownFlowRenderer.BuildHighlighted(code,
-                    DiffHighlighting.Highlight(NormalizeLineEnds(code), options.DiffAddedBrush, options.DiffRemovedBrush, options.AccentBrush),
-                    options);
+                return MarkdownFlowRenderer.BuildDiff(code, options);
             }
 
             CachingCodeHighlighter highlighter = IsTooLargeToHighlight(code) ? null : CodeHighlighting.Current;
@@ -2622,6 +2683,29 @@ namespace ClaudeCodeVS.UI
                 ++_highlightVersion; // an answer still on its way must not colour a block switched to plain
                 Rebuild();
             }
+        }
+
+        private bool IsDiffViewer => IsNoWrap && IsPlainText && CodeLanguages.IsDiff(CodeLanguage);
+
+        /// <summary>The no-wrap page width of the current text: its longest line (see <see cref="MeasurePageWidth"/>).</summary>
+        private double _naturalPageWidth;
+
+        /// <summary>
+        /// A diff block's page is as wide as its longest line, so the coloured rows of a short diff would end
+        /// mid-block: a page at least as wide as the viewer makes them span the block, like the tool cards'
+        /// rows. PageWidth, since the viewer ignores MinPageWidth. The reply stretches the viewer to its own
+        /// width whatever the page, so this cannot feed back into itself.
+        /// </summary>
+        private void FitDiffRowsToViewer(FlowDocument document)
+        {
+            if (!IsDiffViewer)
+            {
+                return;
+            }
+
+            // One pixel short of the viewer: a page exactly as wide can still show the horizontal scrollbar.
+            double width = Math.Floor(ActualWidth) - 1;
+            document.PageWidth = Math.Max(_naturalPageWidth, width);
         }
 
         /// <summary>Space above and below the text of a no-wrap block (code blocks, raw tool input/output).</summary>
