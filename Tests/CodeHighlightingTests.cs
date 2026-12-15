@@ -80,11 +80,31 @@ namespace ClaudeCodeExtension.Tests
         }
 
         [TestMethod]
-        public void DiffHighlightUsesTheGivenBrushes()
+        public void DiffDocumentColoursTheRowsLikeTheToolCards()
         {
-            List<CodeHighlightSpan> spans = DiffHighlighting.Highlight("+a\n-b\n@@", Brushes.Green, Brushes.Red, Brushes.Blue);
+            MarkdownFormattingTests.RunOnSta(() =>
+            {
+                var options = new MarkdownStyleOptions
+                {
+                    DiffAddedBrush = Brushes.Green, DiffRemovedBrush = Brushes.Red, AccentBrush = Brushes.Blue,
+                    DiffAddedBackground = Brushes.LightGreen, DiffRemovedBackground = Brushes.Pink
+                };
 
-            CollectionAssert.AreEqual(new Brush[] { Brushes.Green, Brushes.Red, Brushes.Blue }, spans.Select(s => s.Foreground).ToArray());
+                List<Paragraph> rows = MarkdownFlowRenderer.BuildDiff("@@ x\r\n context\n+added\n-removed\n", options)
+                    .Blocks.Cast<Paragraph>().ToList();
+
+                CollectionAssert.AreEqual(new[] { "@@ x", " context", "+added", "-removed", "" },
+                    rows.Select(r => MarkdownFormattingTests.TextOf(r.Inlines)).ToArray(), "one row per line");
+                CollectionAssert.AreEqual(new Brush[] { null, null, Brushes.LightGreen, Brushes.Pink, null },
+                    rows.Select(r => r.Background).ToArray(), "only added and removed rows get a background");
+
+                List<Run> added = rows[2].Inlines.OfType<Run>().ToList();
+                Assert.AreEqual("+", added[0].Text);
+                Assert.AreSame(Brushes.Green, added[0].Foreground, "the marker takes the line's colour");
+                Assert.IsFalse(added[1].ReadLocalValue(TextElement.ForegroundProperty) is Brush, "the code keeps the block's colour");
+                Assert.AreSame(Brushes.Red, rows[3].Inlines.OfType<Run>().First().Foreground);
+                Assert.AreSame(Brushes.Blue, rows[0].Inlines.OfType<Run>().Single().Foreground);
+            });
         }
 
         #endregion

@@ -200,6 +200,9 @@ A huge thank you to every developer who took the time to improve this extension 
 
 ## Version History
 
+### Version 333.0
+- Diff blocks in chat replies highlight added and removed lines with a green or red row background, the same way as file edits in the chat.
+
 ### Version 332.0
 - Native mode can now set the language Claude Code answers in: *⚙ → Response Language...* lists common languages or takes any language name, and applies to open chats right away.
 - Leave it empty (or pick *Use Default*) to keep Claude Code's own language setting.

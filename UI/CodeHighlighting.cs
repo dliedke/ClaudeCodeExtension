@@ -279,9 +279,9 @@ namespace ClaudeCodeVS.UI
     }
 
     /// <summary>
-    /// Colours a ```diff block line by line, like the diffs in the chat's tool cards: added lines green, removed
-    /// lines red, hunk headers ("@@ ... @@") in the accent colour. File headers ("--- a/x", "+++ b/x") and
-    /// context lines stay plain.
+    /// Sorts the lines of a ```diff block for <see cref="MarkdownFlowRenderer.BuildDiff"/>, which draws them like
+    /// the diffs in the chat's tool cards: added lines on green, removed lines on red, hunk headers ("@@ ... @@")
+    /// in the accent colour. File headers ("--- a/x", "+++ b/x") and context lines stay plain.
     /// </summary>
     public static class DiffHighlighting
     {
@@ -321,19 +321,6 @@ namespace ClaudeCodeVS.UI
         private static bool StartsWith(string text, int start, int length, string prefix)
         {
             return length >= prefix.Length && string.CompareOrdinal(text, start, prefix, 0, prefix.Length) == 0;
-        }
-
-        /// <summary>The spans of <see cref="Classify"/> with the given colours.</summary>
-        public static List<CodeHighlightSpan> Highlight(string text, Brush added, Brush removed, Brush hunk)
-        {
-            var spans = new List<CodeHighlightSpan>();
-            foreach ((int start, int length, DiffLineKind kind) in Classify(text))
-            {
-                Brush brush = kind == DiffLineKind.Added ? added : kind == DiffLineKind.Removed ? removed : hunk;
-                spans.Add(new CodeHighlightSpan(start, length, brush, kind.ToString()));
-            }
-
-            return spans;
         }
     }
 }
