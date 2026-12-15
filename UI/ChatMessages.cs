@@ -326,6 +326,21 @@ namespace ClaudeCodeVS.UI
 
         public string ToolInputJson { get; set; } = string.Empty;
 
+        /// <summary>Language the opened card highlights its input in (see <see cref="ChatToolPresenter.DescribeInput"/>); null: plain.</summary>
+        public string ToolInputLanguage { get; set; }
+
+        /// <summary>How much of the input, from its start, is in <see cref="ToolInputLanguage"/>; negative: all of it.</summary>
+        public int ToolInputHighlightLength { get; set; } = -1;
+
+        /// <summary>Shows the input as <see cref="ChatToolPresenter.DescribeInput"/> formats it, with its language.</summary>
+        public void SetToolInput(string toolName, string inputJson)
+        {
+            ChatToolInputDisplay display = ChatToolPresenter.DescribeInput(toolName, inputJson);
+            ToolInputJson = display.Text;
+            ToolInputLanguage = display.Language;
+            ToolInputHighlightLength = display.HighlightLength;
+        }
+
         /// <summary>
         /// The unshortened file path a file-scoped tool (Read, Write, Edit, MultiEdit, NotebookEdit)
         /// acted on. Empty for tools with no single file target. Backs the row's "open file" icon.

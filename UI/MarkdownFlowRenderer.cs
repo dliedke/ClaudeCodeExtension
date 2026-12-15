@@ -1717,10 +1717,60 @@ namespace ClaudeCodeVS.UI
     public class MarkdownBlock : FlowDocumentScrollViewer
     {
         /// <summary>
-        /// The fence language of a code block's viewer (null elsewhere): its code is syntax highlighted
-        /// (see <see cref="ApplyHighlighting"/>). Set before <see cref="Markdown"/>, like the other inputs.
+        /// The fence language of a code block's viewer, or the language of a tool card's input (null
+        /// elsewhere): its code is syntax highlighted (see <see cref="BuildCodeDocument"/>). A code block
+        /// sets it before <see cref="Markdown"/>; a tool card binds it, so a later change rebuilds a block
+        /// that is already built.
         /// </summary>
-        public string CodeLanguage { get; set; }
+        public static readonly DependencyProperty CodeLanguageProperty = DependencyProperty.Register(
+            "CodeLanguage", typeof(string), typeof(MarkdownBlock),
+            new PropertyMetadata(null, OnHighlightInputChanged));
+
+        public string CodeLanguage
+        {
+            get { return (string)GetValue(CodeLanguageProperty); }
+            set { SetValue(CodeLanguageProperty, value); }
+        }
+
+        /// <summary>
+        /// How much of the text, from its start, is highlighted; negative: all of it. A shell tool card
+        /// shows the command followed by its other arguments ("timeout: 120000"), which are not shell code.
+        /// </summary>
+        public static readonly DependencyProperty CodeHighlightLengthProperty = DependencyProperty.Register(
+            "CodeHighlightLength", typeof(int), typeof(MarkdownBlock),
+            new PropertyMetadata(-1, OnHighlightInputChanged));
+
+        public int CodeHighlightLength
+        {
+            get { return (int)GetValue(CodeHighlightLengthProperty); }
+            set { SetValue(CodeHighlightLengthProperty, value); }
+        }
+
+        /// <summary>
+        /// A language or highlight length that changes after the block was built rebuilds it; before that
+        /// the first build reads it anyway, so a code block's viewer built in code costs nothing extra.
+        /// </summary>
+        private static void OnHighlightInputChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            var block = (MarkdownBlock)d;
+            if (block._isLoaded)
+            {
+                block.SubscribeToHighlighting();
+            }
+
+            if (block.Document != null)
+            {
+                block.RequestVisualRebuild();
+            }
+        }
+
+        /// <summary>The text the highlighter colours: the first <see cref="CodeHighlightLength"/> characters, or all.</summary>
+        private string HighlightedPart(string code)
+        {
+            code = code ?? string.Empty;
+            int length = CodeHighlightLength;
+            return length >= 0 && length < code.Length ? code.Substring(0, length) : code;
+        }
 
         /// <summary>Counts highlight requests: an answer for an older one is dropped.</summary>
         private int _highlightVersion;
@@ -2079,11 +2129,9 @@ namespace ClaudeCodeVS.UI
         private bool _isLoaded;
         private bool _settingDocument;
 
-        private void OnLoadedForRendering(object sender, RoutedEventArgs e)
+        /// <summary>Static events, so only while loaded: an unloaded block must not be kept alive by them.</summary>
+        private void SubscribeToHighlighting()
         {
-            _isLoaded = true;
-
-            // Static event, so only while loaded: an unloaded block must not be kept alive by it.
             if (CodeLanguage != null)
             {
                 CodeHighlighting.ColorsChanged -= OnHighlightColorsChanged;
@@ -2091,6 +2139,13 @@ namespace ClaudeCodeVS.UI
                 CodeHighlighting.EnabledChanged -= OnHighlightEnabledChanged;
                 CodeHighlighting.EnabledChanged += OnHighlightEnabledChanged;
             }
+        }
+
+        private void OnLoadedForRendering(object sender, RoutedEventArgs e)
+        {
+            _isLoaded = true;
+
+            SubscribeToHighlighting();
 
             // A nested block (a code block's own viewer) selects with the reply's colours, not the
             // system highlight its own default style would give it.
@@ -2263,7 +2318,7 @@ namespace ClaudeCodeVS.UI
         {
             return new object[]
             {
-                Markdown, IsPlainText, IsNoWrap, IsIncremental, CodeLanguage, CodeHighlighting.Enabled,
+                Markdown, IsPlainText, IsNoWrap, IsIncremental, CodeLanguage, CodeHighlightLength, CodeHighlighting.Enabled,
                 FontSize, FontFamily, FontStyle, FontWeight, FontStretch, Foreground,
                 CodeFontFamily, CodeBackground, CodeBorderBrush, AccentBrush, CodeCopyButtonStyle,
                 TryFindResource("DiffAddedForeground"), TryFindResource("DiffRemovedForeground"),
@@ -2597,10 +2652,12 @@ namespace ClaudeCodeVS.UI
                 return MarkdownFlowRenderer.BuildDiff(code, options);
             }
 
-            CachingCodeHighlighter highlighter = IsTooLargeToHighlight(code) ? null : CodeHighlighting.Current;
+            // Spans of the highlighted part fit the whole text: the part is its start, line ends included.
+            string part = HighlightedPart(code);
+            CachingCodeHighlighter highlighter = IsTooLargeToHighlight(part) ? null : CodeHighlighting.Current;
             if (highlighter != null)
             {
-                if (highlighter.TryGet(NormalizeLineEnds(code), CodeLanguage, out IReadOnlyList<CodeHighlightSpan> spans))
+                if (highlighter.TryGet(NormalizeLineEnds(part), CodeLanguage, out IReadOnlyList<CodeHighlightSpan> spans))
                 {
                     if (spans != null && spans.Count > 0)
                     {
@@ -2629,13 +2686,14 @@ namespace ClaudeCodeVS.UI
         private async System.Threading.Tasks.Task RequestHighlightAsync(string code, MarkdownStyleOptions options)
         {
             int version = ++_highlightVersion;
+            string part = HighlightedPart(code);
             try
             {
-                await System.Threading.Tasks.Task.Delay(HighlightDelayFor(code));
+                await System.Threading.Tasks.Task.Delay(HighlightDelayFor(part));
                 CachingCodeHighlighter highlighter = CodeHighlighting.Current;
-                if (version != _highlightVersion || highlighter == null || !CodeHighlighting.Enabled || IsTooLargeToHighlight(code)) return;
+                if (version != _highlightVersion || highlighter == null || !CodeHighlighting.Enabled || IsTooLargeToHighlight(part)) return;
 
-                IReadOnlyList<CodeHighlightSpan> spans = await highlighter.HighlightAsync(NormalizeLineEnds(code), CodeLanguage);
+                IReadOnlyList<CodeHighlightSpan> spans = await highlighter.HighlightAsync(NormalizeLineEnds(part), CodeLanguage);
                 if (spans == null || spans.Count == 0 || version != _highlightVersion || !CodeHighlighting.Enabled ||
                     !string.Equals(code, Markdown, StringComparison.Ordinal) || Document == null)
                 {

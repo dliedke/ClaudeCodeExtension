@@ -2751,8 +2751,6 @@ namespace ClaudeCodeVS
             {
                 ToolCallId = agentEvent.ToolCallId,
                 ToolName = agentEvent.ToolName,
-                ToolInputJson = ChatToolPresenter.FormatShellInput(agentEvent.ToolName, agentEvent.ToolInputJson)
-                                ?? FormatToolInput(agentEvent.ToolInputJson),
                 Header = presentation.Title,
                 ToolIcon = presentation.Icon,
                 ToolTarget = ResolveToolTarget(agentEvent, presentation),
@@ -2761,6 +2759,7 @@ namespace ClaudeCodeVS
                 ToolAccent = ChatToolAccents.For(presentation.Category),
                 IsRunning = true
             };
+            message.SetToolInput(agentEvent.ToolName, agentEvent.ToolInputJson);
 
             if (presentation.DiffDeferred)
             {
@@ -3485,27 +3484,6 @@ namespace ClaudeCodeVS
             }
 
             return footer;
-        }
-
-        /// <summary>
-        /// Pretty-prints the tool input so a one-line JSON blob is readable in the collapsed card.
-        /// </summary>
-        private static string FormatToolInput(string json)
-        {
-            if (string.IsNullOrWhiteSpace(json))
-            {
-                return string.Empty;
-            }
-
-            try
-            {
-                object parsed = Newtonsoft.Json.JsonConvert.DeserializeObject(json);
-                return Newtonsoft.Json.JsonConvert.SerializeObject(parsed, Newtonsoft.Json.Formatting.Indented);
-            }
-            catch (Exception)
-            {
-                return json;
-            }
         }
 
         /// <summary>

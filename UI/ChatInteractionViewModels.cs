@@ -331,12 +331,13 @@ namespace ClaudeCodeVS.UI
             }
 
             ToolName = request.ToolName ?? string.Empty;
-            ToolInputJson = request.ToolInputJson ?? string.Empty;
 
             // Same presenter the post-approval tool-call row uses, so an Edit/Write approval card shows
             // the colored diff up front instead of raw JSON that only turns into a diff after the click
-            // (issue #160). Diff/HasDiff/ShowRawInput are inherited from the base tool-call row.
-            ChatToolPresentation presentation = ChatToolPresenter.Describe(ToolName, ToolInputJson);
+            // (issue #160). Diff/HasDiff/ShowRawInput are inherited from the base tool-call row. The input
+            // below it is the same as an opened tool card's: a command as it runs, highlighted.
+            ChatToolPresentation presentation = ChatToolPresenter.Describe(ToolName, request.ToolInputJson ?? string.Empty);
+            SetToolInput(ToolName, request.ToolInputJson);
             SetDiff(presentation.Diff);
             ToolDescription = presentation.Description;
         }
