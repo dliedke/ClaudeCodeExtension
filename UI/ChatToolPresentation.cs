@@ -117,6 +117,18 @@ namespace ClaudeCodeVS.UI
     /// rather than throw, because the tool inventory changes with every CLI release.
     /// </para>
     /// </summary>
+    /// <summary>What an opened tool card shows as its input, and how that text is highlighted.</summary>
+    public sealed class ChatToolInputDisplay
+    {
+        public string Text { get; set; } = string.Empty;
+
+        /// <summary>Fence language name of the text ("bash", "powershell", "json"); null: stays plain.</summary>
+        public string Language { get; set; }
+
+        /// <summary>How much of <see cref="Text"/>, from its start, is in <see cref="Language"/>; negative: all of it.</summary>
+        public int HighlightLength { get; set; } = -1;
+    }
+
     public static class ChatToolPresenter
     {
         /// <summary>Diff rows kept per tool card. A whole-file rewrite would otherwise stall the layout.</summary>
@@ -173,18 +185,121 @@ namespace ClaudeCodeVS.UI
         /// </summary>
         public static string FormatShellInput(string toolName, string inputJson)
         {
+            return FormatShellInput(toolName, inputJson, out _, out _);
+        }
+
+        /// <summary>
+        /// The input an opened tool card shows, with its language: a shell command as it was run, in
+        /// bash or PowerShell when the tool says which (only the command, not the arguments listed under
+        /// it); other JSON input indented, as JSON; anything else as it came, plain. A command whose
+        /// shell is unknown (Cursor's "Shell", ACP's "execute") stays plain rather than guessed.
+        /// </summary>
+        public static ChatToolInputDisplay DescribeInput(string toolName, string inputJson)
+        {
+            string shell = FormatShellInput(toolName, inputJson, out int commandLength, out string shellLanguage);
+            if (shell != null)
+            {
+                return new ChatToolInputDisplay
+                {
+                    Text = shell,
+                    Language = shellLanguage,
+                    HighlightLength = shellLanguage != null ? commandLength : -1
+                };
+            }
+
+            if (string.IsNullOrWhiteSpace(inputJson))
+            {
+                return new ChatToolInputDisplay();
+            }
+
+            JToken parsed = TryParseToken(inputJson);
+            if (parsed is JContainer)
+            {
+                return new ChatToolInputDisplay
+                {
+                    Text = Newtonsoft.Json.JsonConvert.SerializeObject(parsed, Newtonsoft.Json.Formatting.Indented),
+                    Language = "json"
+                };
+            }
+
+            // Codex reports a command as its bare command line, under a tool it names "Command".
+            string language = string.Equals(NormalizeToolName(toolName ?? string.Empty), "Command", StringComparison.OrdinalIgnoreCase)
+                ? ShellOfCommandLine(inputJson)
+                : null;
+            return new ChatToolInputDisplay { Text = inputJson, Language = language };
+        }
+
+        /// <summary>
+        /// The shell a command line starts: "powershell" for powershell.exe/pwsh, "bash" for bash/sh/zsh
+        /// (with or without a path or quotes), else null.
+        /// </summary>
+        internal static string ShellOfCommandLine(string commandLine)
+        {
+            string text = (commandLine ?? string.Empty).TrimStart();
+            if (text.Length == 0)
+            {
+                return null;
+            }
+
+            string program;
+            if (text[0] == '"' || text[0] == '\'')
+            {
+                int close = text.IndexOf(text[0], 1);
+                program = close > 0 ? text.Substring(1, close - 1) : text.Substring(1);
+            }
+            else
+            {
+                int space = text.IndexOfAny(new[] { ' ', '\t', '\r', '\n' });
+                program = space >= 0 ? text.Substring(0, space) : text;
+            }
+
+            program = program.Substring(Math.Max(program.LastIndexOf('/'), program.LastIndexOf('\\')) + 1).ToLowerInvariant();
+            if (program.EndsWith(".exe", StringComparison.Ordinal))
+            {
+                program = program.Substring(0, program.Length - 4);
+            }
+
+            switch (program)
+            {
+                case "powershell":
+                case "pwsh":
+                    return "powershell";
+                case "bash":
+                case "sh":
+                case "zsh":
+                    return "bash";
+                default:
+                    return null;
+            }
+        }
+
+        /// <summary>
+        /// <see cref="FormatShellInput(string, string)"/>, with the length of the command at the start of
+        /// the text and the command's language ("bash", "powershell"; null when the tool does not say, or
+        /// the command is not a plain string).
+        /// </summary>
+        private static string FormatShellInput(string toolName, string inputJson, out int commandLength, out string language)
+        {
+            commandLength = 0;
+            language = null;
             if (string.IsNullOrWhiteSpace(toolName))
             {
                 return null;
             }
 
+            string shellLanguage;
             switch (NormalizeToolName(toolName).ToLowerInvariant())
             {
                 case "bash":
-                case "shell":
+                    shellLanguage = "bash";
+                    break;
                 case "powershell":
+                    shellLanguage = "powershell";
+                    break;
+                case "shell":
                 case "run_command":
                 case "execute":
+                    shellLanguage = null;
                     break;
                 default:
                     return null;
@@ -196,6 +311,14 @@ namespace ClaudeCodeVS.UI
             {
                 return null;
             }
+
+            // The field the command came from (GetString's first match): an array ("["bash","-lc",…]") is
+            // shown as its JSON text, which is not shell code.
+            JToken commandToken = ShellCommandFields
+                .Select(name => input.TryGetValue(name, StringComparison.OrdinalIgnoreCase, out JToken token) ? token : null)
+                .FirstOrDefault(token => token != null && token.Type != JTokenType.Null);
+            language = commandToken?.Type == JTokenType.String ? shellLanguage : null;
+            commandLength = command.TrimEnd().Length;
 
             var text = new StringBuilder(command.TrimEnd());
             bool first = true;
@@ -638,6 +761,18 @@ namespace ClaudeCodeVS.UI
             if (!int.TryParse(limit, out count) || count <= 0) return L("from {0}", start);
 
             return L("lines {0}-{1}", start, start + count - 1);
+        }
+
+        private static JToken TryParseToken(string json)
+        {
+            try
+            {
+                return JToken.Parse(json);
+            }
+            catch (Exception)
+            {
+                return null;
+            }
         }
 
         private static JObject TryParse(string json)

@@ -492,6 +492,8 @@
 							<local:MarkdownBlock Style="{StaticResource ChatToolTextStyle}"
 							                     IsPlainText="True"
 							                     DeferRenderingWhenCollapsed="True"
+							                     CodeLanguage="{Binding ToolInputLanguage, Mode=OneTime}"
+							                     CodeHighlightLength="{Binding ToolInputHighlightLength, Mode=OneTime}"
 							                     Markdown="{Binding ToolInputJson, Mode=OneWay}"
 							                     LinkClicked="MarkdownBlock_LinkClicked"
 							                     Visibility="{Binding ShowRawInput, Converter={StaticResource BoolToVis}}"/>
@@ -829,6 +831,8 @@
 							<local:MarkdownBlock Style="{StaticResource ChatToolTextStyle}"
 							                     IsPlainText="True"
 							                     DeferRenderingWhenCollapsed="True"
+							                     CodeLanguage="{Binding ToolInputLanguage, Mode=OneTime}"
+							                     CodeHighlightLength="{Binding ToolInputHighlightLength, Mode=OneTime}"
 							                     Markdown="{Binding ToolInputJson, Mode=OneWay}"
 							                     LinkClicked="MarkdownBlock_LinkClicked"
 							                     Visibility="{Binding ShowRawInput, Converter={StaticResource BoolToVis}}"/>

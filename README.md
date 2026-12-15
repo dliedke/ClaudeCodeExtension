@@ -200,6 +200,9 @@ A huge thank you to every developer who took the time to improve this extension 
 
 ## Version History
 
+### Version 334.0
+- Opened tool calls in the chat are syntax highlighted: Bash and PowerShell commands in their shell's colors, other tool inputs as JSON; collapsed tool calls cost nothing until opened.
+
 ### Version 333.0
 - Diff blocks in chat replies highlight added and removed lines with a green or red row background, the same way as file edits in the chat.
 
