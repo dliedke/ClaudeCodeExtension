@@ -179,7 +179,7 @@ Pull requests for new features are welcome. Bug fixes too — if you find an iss
 
 A huge thank you to every developer who took the time to improve this extension with pull requests. Your features, fixes and ideas made it better for everyone!
 
-- [@Gh61](https://github.com/Gh61) — 27 PRs
+- [@Gh61](https://github.com/Gh61) — 29 PRs
 - [@ClaudioCas](https://github.com/ClaudioCas) — 13 PRs
 - [@rbuss93](https://github.com/rbuss93) — 13 PRs
 - [@MartinWooChina](https://github.com/MartinWooChina) — 6 PRs
@@ -202,9 +202,11 @@ A huge thank you to every developer who took the time to improve this extension 
 
 ### Version 334.0
 - Opened tool calls in the chat are syntax highlighted: Bash and PowerShell commands in their shell's colors, other tool inputs as JSON; collapsed tool calls cost nothing until opened.
+- Thanks to [@Gh61](https://github.com/Gh61) for this release (#285).
 
 ### Version 333.0
 - Diff blocks in chat replies highlight added and removed lines with a green or red row background, the same way as file edits in the chat.
+- Thanks to [@Gh61](https://github.com/Gh61) for this release (#284).
 
 ### Version 332.0
 - Native mode can now set the language Claude Code answers in: *⚙ → Response Language...* lists common languages or takes any language name, and applies to open chats right away.
