@@ -65,6 +65,14 @@ namespace ClaudeCodeExtension.Tests
         }
 
         [TestMethod]
+        public void LongerOuterFenceIsNotClosedByAnInnerOne()
+        {
+            const string text = "````md\n```cs\n\nint a;\n```\n\n````\n\nAfter";
+
+            Assert.AreEqual("````md\n```cs\n\nint a;\n```\n\n````\n\n".Length, MarkdownFlowRenderer.FindStableBoundary(text, 0));
+        }
+
+        [TestMethod]
         public void ScanResumesFromAPreviousBoundary()
         {
             const string text = "A.\n\nB.\n\nC";

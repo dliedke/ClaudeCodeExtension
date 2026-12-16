@@ -175,7 +175,8 @@ namespace ClaudeCodeVS.UI
             }
 
             int boundary = start;
-            string openFence = null;
+            char fenceChar = '\0';
+            int fenceLength = 0;
             int lineStart = start;
 
             while (lineStart < text.Length)
@@ -187,25 +188,22 @@ namespace ClaudeCodeVS.UI
                     break;
                 }
 
-                if (openFence != null)
+                if (fenceLength > 0)
                 {
-                    // Same test the parser uses to close a fence: the trimmed line starts with it.
-                    if (LineStartsWith(text, lineStart, newline, openFence))
+                    // Same test the parser uses to close a fence.
+                    if (IsClosingFence(text.Substring(lineStart, newline - lineStart), fenceChar, fenceLength))
                     {
-                        openFence = null;
+                        fenceLength = 0;
                     }
                 }
                 else if (IsBlankLine(text, lineStart, newline))
                 {
                     boundary = newline + 1;
                 }
-                else if (LineStartsWith(text, lineStart, newline, "```"))
+                else if (TryParseFenceOpening(text.Substring(lineStart, newline - lineStart), out char c, out int length, out _))
                 {
-                    openFence = "```";
-                }
-                else if (LineStartsWith(text, lineStart, newline, "~~~"))
-                {
-                    openFence = "~~~";
+                    fenceChar = c;
+                    fenceLength = length;
                 }
 
                 lineStart = newline + 1;
@@ -222,15 +220,6 @@ namespace ClaudeCodeVS.UI
             }
 
             return true;
-        }
-
-        /// <summary>Whether the line, with its leading whitespace skipped, starts with <paramref name="prefix"/>.</summary>
-        private static bool LineStartsWith(string text, int start, int end, string prefix)
-        {
-            int i = start;
-            while (i < end && char.IsWhiteSpace(text[i])) i++;
-
-            return end - i >= prefix.Length && string.CompareOrdinal(text, i, prefix, 0, prefix.Length) == 0;
         }
 
         /// <summary>
@@ -620,8 +609,7 @@ namespace ClaudeCodeVS.UI
                     string candidate = lines[i];
                     string candidateStart = candidate.TrimStart();
 
-                    if (candidateStart.StartsWith("```", StringComparison.Ordinal) ||
-                        candidateStart.StartsWith("~~~", StringComparison.Ordinal) ||
+                    if (IsFenceLine(candidate) ||
                         HeadingPattern.IsMatch(candidate) ||
                         RulePattern.IsMatch(candidate) ||
                         BulletPattern.IsMatch(candidate) ||
@@ -701,11 +689,59 @@ namespace ClaudeCodeVS.UI
             public string Text;
         }
 
-        /// <summary>Whether the line, its indentation skipped, opens (or closes) a ``` or ~~~ code fence.</summary>
+        /// <summary>Whether the line, its indentation skipped, opens a ``` or ~~~ code fence.</summary>
         private static bool IsFenceLine(string line)
         {
+            return TryParseFenceOpening(line, out _, out _, out _);
+        }
+
+        /// <summary>
+        /// CommonMark opening fence: three or more backticks or tildes (indentation skipped), then an
+        /// optional info string. A backtick fence's info string may not contain a backtick, so a line
+        /// like <c>```code```</c> is inline code, not a fence.
+        /// </summary>
+        internal static bool TryParseFenceOpening(string line, out char fenceChar, out int fenceLength, out string info)
+        {
+            fenceChar = '\0';
+            fenceLength = 0;
+            info = null;
+            if (line == null) return false;
+
             string trimmed = line.TrimStart();
-            return trimmed.StartsWith("```", StringComparison.Ordinal) || trimmed.StartsWith("~~~", StringComparison.Ordinal);
+            if (trimmed.Length < 3 || (trimmed[0] != '`' && trimmed[0] != '~')) return false;
+
+            char c = trimmed[0];
+            int length = 0;
+            while (length < trimmed.Length && trimmed[length] == c) length++;
+            if (length < 3) return false;
+
+            string rest = trimmed.Substring(length).Trim();
+            if (c == '`' && rest.IndexOf('`') >= 0) return false;
+
+            fenceChar = c;
+            fenceLength = length;
+            info = rest;
+            return true;
+        }
+
+        /// <summary>
+        /// CommonMark closing fence: the opening fence's character, at least as many of it as the opening
+        /// fence had, and nothing but whitespace after. A longer outer fence (<c>````</c> or <c>~~~</c>)
+        /// therefore keeps a ``` block inside it as code instead of being closed by it.
+        /// </summary>
+        internal static bool IsClosingFence(string line, char fenceChar, int fenceLength)
+        {
+            if (line == null) return false;
+
+            string trimmed = line.Trim();
+            if (trimmed.Length < fenceLength) return false;
+
+            for (int i = 0; i < trimmed.Length; i++)
+            {
+                if (trimmed[i] != fenceChar) return false;
+            }
+
+            return true;
         }
 
         /// <summary>
@@ -717,14 +753,12 @@ namespace ClaudeCodeVS.UI
         private static int ReadFence(string[] lines, int start, out string code, out string language)
         {
             string opening = lines[start];
-            string trimmedStart = opening.TrimStart();
-            int indent = opening.Length - trimmedStart.Length;
-            string fence = trimmedStart.Substring(0, 3);
-            language = trimmedStart.Substring(3).Trim();
+            int indent = opening.Length - opening.TrimStart().Length;
+            TryParseFenceOpening(opening, out char fenceChar, out int fenceLength, out language);
 
             var codeLines = new List<string>();
             int i = start + 1;
-            while (i < lines.Length && !lines[i].TrimStart().StartsWith(fence, StringComparison.Ordinal))
+            while (i < lines.Length && !IsClosingFence(lines[i], fenceChar, fenceLength))
             {
                 string codeLine = lines[i];
                 int strip = 0;
@@ -1256,14 +1290,19 @@ namespace ClaudeCodeVS.UI
 
                 if (c == '`')
                 {
-                    int close = text.IndexOf('`', i + 1);
-                    if (close > i + 1)
+                    int end = FindCodeSpanEnd(text, i, out string code, out int run);
+                    if (end > 0)
                     {
                         flush();
-                        AppendCodeSpanInlines(target, text.Substring(i + 1, close - i - 1), options);
-                        i = close + 1;
+                        AppendCodeSpanInlines(target, code, options);
+                        i = end;
                         continue;
                     }
+
+                    // An unmatched run is literal as a whole: "``a`" is not "`" + code "a".
+                    buffer.Append('`', run);
+                    i += run;
+                    continue;
                 }
 
                 if (c == '*' || c == '_')
@@ -1574,12 +1613,9 @@ namespace ClaudeCodeVS.UI
 
                 if (c == '`')
                 {
-                    int codeClose = text.IndexOf('`', j + 1);
-                    if (codeClose > j + 1)
-                    {
-                        j = codeClose + 1;
-                        continue;
-                    }
+                    int codeEnd = FindCodeSpanEnd(text, j, out _, out int backticks);
+                    j = codeEnd > 0 ? codeEnd : j + backticks;
+                    continue;
                 }
 
                 if (c != marker)
@@ -1596,6 +1632,49 @@ namespace ClaudeCodeVS.UI
                 }
 
                 j += run;
+            }
+
+            return -1;
+        }
+
+        /// <summary>
+        /// CommonMark code span starting at the backtick run at <paramref name="start"/>: it closes at
+        /// the next run of exactly the same length, so "``a ` b``" and "```x```" are code spans whose
+        /// content keeps the shorter runs. Line breaks become spaces, and one space is stripped from
+        /// each end when both ends have one (so "`` `x` ``" shows "`x`").
+        /// </summary>
+        /// <param name="run">Length of the opening backtick run.</param>
+        /// <returns>The index just past the closing run, or -1 when the run is not closed.</returns>
+        internal static int FindCodeSpanEnd(string text, int start, out string code, out int run)
+        {
+            code = null;
+            run = 0;
+            while (start + run < text.Length && text[start + run] == '`') run++;
+
+            int j = start + run;
+            while (j < text.Length)
+            {
+                if (text[j] != '`')
+                {
+                    j++;
+                    continue;
+                }
+
+                int closing = 0;
+                while (j + closing < text.Length && text[j + closing] == '`') closing++;
+                if (closing == run)
+                {
+                    string inner = text.Substring(start + run, j - start - run).Replace("\r\n", " ").Replace('\n', ' ');
+                    if (inner.Length >= 2 && inner[0] == ' ' && inner[inner.Length - 1] == ' ' && inner.Trim(' ').Length > 0)
+                    {
+                        inner = inner.Substring(1, inner.Length - 2);
+                    }
+
+                    code = inner;
+                    return j + closing;
+                }
+
+                j += closing;
             }
 
             return -1;
