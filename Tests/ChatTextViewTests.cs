@@ -57,6 +57,66 @@ namespace ClaudeCodeExtension.Tests
         }
 
         /// <summary>
+        /// CommonMark nesting: a closing fence needs the opening fence's character and at least its
+        /// length, so a ```` (or ~~~) block keeps a ``` block inside it as code instead of splitting.
+        /// </summary>
+        [DataTestMethod]
+        [DataRow("````md\n```cs\nint a;\n```\n````")]
+        [DataRow("~~~md\n```cs\nint a;\n```\n~~~")]
+        public void LongerOuterFenceKeepsAnInnerFenceAsCode(string markdown)
+        {
+            RunOnSta(() =>
+            {
+                List<Block> blocks = MarkdownFlowRenderer.BuildBlockList(markdown, null);
+                Section section = blocks.OfType<Section>().Single();
+                var code = MarkdownFlowRenderer.CodeViewerOf(section.Blocks.OfType<BlockUIContainer>().Last());
+
+                Assert.AreEqual("```cs\nint a;\n```", code.Markdown);
+            });
+        }
+
+        [TestMethod]
+        public void FenceRulesFollowCommonMark()
+        {
+            Assert.IsTrue(MarkdownFlowRenderer.TryParseFenceOpening("  ````cs ", out char c, out int length, out string info));
+            Assert.AreEqual('`', c);
+            Assert.AreEqual(4, length);
+            Assert.AreEqual("cs", info);
+
+            Assert.IsFalse(MarkdownFlowRenderer.TryParseFenceOpening("```inline``` code", out _, out _, out _), "backtick in a backtick info string");
+            Assert.IsFalse(MarkdownFlowRenderer.TryParseFenceOpening("``", out _, out _, out _));
+
+            Assert.IsFalse(MarkdownFlowRenderer.IsClosingFence("```", '`', 4), "shorter than the opening fence");
+            Assert.IsTrue(MarkdownFlowRenderer.IsClosingFence("`````  ", '`', 4));
+            Assert.IsFalse(MarkdownFlowRenderer.IsClosingFence("````cs", '`', 4), "a closing fence has no info string");
+            Assert.IsFalse(MarkdownFlowRenderer.IsClosingFence("~~~~", '`', 4), "other fence character");
+        }
+
+        /// <summary>CommonMark code spans: the closing backtick run has the opening run's exact length.</summary>
+        [DataTestMethod]
+        [DataRow("```x``` b", 0, "x", 7)]
+        [DataRow("``a ` b`` c", 0, "a ` b", 9)]
+        [DataRow("`` `x` ``", 0, "`x`", 9)]
+        [DataRow("`a\nb`", 0, "a b", 5)]
+        [DataRow("``a`", 0, null, -1)]
+        public void CodeSpansCloseOnARunOfTheSameLength(string text, int start, string code, int end)
+        {
+            Assert.AreEqual(end, MarkdownFlowRenderer.FindCodeSpanEnd(text, start, out string found, out _));
+            Assert.AreEqual(code, found);
+        }
+
+        [TestMethod]
+        public void TripleBacktickInlineCodeShowsNoBackticks()
+        {
+            RunOnSta(() =>
+            {
+                Paragraph paragraph = MarkdownFlowRenderer.BuildBlockList("a ```x``` b and ``c`", null).OfType<Paragraph>().Single();
+
+                Assert.AreEqual("a x b and ``c`", new TextRange(paragraph.ContentStart, paragraph.ContentEnd).Text);
+            });
+        }
+
+        /// <summary>
         /// Long code lines stay on one line and the block scrolls sideways: the code viewer uses the
         /// same no-wrap mode as raw tool output (see <see cref="NoWrapPlainTextGetsAPageAsWideAsItsLongestLine"/>),
         /// in the code font, with vertical scrolling left disabled so the wheel stays with the transcript.

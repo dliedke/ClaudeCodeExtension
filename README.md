@@ -200,6 +200,10 @@ A huge thank you to every developer who took the time to improve this extension 
 
 ## Version History
 
+### Version 335.0
+- Code blocks in the chat can contain other code blocks: an outer fence of four backticks (or tildes) keeps the inner ``` block intact instead of splitting it into several small blocks.
+- Inline code written with several backticks shows just the code, without stray backticks around it.
+
 ### Version 334.0
 - Opened tool calls in the chat are syntax highlighted: Bash and PowerShell commands in their shell's colors, other tool inputs as JSON; collapsed tool calls cost nothing until opened.
 - Thanks to [@Gh61](https://github.com/Gh61) for this release (#285).
