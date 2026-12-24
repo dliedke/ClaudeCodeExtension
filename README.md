@@ -83,6 +83,8 @@ The default chat experience for new installs — switch to the embedded terminal
 
 <img src="https://raw.githubusercontent.com/dliedke/ClaudeCodeExtension/master/docs/images/native-mode-diff.png" alt="Native mode: a file edit shown as a colored diff" width="900" />
 
+**Find in chat** — Ctrl+F searches the conversation, like in other Visual Studio windows.
+
 **Parallel chats and session buttons** — ✚ opens another chat tab with its own agent, model and permission selectors; ✎ renames the session, 🎨 changes its color and ↻ clears the conversation.
 
 **Permission prompts and tool cards** — the caret beside Allow offers *Allow for the rest of this session*, and a tool card's ↗ icon opens the file it touched in the editor.
@@ -199,6 +201,11 @@ A huge thank you to every developer who took the time to improve this extension 
 - [@wluisdev](https://github.com/wluisdev) — 1 PR
 
 ## Version History
+
+### Version 336.0
+- Native mode can now search the conversation: press **Ctrl+F** in a chat (or right-click a message → *Find in chat*) to find text in your prompts, the agent's replies and tool calls.
+- Enter/F3 and Shift+Enter/Shift+F3 move between the matches, and each one is scrolled into view and highlighted. The content of a collapsed tool call or thinking block is searched once you open it.
+- Thanks to [@tjohnson-aptos-com](https://github.com/tjohnson-aptos-com) for reporting (#287).
 
 ### Version 335.0
 - Code blocks in the chat can contain other code blocks: an outer fence of four backticks (or tildes) keeps the inner ``` block intact instead of splitting it into several small blocks.

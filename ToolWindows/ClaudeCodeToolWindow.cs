@@ -46,6 +46,7 @@ namespace ClaudeCodeVS
         {
             base.OnToolWindowCreated();
             ThreadHelper.ThrowIfNotOnUIThread();
+            ChatFindCommand.Register(this, () => claudeCodeControl?.ChatShownInPanel);
 
             if (Frame is IVsWindowFrame2 windowFrame2)
             {

@@ -91,6 +91,7 @@ namespace ClaudeCodeVS.UI
             EffortSliderStops.Attach(EffortPopupSlider);
             PromptBulletLists.Attach(ComposerInput);
             ApplyVoiceTypingButton();
+            CommandBindings.Add(new CommandBinding(FindCommand, (s, e) => OpenFind()));
 
             Messages = new ObservableCollection<ChatMessageViewModel>();
             Messages.CollectionChanged += OnMessagesChanged;
@@ -539,6 +540,7 @@ namespace ClaudeCodeVS.UI
 
             ShowUsageUpdatedText();
             ShowUsageAccountText();
+            ShowFindCount();
 
             foreach (ChatInteractionViewModel card in Messages.OfType<ChatInteractionViewModel>())
             {
@@ -1566,6 +1568,7 @@ namespace ClaudeCodeVS.UI
             StopTracking();
             StopActivityTimer();
             Messages.Clear();
+            ResetFind();
             _autoScroll = true;
             _readerTookOver = false;
             _readerSettleTimer?.Stop();
@@ -2432,6 +2435,12 @@ namespace ClaudeCodeVS.UI
         /// </summary>
         private void Root_PreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
         {
+            if (HandleFindKey(e))
+            {
+                e.Handled = true;
+                return;
+            }
+
             if (System.Windows.Input.Keyboard.Modifiers != System.Windows.Input.ModifierKeys.Control)
             {
                 return;

@@ -1211,7 +1211,7 @@ namespace ClaudeCodeVS.UI
             };
         }
 
-        private static string[] SplitTableRow(string line)
+        internal static string[] SplitTableRow(string line)
         {
             string trimmed = line.Trim();
             if (trimmed.StartsWith("|", StringComparison.Ordinal)) trimmed = trimmed.Substring(1);
@@ -1581,7 +1581,7 @@ namespace ClaudeCodeVS.UI
             return new InlineUIContainer(cap) { BaselineAlignment = BaselineAlignment.Center };
         }
 
-        private static int MarkerRunLength(string text, int start)
+        internal static int MarkerRunLength(string text, int start)
         {
             int end = start;
             while (end < text.Length && text[end] == text[start])
@@ -1599,7 +1599,7 @@ namespace ClaudeCodeVS.UI
         /// "**bold *it***" closes the bold after the italic, not inside it. An italic skips runs of
         /// exactly two (a bold nested in it). Code spans are skipped; their content is literal.
         /// </summary>
-        private static int FindEmphasisCloser(string text, int from, char marker, int count)
+        internal static int FindEmphasisCloser(string text, int from, char marker, int count)
         {
             int j = from;
             while (j < text.Length)
@@ -1983,6 +1983,8 @@ namespace ClaudeCodeVS.UI
                 {
                     ContextMenu.Style = menuStyle;
                 }
+
+                RefreshFindMenuItem();
             };
         }
 
@@ -2110,6 +2112,35 @@ namespace ClaudeCodeVS.UI
             }
 
             return null;
+        }
+
+        private MenuItem _findMenuItem;
+
+        /// <summary>
+        /// "Find in chat" below Copy, only where a chat answers the command (not in the GitHub issue view).
+        /// Added when the menu opens, not per block: most rows never open theirs.
+        /// </summary>
+        private void RefreshFindMenuItem()
+        {
+            bool available = ChatTranscriptView.FindCommand.CanExecute(null, this);
+            if (_findMenuItem == null)
+            {
+                if (!available || ContextMenu == null)
+                {
+                    return;
+                }
+
+                _findMenuItem = new MenuItem
+                {
+                    Command = ChatTranscriptView.FindCommand,
+                    CommandTarget = this,
+                    InputGestureText = "Ctrl+F"
+                };
+                ContextMenu.Items.Add(_findMenuItem);
+            }
+
+            _findMenuItem.Header = L("Find in chat");
+            _findMenuItem.Visibility = available ? Visibility.Visible : Visibility.Collapsed;
         }
 
         private void CopySelection_Click(object sender, RoutedEventArgs e)

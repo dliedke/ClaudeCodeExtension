@@ -50,6 +50,13 @@ namespace ClaudeCodeVS
             Content = _view;
         }
 
+        public override void OnToolWindowCreated()
+        {
+            base.OnToolWindowCreated();
+            ThreadHelper.ThrowIfNotOnUIThread();
+            ChatFindCommand.Register(this, () => SelectedTranscript);
+        }
+
         /// <summary>"Start a new chat" on the empty window.</summary>
         internal event EventHandler NewChatRequested;
 

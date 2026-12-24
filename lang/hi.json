@@ -1171,5 +1171,6 @@
   "Could not change the response language: {0}": "उत्तर की भाषा नहीं बदली जा सकी: {0}",
   "Language Claude Code answers in (any language name, e.g. japanese). Leave empty to use Claude Code's own setting.": "वह भाषा जिसमें Claude Code उत्तर देता है (कोई भी भाषा नाम, जैसे japanese)। Claude Code की अपनी सेटिंग इस्तेमाल करने के लिए खाली छोड़ें।",
   "Use Default": "डिफ़ॉल्ट इस्तेमाल करें",
-  "Send no language, so Claude Code's own setting applies.": "कोई भाषा नहीं भेजी जाती, इसलिए Claude Code की अपनी सेटिंग लागू होती है।"
+  "Send no language, so Claude Code's own setting applies.": "कोई भाषा नहीं भेजी जाती, इसलिए Claude Code की अपनी सेटिंग लागू होती है।",
+  "Find in chat": "चैट में खोजें"
 }

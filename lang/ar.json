@@ -1171,5 +1171,6 @@
   "Could not change the response language: {0}": "تعذّر تغيير لغة الردود: {0}",
   "Language Claude Code answers in (any language name, e.g. japanese). Leave empty to use Claude Code's own setting.": "اللغة التي يرد بها Claude Code (أي اسم لغة، مثل japanese). اتركه فارغًا لاستخدام إعداد Claude Code نفسه.",
   "Use Default": "استخدام الافتراضي",
-  "Send no language, so Claude Code's own setting applies.": "لا يتم إرسال أي لغة، فيُطبَّق إعداد Claude Code نفسه."
+  "Send no language, so Claude Code's own setting applies.": "لا يتم إرسال أي لغة، فيُطبَّق إعداد Claude Code نفسه.",
+  "Find in chat": "بحث في الدردشة"
 }

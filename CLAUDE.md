@@ -6,7 +6,7 @@ Visual Studio Extension (VSIX) for VS 2022/2026 — integrates AI code assistant
 
 - Author: Daniel Carvalho Liedke | License: MIT
 - Repository: https://github.com/dliedke/ClaudeCodeExtension
-- Current Version: 332.0 | Target Framework: .NET Framework 4.7.2
+- Current Version: 336.0 | Target Framework: .NET Framework 4.7.2
 
 Step-by-step procedures for recurring tasks (release, Exp-hive debugging, publish, adding a
 provider/setting/UI file) live in `docs/SKILLS.md`. Short build/style brief for non-Claude agents: `docs/AGENTS.md`.
@@ -159,6 +159,8 @@ ClaudeCodeExtension/
 │   ├── ClaudeCodeControl.xaml
 │   ├── ClaudeUsageControl.xaml(.cs)
 │   ├── ChatTranscriptView.xaml(.cs)     # Native mode chat transcript
+│   ├── ChatTranscriptView.Find.cs       # "Find in chat" (Ctrl+F): find bar, jump to a match in the virtualized list, highlight overlay
+│   ├── ChatFind.cs                      # "Find in chat": which text of each row is searched, match order (pure, unit-tested)
 │   ├── ChatContainerView.xaml(.cs)      # Tab strip + content of the single chat window
 │   ├── ThemedDialog.cs / ThemedDialogStyles.xaml # VS-themed title bar, scrollbars, rounded buttons/search box for the extension's dialogs
 │   ├── ChatMessages.cs                  # Chat message view-models
@@ -189,6 +191,7 @@ ClaudeCodeExtension/
 │   ├── ClaudeUsageToolWindow.cs
 │   ├── NativeChatToolWindow.cs          # Document-area tab hosting one native-mode chat
 │   ├── ChatContainerToolWindow.cs       # "Show all chats in one window": single remembered window, one inner tab per chat
+│   ├── ChatFindCommand.cs               # VS Edit.Find / F3 / Shift+F3 routed to the chat shown in a tool window
 │   └── IChatTabHost.cs                  # Where one chat is drawn (own VS tab or inner tab), shared by both hosts
 ├── Models/
 │   ├── ClaudeCodeModels.cs              # Enums & settings class

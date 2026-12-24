@@ -1061,6 +1061,61 @@
 				</DockPanel>
 			</Border>
 
+			<!-- "Find in chat" (Ctrl+F, or a message's context menu): ChatTranscriptView.Find.cs. A bar above the
+			     conversation rather than floating over it, so it never covers the match. -->
+			<Border x:Name="FindBar" DockPanel.Dock="Top"
+			        Visibility="Collapsed"
+			        Padding="10,5,8,5"
+			        Background="{DynamicResource {x:Static vsshell:VsBrushes.ToolWindowBackgroundKey}}"
+			        BorderBrush="{DynamicResource {x:Static vsshell:VsBrushes.ToolWindowBorderKey}}"
+			        BorderThickness="0,0,0,1">
+				<DockPanel LastChildFill="True">
+					<Button DockPanel.Dock="Right" Content="✕"
+					        Style="{StaticResource ToolRowIconButtonStyle}"
+					        VerticalAlignment="Center" Margin="4,0,0,0"
+					        Foreground="{DynamicResource {x:Static vsshell:VsBrushes.ToolWindowTextKey}}"
+					        ToolTip="{local:Loc 'Close (Escape)'}"
+					        Click="FindClose_Click"/>
+					<Button DockPanel.Dock="Right" Content="▼"
+					        Style="{StaticResource ToolRowIconButtonStyle}"
+					        VerticalAlignment="Center" Margin="2,0,0,0"
+					        Foreground="{DynamicResource {x:Static vsshell:VsBrushes.ToolWindowTextKey}}"
+					        ToolTip="{local:Loc 'Next match (Enter)'}"
+					        Click="FindNext_Click"/>
+					<Button DockPanel.Dock="Right" Content="▲"
+					        Style="{StaticResource ToolRowIconButtonStyle}"
+					        VerticalAlignment="Center" Margin="6,0,0,0"
+					        Foreground="{DynamicResource {x:Static vsshell:VsBrushes.ToolWindowTextKey}}"
+					        ToolTip="{local:Loc 'Previous match (Shift+Enter)'}"
+					        Click="FindPrevious_Click"/>
+					<TextBlock x:Name="FindCountText" DockPanel.Dock="Right"
+					           Margin="8,0,0,0" VerticalAlignment="Center"
+					           FontSize="{DynamicResource ChatSmallFontSize}" Opacity="0.75"
+					           Foreground="{DynamicResource {x:Static vsshell:VsBrushes.ToolWindowTextKey}}"/>
+					<Grid>
+						<TextBox x:Name="FindInput"
+						         Padding="4,2,4,2" MaxLines="1"
+						         AutomationProperties.Name="{local:Loc 'Find in chat'}"
+						         Background="{DynamicResource {x:Static vsshell:VsBrushes.WindowKey}}"
+						         Foreground="{DynamicResource {x:Static vsshell:VsBrushes.WindowTextKey}}"
+						         CaretBrush="{DynamicResource {x:Static vsshell:VsBrushes.WindowTextKey}}"
+						         SelectionBrush="{DynamicResource {x:Static vsshell:VsBrushes.HighlightKey}}"
+						         BorderBrush="{DynamicResource {x:Static vsshell:VsBrushes.ToolWindowBorderKey}}"
+						         BorderThickness="1"
+						         TextChanged="FindInput_TextChanged"
+						         PreviewKeyDown="FindInput_PreviewKeyDown"/>
+						<TextBlock Text="{local:Loc 'Find in chat'}"
+						           TextTrimming="CharacterEllipsis"
+						           IsHitTestVisible="False"
+						           Margin="8,0,8,0" Opacity="0.5"
+						           FontSize="{DynamicResource ChatSmallFontSize}"
+						           VerticalAlignment="Center"
+						           Foreground="{DynamicResource {x:Static vsshell:VsBrushes.WindowTextKey}}"
+						           Visibility="{Binding Text, ElementName=FindInput, Converter={StaticResource EmptyToVis}, ConverterParameter=invert}"/>
+					</Grid>
+				</DockPanel>
+			</Border>
+
 			<!-- The list owns the scroll viewer (not an outer ScrollViewer + StackPanel): a
 			     VirtualizingStackPanel only virtualizes when the ScrollViewer that owns it is its
 			     ItemsPresenter's scroll owner. Without this, opening a resumed transcript realizes

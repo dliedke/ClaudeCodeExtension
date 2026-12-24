@@ -1171,5 +1171,6 @@
   "Could not change the response language: {0}": "Kan de antwoordtaal niet wijzigen: {0}",
   "Language Claude Code answers in (any language name, e.g. japanese). Leave empty to use Claude Code's own setting.": "Taal waarin Claude Code antwoordt (elke taalnaam, bijv. japanese). Laat leeg om de eigen instelling van Claude Code te gebruiken.",
   "Use Default": "Standaard gebruiken",
-  "Send no language, so Claude Code's own setting applies.": "Geen taal meesturen, zodat de eigen instelling van Claude Code geldt."
+  "Send no language, so Claude Code's own setting applies.": "Geen taal meesturen, zodat de eigen instelling van Claude Code geldt.",
+  "Find in chat": "Zoeken in chat"
 }

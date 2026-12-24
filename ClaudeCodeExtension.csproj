@@ -151,6 +151,10 @@
     <Compile Include="UI\MarkdownFlowRenderer.cs" />
     <Compile Include="UI\CodeHighlighting.cs" />
     <Compile Include="UI\VsEditorCodeHighlighter.cs" />
+    <Compile Include="UI\ChatFind.cs" />
+    <Compile Include="UI\ChatTranscriptView.Find.cs">
+      <DependentUpon>ChatTranscriptView.xaml</DependentUpon>
+    </Compile>
     <Compile Include="UI\ChatTranscriptView.xaml.cs">
       <DependentUpon>ChatTranscriptView.xaml</DependentUpon>
     </Compile>
@@ -161,6 +165,7 @@
     <Compile Include="ToolWindows\ClaudeUsageToolWindow.cs" />
     <Compile Include="ToolWindows\DetachedTerminalToolWindow.cs" />
     <Compile Include="ToolWindows\NativeChatToolWindow.cs" />
+    <Compile Include="ToolWindows\ChatFindCommand.cs" />
     <Compile Include="ToolWindows\IChatTabHost.cs" />
     <Compile Include="ToolWindows\ChatContainerToolWindow.cs" />
     <Compile Include="UI\ThemedDialog.cs" />

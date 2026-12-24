@@ -1171,5 +1171,6 @@
   "Could not change the response language: {0}": "Tidak dapat mengubah bahasa jawaban: {0}",
   "Language Claude Code answers in (any language name, e.g. japanese). Leave empty to use Claude Code's own setting.": "Bahasa yang digunakan Claude Code untuk menjawab (nama bahasa apa pun, mis. japanese). Kosongkan untuk memakai pengaturan Claude Code sendiri.",
   "Use Default": "Gunakan Default",
-  "Send no language, so Claude Code's own setting applies.": "Tidak mengirim bahasa, sehingga pengaturan Claude Code sendiri yang berlaku."
+  "Send no language, so Claude Code's own setting applies.": "Tidak mengirim bahasa, sehingga pengaturan Claude Code sendiri yang berlaku.",
+  "Find in chat": "Temukan di obrolan"
 }

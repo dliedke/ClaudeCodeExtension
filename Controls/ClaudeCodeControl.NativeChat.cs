@@ -62,6 +62,10 @@ namespace ClaudeCodeVS
         /// </summary>
         internal bool IsChatDetachedToOwnTab => IsNativeModeActive && _chatIsInTab;
 
+        /// <summary>The chat while it is shown in the panel itself; null in terminal mode or when it has its own tab.</summary>
+        internal ChatTranscriptView ChatShownInPanel =>
+            ReferenceEquals(ChatTranscript.Parent, TerminalSlotGrid) && ChatTranscript.IsVisible ? ChatTranscript : null;
+
         /// <summary>Composer events are wired once for the lifetime of the control.</summary>
         private bool _composerWired;
 

@@ -1171,5 +1171,6 @@
   "Could not change the response language: {0}": "無法變更回覆語言：{0}",
   "Language Claude Code answers in (any language name, e.g. japanese). Leave empty to use Claude Code's own setting.": "Claude Code 回覆所用的語言（任意語言名稱，例如 japanese）。留空則使用 Claude Code 本身的設定。",
   "Use Default": "使用預設值",
-  "Send no language, so Claude Code's own setting applies.": "不傳送語言，因此使用 Claude Code 本身的設定。"
+  "Send no language, so Claude Code's own setting applies.": "不傳送語言，因此使用 Claude Code 本身的設定。",
+  "Find in chat": "在聊天中尋找"
 }

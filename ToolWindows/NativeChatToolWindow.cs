@@ -16,9 +16,11 @@ using Microsoft.VisualStudio.Shell;
 using Microsoft.VisualStudio.Shell.Interop;
 using System;
 using System.Diagnostics;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
+using ClaudeCodeVS.UI;
 
 namespace ClaudeCodeVS
 {
@@ -147,6 +149,7 @@ namespace ClaudeCodeVS
         {
             base.OnToolWindowCreated();
             ThreadHelper.ThrowIfNotOnUIThread();
+            ChatFindCommand.Register(this, () => _host.Children.OfType<ChatTranscriptView>().FirstOrDefault());
 
             if (Frame is IVsWindowFrame2 windowFrame2)
             {

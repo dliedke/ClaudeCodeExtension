@@ -1171,5 +1171,6 @@
   "Could not change the response language: {0}": "Yanıt dili değiştirilemedi: {0}",
   "Language Claude Code answers in (any language name, e.g. japanese). Leave empty to use Claude Code's own setting.": "Claude Code'un yanıt verdiği dil (herhangi bir dil adı, ör. japanese). Claude Code'un kendi ayarını kullanmak için boş bırakın.",
   "Use Default": "Varsayılanı Kullan",
-  "Send no language, so Claude Code's own setting applies.": "Dil gönderilmez, böylece Claude Code'un kendi ayarı geçerli olur."
+  "Send no language, so Claude Code's own setting applies.": "Dil gönderilmez, böylece Claude Code'un kendi ayarı geçerli olur.",
+  "Find in chat": "Sohbette bul"
 }

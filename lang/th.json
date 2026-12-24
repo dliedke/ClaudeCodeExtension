@@ -1171,5 +1171,6 @@
   "Could not change the response language: {0}": "ไม่สามารถเปลี่ยนภาษาของคำตอบได้: {0}",
   "Language Claude Code answers in (any language name, e.g. japanese). Leave empty to use Claude Code's own setting.": "ภาษาที่ Claude Code ใช้ตอบ (ชื่อภาษาใดก็ได้ เช่น japanese) เว้นว่างไว้เพื่อใช้การตั้งค่าของ Claude Code เอง",
   "Use Default": "ใช้ค่าเริ่มต้น",
-  "Send no language, so Claude Code's own setting applies.": "ไม่ส่งภาษา จึงใช้การตั้งค่าของ Claude Code เอง"
+  "Send no language, so Claude Code's own setting applies.": "ไม่ส่งภาษา จึงใช้การตั้งค่าของ Claude Code เอง",
+  "Find in chat": "ค้นหาในแชท"
 }
