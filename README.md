@@ -181,7 +181,7 @@ Pull requests for new features are welcome. Bug fixes too — if you find an iss
 
 A huge thank you to every developer who took the time to improve this extension with pull requests. Your features, fixes and ideas made it better for everyone!
 
-- [@Gh61](https://github.com/Gh61) — 30 PRs
+- [@Gh61](https://github.com/Gh61) — 33 PRs
 - [@ClaudioCas](https://github.com/ClaudioCas) — 13 PRs
 - [@rbuss93](https://github.com/rbuss93) — 13 PRs
 - [@MartinWooChina](https://github.com/MartinWooChina) — 6 PRs
@@ -205,6 +205,7 @@ A huge thank you to every developer who took the time to improve this extension 
 ### Version 337.0
 - *Keep last prompt visible* (Settings → Prompt) now also works in chat tabs: the empty message box shows the last prompt you sent in that chat, dimmed.
 - Prompts sent from additional chat tabs are now saved to the prompt history, so **Ctrl+Up** recalls them too.
+- Thanks to [@Gh61](https://github.com/Gh61) for this release (#288).
 
 ### Version 336.0
 - Native mode can now search the conversation: press **Ctrl+F** in a chat (or right-click a message → *Find in chat*) to find text in your prompts, the agent's replies and tool calls.
