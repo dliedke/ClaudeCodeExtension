@@ -206,6 +206,7 @@ A huge thank you to every developer who took the time to improve this extension 
 ### Version 338.0
 - Claude Code chats in native mode now suggest your next prompt after an answer: it appears dimmed in the empty prompt box, and **Tab** puts it there to edit or send.
 - On by default; turn it off with *Settings → Prompt → Suggest the next prompt*. Each suggestion uses a few extra tokens.
+- Thanks to [@Gh61](https://github.com/Gh61) for this release (#289).
 
 ### Version 337.0
 - *Keep last prompt visible* (Settings → Prompt) now also works in chat tabs: the empty message box shows the last prompt you sent in that chat, dimmed.
