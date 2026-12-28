@@ -1173,7 +1173,7 @@
   "Use Default": "डिफ़ॉल्ट इस्तेमाल करें",
   "Send no language, so Claude Code's own setting applies.": "कोई भाषा नहीं भेजी जाती, इसलिए Claude Code की अपनी सेटिंग लागू होती है।",
   "Find in chat": "चैट में खोजें",
-  "Suggest the next prompt (Claude Code)": "अगला प्रॉम्प्ट सुझाएँ (Claude Code)",
-  "After an answer, Claude Code suggests your next prompt. It appears dimmed in the empty prompt box; press Tab to use it. Native mode only. Each suggestion uses a few extra tokens. Turning this on applies to chats started afterwards.": "उत्तर के बाद Claude Code आपका अगला प्रॉम्प्ट सुझाता है। यह खाली प्रॉम्प्ट बॉक्स में धुंधला दिखता है; इसे उपयोग करने के लिए Tab दबाएँ। केवल नेटिव मोड में। हर सुझाव कुछ अतिरिक्त टोकन खर्च करता है। चालू करने का असर उसके बाद शुरू हुई चैट पर होता है।",
+  "Suggest the next prompt": "अगला प्रॉम्प्ट सुझाएँ",
+  "After an answer, the agent suggests your next prompt. It appears dimmed in the empty prompt box; press Tab to use it. Works in native mode with Claude Code and, experimentally, with Qwen Code and Grok. Each suggestion uses a few extra tokens. For Claude Code, turning this on applies to chats started afterwards.": "उत्तर के बाद एजेंट आपका अगला प्रॉम्प्ट सुझाता है। यह खाली प्रॉम्प्ट बॉक्स में धुंधला दिखता है; इसे उपयोग करने के लिए Tab दबाएँ। नेटिव मोड में Claude Code के साथ और प्रायोगिक रूप से Qwen Code तथा Grok के साथ काम करता है। हर सुझाव कुछ अतिरिक्त टोकन खर्च करता है। Claude Code में चालू करने का असर उसके बाद शुरू हुई चैट पर होता है।",
   "Tab to use": "उपयोग के लिए Tab"
 }

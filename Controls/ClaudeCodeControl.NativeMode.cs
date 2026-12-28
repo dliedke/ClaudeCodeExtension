@@ -986,6 +986,10 @@ namespace ClaudeCodeVS
                 DisplayName = GetProviderDisplayName(provider),
                 ExtraArguments = GetExtraLaunchArgs(provider),
                 AnswerFirstRunPromptWithNo = provider == AiProvider.Reasonix,
+                // Asked again after every turn, so the setting takes effect without a relaunch.
+                RequestPromptSuggestion = provider == AiProvider.Grok
+                    ? () => _settings?.PromptSuggestionsEnabled != false
+                    : (Func<bool>)null,
                 // Routed into the same terminal-launch log the console path writes to: on a Release
                 // build Debug.WriteLine is gone, so this is the only way to see why an agent that
                 // dies during the handshake died.

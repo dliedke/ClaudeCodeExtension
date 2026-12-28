@@ -1173,7 +1173,7 @@
   "Use Default": "ใช้ค่าเริ่มต้น",
   "Send no language, so Claude Code's own setting applies.": "ไม่ส่งภาษา จึงใช้การตั้งค่าของ Claude Code เอง",
   "Find in chat": "ค้นหาในแชท",
-  "Suggest the next prompt (Claude Code)": "แนะนำพรอมต์ถัดไป (Claude Code)",
-  "After an answer, Claude Code suggests your next prompt. It appears dimmed in the empty prompt box; press Tab to use it. Native mode only. Each suggestion uses a few extra tokens. Turning this on applies to chats started afterwards.": "หลังจากได้คำตอบ Claude Code จะแนะนำพรอมต์ถัดไปของคุณ โดยแสดงแบบจางในช่องพรอมต์ที่ว่างอยู่ กด Tab เพื่อใช้ ใช้ได้เฉพาะโหมดเนทีฟ แต่ละคำแนะนำใช้โทเค็นเพิ่มเล็กน้อย การเปิดใช้มีผลกับแชตที่เริ่มหลังจากนั้น",
+  "Suggest the next prompt": "แนะนำพรอมต์ถัดไป",
+  "After an answer, the agent suggests your next prompt. It appears dimmed in the empty prompt box; press Tab to use it. Works in native mode with Claude Code and, experimentally, with Qwen Code and Grok. Each suggestion uses a few extra tokens. For Claude Code, turning this on applies to chats started afterwards.": "หลังจากได้คำตอบ เอเจนต์จะแนะนำพรอมต์ถัดไปของคุณ โดยแสดงแบบจางในช่องพรอมต์ที่ว่างอยู่ กด Tab เพื่อใช้ ใช้ได้ในโหมดเนทีฟกับ Claude Code และแบบทดลองกับ Qwen Code และ Grok แต่ละคำแนะนำใช้โทเค็นเพิ่มเล็กน้อย สำหรับ Claude Code การเปิดใช้มีผลกับแชตที่เริ่มหลังจากนั้น",
   "Tab to use": "กด Tab เพื่อใช้"
 }

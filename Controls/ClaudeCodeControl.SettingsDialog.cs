@@ -335,8 +335,8 @@ namespace ClaudeCodeVS
             promptStack.Children.Add(keepLastPromptCheck);
 
             var promptSuggestionsCheck = MakeCheckBox(
-                L("Suggest the next prompt (Claude Code)"),
-                L("After an answer, Claude Code suggests your next prompt. It appears dimmed in the empty prompt box; press Tab to use it. Native mode only. Each suggestion uses a few extra tokens. Turning this on applies to chats started afterwards."),
+                L("Suggest the next prompt"),
+                L("After an answer, the agent suggests your next prompt. It appears dimmed in the empty prompt box; press Tab to use it. Works in native mode with Claude Code and, experimentally, with Qwen Code and Grok. Each suggestion uses a few extra tokens. For Claude Code, turning this on applies to chats started afterwards."),
                 _settings.PromptSuggestionsEnabled, themeFg);
             promptStack.Children.Add(promptSuggestionsCheck);
 
