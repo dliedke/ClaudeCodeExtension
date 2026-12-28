@@ -1173,7 +1173,7 @@
   "Use Default": "استخدام الافتراضي",
   "Send no language, so Claude Code's own setting applies.": "لا يتم إرسال أي لغة، فيُطبَّق إعداد Claude Code نفسه.",
   "Find in chat": "بحث في الدردشة",
-  "Suggest the next prompt (Claude Code)": "اقتراح الموجّه التالي (Claude Code)",
-  "After an answer, Claude Code suggests your next prompt. It appears dimmed in the empty prompt box; press Tab to use it. Native mode only. Each suggestion uses a few extra tokens. Turning this on applies to chats started afterwards.": "بعد كل إجابة، يقترح Claude Code موجّهك التالي. يظهر باهتًا في مربع الموجّه الفارغ؛ اضغط Tab لاستخدامه. في الوضع الأصلي فقط. يستهلك كل اقتراح عددًا قليلًا من الرموز الإضافية. يسري التفعيل على المحادثات التي تبدأ بعد ذلك.",
+  "Suggest the next prompt": "اقتراح الموجّه التالي",
+  "After an answer, the agent suggests your next prompt. It appears dimmed in the empty prompt box; press Tab to use it. Works in native mode with Claude Code and, experimentally, with Qwen Code and Grok. Each suggestion uses a few extra tokens. For Claude Code, turning this on applies to chats started afterwards.": "بعد كل إجابة، يقترح الوكيل موجّهك التالي. يظهر باهتًا في مربع الموجّه الفارغ؛ اضغط Tab لاستخدامه. يعمل في الوضع الأصلي مع Claude Code، وتجريبيًا مع Qwen Code وGrok. يستهلك كل اقتراح عددًا قليلًا من الرموز الإضافية. في Claude Code يسري التفعيل على المحادثات التي تبدأ بعد ذلك.",
   "Tab to use": "Tab للاستخدام"
 }

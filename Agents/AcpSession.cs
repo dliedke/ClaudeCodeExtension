@@ -99,7 +99,19 @@ namespace ClaudeCodeVS.Agents
         /// the work in flight. See <see cref="SendAsync"/>.
         /// </summary>
         private int _inFlightPrompts;
+
+        /// <summary>Prompts sent so far; a suggestion that arrives after a newer prompt is dropped.</summary>
+        private long _promptGeneration;
         private volatile bool _disposed;
+
+        /// <summary>Qwen Code's own notification carrying a suggestion for the next prompt.</summary>
+        internal const string QwenSuggestionMethod = "qwen/notify/session/prompt-suggestion";
+
+        /// <summary>Grok's request for one. ACP puts "_" in front of extension methods on the wire.</summary>
+        internal const string GrokSuggestionMethod = "_x.ai/suggestPrompt";
+
+        /// <summary>Grok itself gives up after 45 s.</summary>
+        private static readonly TimeSpan SuggestionTimeout = TimeSpan.FromSeconds(50);
 
         public AcpSession(AcpSessionOptions options)
         {
@@ -859,6 +871,7 @@ namespace ClaudeCodeVS.Agents
             if (string.IsNullOrWhiteSpace(text)) return;
 
             Interlocked.Increment(ref _inFlightPrompts);
+            Interlocked.Increment(ref _promptGeneration);
 
             JToken result = null;
             ExceptionDispatchInfo failure = null;
@@ -932,6 +945,58 @@ namespace ClaudeCodeVS.Agents
             }
 
             Raise(AgentEvent.TurnCompleted(usage, null, cancelled));
+
+            if (string.Equals(stopReason, "end_turn", StringComparison.OrdinalIgnoreCase) &&
+                _options.RequestPromptSuggestion?.Invoke() == true)
+            {
+                RequestPromptSuggestionAsync(Interlocked.Read(ref _promptGeneration)).Forget();
+            }
+        }
+
+        /// <summary>
+        /// Asks Grok what the user is likely to type next. Best effort: an agent that does not know the
+        /// request, an error or a timeout only means there is no suggestion.
+        /// </summary>
+        private async Task RequestPromptSuggestionAsync(long generation)
+        {
+            try
+            {
+                using (var timeout = new CancellationTokenSource(SuggestionTimeout))
+                {
+                    JToken result = await RequestAsync(GrokSuggestionMethod, new JObject
+                    {
+                        ["sessionId"] = SessionId,
+                        ["generation"] = generation
+                    }, timeout.Token).ConfigureAwait(false);
+
+                    string suggestion = ReadSuggestion(result?["result"] as JObject ?? result as JObject);
+                    if (suggestion.Length > 0 && !_disposed && Interlocked.Read(ref _promptGeneration) == generation)
+                    {
+                        Raise(AgentEvent.PromptSuggested(suggestion));
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"ACP: no prompt suggestion: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// The <c>suggestion</c> text of a payload, or the first of <c>suggestions</c> (Qwen Code sends a
+        /// list instead when it is configured for more than one). Empty when there is none.
+        /// </summary>
+        internal static string ReadSuggestion(JObject payload)
+        {
+            string text = payload?["suggestion"]?.Type == JTokenType.String ? (string)payload["suggestion"] : null;
+
+            if (string.IsNullOrWhiteSpace(text) && payload?["suggestions"] is JArray list && list.Count > 0 &&
+                list[0].Type == JTokenType.String)
+            {
+                text = (string)list[0];
+            }
+
+            return text?.Trim() ?? string.Empty;
         }
 
         public async Task InterruptAsync(CancellationToken cancellationToken)
@@ -1062,6 +1127,17 @@ namespace ClaudeCodeVS.Agents
 
         private void HandleNotification(string method, JToken parameters)
         {
+            if (string.Equals(method?.TrimStart('_'), QwenSuggestionMethod, StringComparison.Ordinal))
+            {
+                string suggestion = ReadSuggestion(parameters as JObject);
+                if (suggestion.Length > 0 && !IsBusy &&
+                    string.Equals(parameters["sessionId"]?.ToString(), SessionId, StringComparison.Ordinal))
+                {
+                    Raise(AgentEvent.PromptSuggested(suggestion));
+                }
+                return;
+            }
+
             if (!string.Equals(method, "session/update", StringComparison.Ordinal))
             {
                 return;

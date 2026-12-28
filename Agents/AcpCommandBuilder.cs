@@ -95,6 +95,13 @@ namespace ClaudeCodeVS.Agents
         /// </summary>
         public Action<string> DiagnosticLog { get; set; }
 
+        /// <summary>
+        /// Asked after each completed turn: whether to request a suggestion for the user's next prompt
+        /// (Grok's <c>x.ai/suggestPrompt</c>). Null, the default, never asks — other agents do not know
+        /// the request. Qwen Code sends its suggestions unasked, so it needs nothing here.
+        /// </summary>
+        public Func<bool> RequestPromptSuggestion { get; set; }
+
         public IDictionary<string, string> EnvironmentOverrides { get; }
             = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
     }

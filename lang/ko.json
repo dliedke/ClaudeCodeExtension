@@ -1173,7 +1173,7 @@
   "Use Default": "기본값 사용",
   "Send no language, so Claude Code's own setting applies.": "언어를 보내지 않으므로 Claude Code 자체 설정이 적용됩니다.",
   "Find in chat": "채팅에서 찾기",
-  "Suggest the next prompt (Claude Code)": "다음 프롬프트 제안 (Claude Code)",
-  "After an answer, Claude Code suggests your next prompt. It appears dimmed in the empty prompt box; press Tab to use it. Native mode only. Each suggestion uses a few extra tokens. Turning this on applies to chats started afterwards.": "답변 후 Claude Code가 다음 프롬프트를 제안합니다. 빈 프롬프트 상자에 흐리게 표시되며 Tab 키를 눌러 사용할 수 있습니다. 네이티브 모드 전용입니다. 제안마다 약간의 추가 토큰을 사용합니다. 켜면 이후에 시작한 채팅에 적용됩니다.",
+  "Suggest the next prompt": "다음 프롬프트 제안",
+  "After an answer, the agent suggests your next prompt. It appears dimmed in the empty prompt box; press Tab to use it. Works in native mode with Claude Code and, experimentally, with Qwen Code and Grok. Each suggestion uses a few extra tokens. For Claude Code, turning this on applies to chats started afterwards.": "답변 후 에이전트가 다음 프롬프트를 제안합니다. 빈 프롬프트 상자에 흐리게 표시되며 Tab 키를 눌러 사용할 수 있습니다. 네이티브 모드의 Claude Code에서 작동하며 Qwen Code와 Grok은 실험적으로 지원합니다. 제안마다 약간의 추가 토큰을 사용합니다. Claude Code에서는 켠 이후에 시작한 채팅에 적용됩니다.",
   "Tab to use": "Tab으로 사용"
 }

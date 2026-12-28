@@ -1173,7 +1173,7 @@
   "Use Default": "Gunakan Default",
   "Send no language, so Claude Code's own setting applies.": "Tidak mengirim bahasa, sehingga pengaturan Claude Code sendiri yang berlaku.",
   "Find in chat": "Temukan di obrolan",
-  "Suggest the next prompt (Claude Code)": "Sarankan prompt berikutnya (Claude Code)",
-  "After an answer, Claude Code suggests your next prompt. It appears dimmed in the empty prompt box; press Tab to use it. Native mode only. Each suggestion uses a few extra tokens. Turning this on applies to chats started afterwards.": "Setelah jawaban, Claude Code menyarankan prompt Anda berikutnya. Saran tampil redup di kotak prompt yang kosong; tekan Tab untuk memakainya. Hanya mode native. Setiap saran memakai sedikit token tambahan. Pengaktifan berlaku untuk chat yang dimulai setelahnya.",
+  "Suggest the next prompt": "Sarankan prompt berikutnya",
+  "After an answer, the agent suggests your next prompt. It appears dimmed in the empty prompt box; press Tab to use it. Works in native mode with Claude Code and, experimentally, with Qwen Code and Grok. Each suggestion uses a few extra tokens. For Claude Code, turning this on applies to chats started afterwards.": "Setelah jawaban, agen menyarankan prompt Anda berikutnya. Saran tampil redup di kotak prompt yang kosong; tekan Tab untuk memakainya. Berfungsi dalam mode native dengan Claude Code dan, secara eksperimental, dengan Qwen Code dan Grok. Setiap saran memakai sedikit token tambahan. Untuk Claude Code, pengaktifan berlaku untuk chat yang dimulai setelahnya.",
   "Tab to use": "Tab untuk memakai"
 }

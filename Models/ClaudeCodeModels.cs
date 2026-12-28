@@ -613,7 +613,8 @@ namespace ClaudeCodeVS
         /// <summary>
         /// When true (the default, as in Claude Code's own VS Code extension), native-mode Claude chats
         /// ask the CLI to suggest the next prompt after each answer. Shown dimmed in the empty prompt
-        /// box, taken with Tab. Read when a chat launches; turning it off also hides it at once.
+        /// box, taken with Tab. Read when a chat launches; turning it off also hides it at once. Also
+        /// covers the suggestions of Qwen Code and Grok (experimental, not tested against the real CLIs).
         /// </summary>
         public bool PromptSuggestionsEnabled { get; set; } = true;
 

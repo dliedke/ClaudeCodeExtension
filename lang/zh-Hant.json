@@ -1173,7 +1173,7 @@
   "Use Default": "使用預設值",
   "Send no language, so Claude Code's own setting applies.": "不傳送語言，因此使用 Claude Code 本身的設定。",
   "Find in chat": "在聊天中尋找",
-  "Suggest the next prompt (Claude Code)": "建議下一則提示詞 (Claude Code)",
-  "After an answer, Claude Code suggests your next prompt. It appears dimmed in the empty prompt box; press Tab to use it. Native mode only. Each suggestion uses a few extra tokens. Turning this on applies to chats started afterwards.": "回答結束後，Claude Code 會建議您的下一則提示詞。它以淡色顯示在空的提示框中，按 Tab 即可使用。僅限原生模式。每則建議會消耗少量額外 token。開啟後對之後啟動的聊天生效。",
+  "Suggest the next prompt": "建議下一則提示詞",
+  "After an answer, the agent suggests your next prompt. It appears dimmed in the empty prompt box; press Tab to use it. Works in native mode with Claude Code and, experimentally, with Qwen Code and Grok. Each suggestion uses a few extra tokens. For Claude Code, turning this on applies to chats started afterwards.": "回答結束後，代理會建議您的下一則提示詞。它以淡色顯示在空的提示框中，按 Tab 即可使用。在原生模式下支援 Claude Code，並實驗性支援 Qwen Code 和 Grok。每則建議會消耗少量額外 token。對於 Claude Code，開啟後對之後啟動的聊天生效。",
   "Tab to use": "按 Tab 使用"
 }

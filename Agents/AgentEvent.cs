@@ -84,8 +84,9 @@ namespace ClaudeCodeVS.Agents
         SessionError,
 
         /// <summary>
-        /// The agent's guess at the user's next prompt, sent a moment after the turn ended. Claude Code
-        /// only, and not after every turn (never after the first one, measured on CLI 2.1.358).
+        /// The agent's guess at the user's next prompt, sent a moment after the turn ended. Claude
+        /// Code, Qwen Code and Grok only, and not after every turn (Claude Code: never after the first
+        /// one, measured on CLI 2.1.358).
         /// </summary>
         PromptSuggested
     }

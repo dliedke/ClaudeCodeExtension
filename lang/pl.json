@@ -1173,7 +1173,7 @@
   "Use Default": "Użyj domyślnego",
   "Send no language, so Claude Code's own setting applies.": "Nie wysyła języka, więc obowiązuje własne ustawienie Claude Code.",
   "Find in chat": "Znajdź w czacie",
-  "Suggest the next prompt (Claude Code)": "Proponuj następny prompt (Claude Code)",
-  "After an answer, Claude Code suggests your next prompt. It appears dimmed in the empty prompt box; press Tab to use it. Native mode only. Each suggestion uses a few extra tokens. Turning this on applies to chats started afterwards.": "Po odpowiedzi Claude Code proponuje następny prompt. Pojawia się przygaszony w pustym polu promptu; naciśnij Tab, aby go użyć. Tylko w trybie natywnym. Każda propozycja zużywa kilka dodatkowych tokenów. Włączenie dotyczy czatów rozpoczętych później.",
+  "Suggest the next prompt": "Proponuj następny prompt",
+  "After an answer, the agent suggests your next prompt. It appears dimmed in the empty prompt box; press Tab to use it. Works in native mode with Claude Code and, experimentally, with Qwen Code and Grok. Each suggestion uses a few extra tokens. For Claude Code, turning this on applies to chats started afterwards.": "Po odpowiedzi agent proponuje następny prompt. Pojawia się przygaszony w pustym polu promptu; naciśnij Tab, aby go użyć. Działa w trybie natywnym z Claude Code oraz eksperymentalnie z Qwen Code i Grok. Każda propozycja zużywa kilka dodatkowych tokenów. W Claude Code włączenie dotyczy czatów rozpoczętych później.",
   "Tab to use": "Tab, aby użyć"
 }
