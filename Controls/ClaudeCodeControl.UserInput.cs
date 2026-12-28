@@ -701,7 +701,8 @@ namespace ClaudeCodeVS
         /// </summary>
         /// <param name="prompt">The prompt text to add</param>
         /// <param name="filePaths">The file paths attached to this prompt</param>
-        private void AddToPromptHistory(string prompt, List<string> filePaths)
+        /// <param name="session">The parallel chat tab it was sent from; null for the panel and its own chat</param>
+        private void AddToPromptHistory(string prompt, List<string> filePaths, NativeChatSessionState session = null)
         {
             if (string.IsNullOrWhiteSpace(prompt))
                 return;
@@ -712,10 +713,18 @@ namespace ClaudeCodeVS
             if (_settings.PromptHistory == null)
                 _settings.PromptHistory = new System.Collections.Generic.List<PromptHistoryEntry>();
 
-            // Every prompt the user sends from the panel or the docked chat comes through here, so this
-            // is also where the "Keep last prompt visible" hint learns what to show.
-            _lastSentPrompt = prompt;
-            UpdateLastPromptHint();
+            // Every prompt the user sends comes through here, so this is also where the "Keep last
+            // prompt visible" hint learns what to show — in the chat the prompt was sent from only.
+            if (session != null)
+            {
+                session.ChatTranscript.LastSentPrompt = prompt;
+            }
+            else
+            {
+                _lastSentPrompt = prompt;
+                UpdateLastPromptHint();
+                if (ChatTranscript != null) ChatTranscript.LastSentPrompt = prompt;
+            }
 
             // Remove duplicate if it exists (same text)
             _settings.PromptHistory.RemoveAll(e => e.Text == prompt);
@@ -915,8 +924,7 @@ namespace ClaudeCodeVS
             _historyIndex = -1;
             _tempCurrentText = string.Empty;
             _tempCurrentFiles = new List<string>();
-            _lastSentPrompt = string.Empty;
-            UpdateLastPromptHint();
+            RefreshLastPromptHints(forget: true);
 
             SaveSettings();
 
@@ -944,14 +952,33 @@ namespace ClaudeCodeVS
                 return;
             }
 
-            LastPromptHint.Inlines.Clear();
-            LastPromptHint.Inlines.Add(new System.Windows.Documents.Run(L("Last prompt sent (Ctrl+Up to edit and resend):"))
-            {
-                FontStyle = FontStyles.Italic
-            });
-            LastPromptHint.Inlines.Add(new System.Windows.Documents.LineBreak());
-            LastPromptHint.Inlines.Add(new System.Windows.Documents.Run(_lastSentPrompt));
+            UI.LastPromptHint.Show(LastPromptHint, _lastSentPrompt);
             LastPromptHint.Visibility = Visibility.Visible;
+        }
+
+        /// <summary>
+        /// Applies "Keep last prompt visible" to the panel's prompt box and to every open chat after the
+        /// setting changed. Each chat keeps its own last prompt; <paramref name="forget"/> drops them all.
+        /// </summary>
+        private void RefreshLastPromptHints(bool forget = false)
+        {
+            ChatTranscriptView.KeepLastPromptVisible = _settings?.KeepLastPromptVisible == true;
+            if (forget) _lastSentPrompt = string.Empty;
+            UpdateLastPromptHint();
+
+            var transcripts = new List<ChatTranscriptView> { ChatTranscript };
+            lock (_sessionLock)
+            {
+                transcripts.AddRange(_nativeSessions.Values.Select(s => s.ChatTranscript));
+            }
+
+            foreach (ChatTranscriptView transcript in transcripts)
+            {
+                if (transcript == null) continue;
+
+                if (forget) transcript.LastSentPrompt = string.Empty;
+                else transcript.UpdateComposerPlaceholder();
+            }
         }
 
         /// <summary>

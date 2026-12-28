@@ -374,6 +374,42 @@ namespace ClaudeCodeVS.UI
                 ? Visibility.Visible
                 : Visibility.Collapsed;
 
+            UpdateComposerPlaceholder();
+        }
+
+        /// <summary>
+        /// "Keep last prompt visible" setting (off by default). Shared by every chat, like
+        /// <see cref="ShowVoiceTypingButton"/>; open chats pick a change up through
+        /// <see cref="UpdateComposerPlaceholder"/>.
+        /// </summary>
+        public static bool KeepLastPromptVisible { get; set; }
+
+        private string _lastSentPrompt = string.Empty;
+
+        /// <summary>
+        /// Last prompt the user sent in this chat, shown as the empty composer's placeholder while
+        /// <see cref="KeepLastPromptVisible"/> is on. Display only, never sent; forgotten when the
+        /// conversation is cleared.
+        /// </summary>
+        public string LastSentPrompt
+        {
+            get { return _lastSentPrompt; }
+            set
+            {
+                _lastSentPrompt = value ?? string.Empty;
+                UpdateComposerPlaceholder();
+            }
+        }
+
+        /// <summary>Redoes the text shown in the empty composer.</summary>
+        public void UpdateComposerPlaceholder()
+        {
+            if (KeepLastPromptVisible && _lastSentPrompt.Length > 0)
+            {
+                LastPromptHint.Show(ComposerPlaceholder, _lastSentPrompt);
+                return;
+            }
+
             // The full hint is for an empty chat; once the conversation has started a soft "Reply…"
             // is enough, and repeating the key hints under every answer is just noise.
             ComposerPlaceholder.Text = _hasUserMessage
@@ -3223,6 +3259,7 @@ namespace ClaudeCodeVS.UI
             if (hasUserMessage != _hasUserMessage)
             {
                 _hasUserMessage = hasUserMessage;
+                if (!hasUserMessage) _lastSentPrompt = string.Empty;
                 UpdateSendButtonVisibility();
             }
 
