@@ -183,6 +183,9 @@ namespace ClaudeCodeVS.Agents
                     return ParseRateLimit(root);
                 case "result":
                     return ParseResult(root);
+                case "prompt_suggestion":
+                    string suggestion = ((string)root["suggestion"])?.Trim();
+                    return string.IsNullOrEmpty(suggestion) ? Empty : One(AgentEvent.PromptSuggested(suggestion));
                 case "control_request":
                     return ParseControlRequest(root);
                 case "control_response":

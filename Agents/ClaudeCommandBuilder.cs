@@ -132,6 +132,14 @@ namespace ClaudeCodeVS.Agents
         public bool IncludePartialMessages { get; set; } = true;
 
         /// <summary>
+        /// Ask the CLI to suggest the user's next prompt after each turn
+        /// (<see cref="AgentEventKind.PromptSuggested"/>). Not part of the command line — it rides the
+        /// <c>initialize</c> request, see <see cref="ClaudeEditHook.BuildInitializeRequest"/>. Read at
+        /// launch only: the CLI has no live switch for it.
+        /// </summary>
+        public bool PromptSuggestions { get; set; }
+
+        /// <summary>
         /// Environment variables for the child process, chiefly the registry-refreshed PATH — a CLI
         /// installed after Visual Studio started is invisible to the PATH we inherited.
         /// </summary>

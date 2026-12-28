@@ -835,7 +835,9 @@ namespace ClaudeCodeVS
                 ExtraArguments = GetExtraLaunchArgs(provider),
 
                 // Null unless this is a TFVC-bound solution with "Auto-checkout TFVC files" on.
-                BeforeFileEdit = CreateTfvcCheckoutCallback(workspace, isWsl)
+                BeforeFileEdit = CreateTfvcCheckoutCallback(workspace, isWsl),
+
+                PromptSuggestions = _settings?.PromptSuggestionsEnabled != false
             };
 
             // A CLI installed after Visual Studio started is missing from the PATH we inherited; the
@@ -2566,6 +2568,12 @@ namespace ClaudeCodeVS
                     SetChatTabStatus(session, ChatTabStatus.Error);
                     break;
 
+                case AgentEventKind.PromptSuggested:
+                    // Late: the user already sent something else, so the suggestion answers the past.
+                    if (!session.TurnInFlight && session.ChatTranscript != null)
+                        session.ChatTranscript.PromptSuggestion = agentEvent.Text;
+                    break;
+
                 case AgentEventKind.TurnStarted:
                     BeginUnpromptedNativeTurnForSession(session);
                     break;
@@ -2647,6 +2655,11 @@ namespace ClaudeCodeVS
                 case AgentEventKind.SessionError:
                     AddNativeMessage(ChatMessageKind.Error, agentEvent.Text);
                     SetChatTabStatus(null, ChatTabStatus.Error);
+                    break;
+
+                case AgentEventKind.PromptSuggested:
+                    if (!_nativeTurnInFlight && ChatTranscript != null)
+                        ChatTranscript.PromptSuggestion = agentEvent.Text;
                     break;
 
                 case AgentEventKind.TurnStarted:

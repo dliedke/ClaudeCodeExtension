@@ -598,6 +598,14 @@ namespace ClaudeCodeVS
             // (Up/Down/Enter/Tab/Esc) before history navigation or send-on-Enter runs.
             if (HandleAtMentionKey(GetAtMentionPanelTarget(), e)) return;
 
+            if (ChatTranscriptView.AcceptsSuggestion(e.Key, Keyboard.Modifiers, PromptTextBox.Text, PanelPromptSuggestion))
+            {
+                PromptTextBox.Text = PanelPromptSuggestion;
+                PromptTextBox.CaretIndex = PromptTextBox.Text.Length;
+                e.Handled = true;
+                return;
+            }
+
             // Handle Ctrl+Up/Down for prompt history navigation
             if ((Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control)
             {
@@ -942,6 +950,15 @@ namespace ClaudeCodeVS
             if (LastPromptHint == null || PromptTextBox == null)
                 return;
 
+            // The agent's suggestion for the next prompt comes first: Tab takes it.
+            string suggestion = PanelPromptSuggestion;
+            if (suggestion.Length > 0 && string.IsNullOrEmpty(PromptTextBox.Text))
+            {
+                UI.LastPromptHint.ShowSuggestion(LastPromptHint, suggestion);
+                LastPromptHint.Visibility = Visibility.Visible;
+                return;
+            }
+
             bool show = _settings?.KeepLastPromptVisible == true
                         && !string.IsNullOrEmpty(_lastSentPrompt)
                         && string.IsNullOrEmpty(PromptTextBox.Text);
@@ -956,13 +973,20 @@ namespace ClaudeCodeVS
             LastPromptHint.Visibility = Visibility.Visible;
         }
 
+        /// <summary>The suggestion the panel's own chat offers for the next prompt; empty when there is none.</summary>
+        private string PanelPromptSuggestion
+        {
+            get { return IsNativeModeActive && ChatTranscript != null ? ChatTranscript.PromptSuggestion : string.Empty; }
+        }
+
         /// <summary>
-        /// Applies "Keep last prompt visible" to the panel's prompt box and to every open chat after the
+        /// Applies "Keep last prompt visible" and "Suggest the next prompt" to the panel's prompt box and to every open chat after the
         /// setting changed. Each chat keeps its own last prompt; <paramref name="forget"/> drops them all.
         /// </summary>
         private void RefreshLastPromptHints(bool forget = false)
         {
             ChatTranscriptView.KeepLastPromptVisible = _settings?.KeepLastPromptVisible == true;
+            ChatTranscriptView.ShowPromptSuggestions = _settings?.PromptSuggestionsEnabled != false;
             if (forget) _lastSentPrompt = string.Empty;
             UpdateLastPromptHint();
 

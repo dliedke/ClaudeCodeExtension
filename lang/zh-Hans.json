@@ -1172,5 +1172,8 @@
   "Language Claude Code answers in (any language name, e.g. japanese). Leave empty to use Claude Code's own setting.": "Claude Code 回复所用的语言（任意语言名称，例如 japanese）。留空则使用 Claude Code 自身的设置。",
   "Use Default": "使用默认值",
   "Send no language, so Claude Code's own setting applies.": "不发送语言，因此使用 Claude Code 自身的设置。",
-  "Find in chat": "在聊天中查找"
+  "Find in chat": "在聊天中查找",
+  "Suggest the next prompt (Claude Code)": "建议下一条提示词 (Claude Code)",
+  "After an answer, Claude Code suggests your next prompt. It appears dimmed in the empty prompt box; press Tab to use it. Native mode only. Each suggestion uses a few extra tokens. Turning this on applies to chats started afterwards.": "回答结束后，Claude Code 会建议您的下一条提示词。它以淡色显示在空的提示框中，按 Tab 即可使用。仅限原生模式。每条建议会消耗少量额外 token。开启后对之后启动的聊天生效。",
+  "Tab to use": "按 Tab 使用"
 }

@@ -30,6 +30,32 @@ namespace ClaudeCodeExtension.Tests
             "\"tool_input\":{\"file_path\":\"C:\\\\src\\\\a.cs\",\"content\":\"x\"}}}}";
 
         [TestMethod]
+        public void InitializeRequest_CarriesOnlyWhatTheSessionNeeds()
+        {
+            JObject suggestions = (JObject)ClaudeEditHook.BuildInitializeRequest(registerHook: false, promptSuggestions: true)["request"];
+            Assert.IsTrue((bool)suggestions["promptSuggestions"]);
+            Assert.IsNull(suggestions["hooks"]);
+
+            JObject both = (JObject)ClaudeEditHook.BuildInitializeRequest(registerHook: true, promptSuggestions: true)["request"];
+            Assert.IsTrue((bool)both["promptSuggestions"]);
+            Assert.IsNotNull(both["hooks"]);
+
+            Assert.IsNull(ClaudeEditHook.BuildInitializeRequest()["request"]["promptSuggestions"]);
+        }
+
+        [TestMethod]
+        public void PromptSuggestionLine_BecomesAnEvent()
+        {
+            var parser = new ClaudeStreamParser(true, 0);
+            var events = parser.Parse("{\"type\":\"prompt_suggestion\",\"suggestion\":\" yes, add a subtract method \",\"session_id\":\"s\"}");
+            Assert.AreEqual(1, events.Count);
+            Assert.AreEqual(AgentEventKind.PromptSuggested, events[0].Kind);
+            Assert.AreEqual("yes, add a subtract method", events[0].Text);
+            Assert.IsFalse(ClaudeStreamJsonSession.IsTurnOutput(events[0].Kind), "must not restart the turn");
+            Assert.AreEqual(0, parser.Parse("{\"type\":\"prompt_suggestion\",\"suggestion\":\"\"}").Count);
+        }
+
+        [TestMethod]
         public void InitializeRequest_RegistersAPreToolUseHookForTheEditTools()
         {
             JObject request = JObject.Parse(JsonConvert.SerializeObject(ClaudeEditHook.BuildInitializeRequest()));

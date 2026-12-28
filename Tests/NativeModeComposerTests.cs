@@ -15,6 +15,7 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
+using System.Windows.Input;
 using ClaudeCodeVS;
 using ClaudeCodeVS.UI;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -96,6 +97,62 @@ namespace ClaudeCodeExtension.Tests
                     ChatTranscriptView.KeepLastPromptVisible = original;
                 }
             });
+        }
+
+        [TestMethod]
+        public void PromptSuggestions_AreOnByDefault()
+        {
+            Assert.IsTrue(new ClaudeCodeSettings().PromptSuggestionsEnabled);
+            Assert.IsTrue(Newtonsoft.Json.JsonConvert.DeserializeObject<ClaudeCodeSettings>("{}").PromptSuggestionsEnabled);
+        }
+
+        [TestMethod]
+        public void PromptSuggestion_WinsOverLastPrompt_UntilTheTranscriptChanges()
+        {
+            MarkdownFormattingTests.RunOnSta(() =>
+            {
+                bool keep = ChatTranscriptView.KeepLastPromptVisible;
+                bool show = ChatTranscriptView.ShowPromptSuggestions;
+                try
+                {
+                    ChatTranscriptView.KeepLastPromptVisible = true;
+                    ChatTranscriptView.ShowPromptSuggestions = true;
+                    int changes = 0;
+                    var view = new ChatTranscriptView();
+                    view.PromptSuggestionChanged += (s, e) => changes++;
+                    view.Messages.Add(new ChatMessageViewModel(ChatMessageKind.User) { Text = "first" });
+                    view.LastSentPrompt = "first";
+
+                    view.PromptSuggestion = "add a test";
+                    StringAssert.StartsWith(PlaceholderText(view), "add a test");
+                    Assert.AreEqual(string.Empty, view.ComposerText, "a suggestion is never sent by itself");
+
+                    ChatTranscriptView.ShowPromptSuggestions = false;
+                    view.UpdateComposerPlaceholder();
+                    StringAssert.EndsWith(PlaceholderText(view), "first");
+                    ChatTranscriptView.ShowPromptSuggestions = true;
+
+                    view.Messages.Add(new ChatMessageViewModel(ChatMessageKind.User) { Text = "second" });
+                    Assert.AreEqual(string.Empty, view.PromptSuggestion);
+                    StringAssert.EndsWith(PlaceholderText(view), "first");
+                    Assert.AreEqual(2, changes);
+                }
+                finally
+                {
+                    ChatTranscriptView.KeepLastPromptVisible = keep;
+                    ChatTranscriptView.ShowPromptSuggestions = show;
+                }
+            });
+        }
+
+        [TestMethod]
+        public void AcceptsSuggestion_OnlyPlainTabInAnEmptyBox()
+        {
+            Assert.IsTrue(ChatTranscriptView.AcceptsSuggestion(Key.Tab, ModifierKeys.None, "", "add a test"));
+            Assert.IsFalse(ChatTranscriptView.AcceptsSuggestion(Key.Enter, ModifierKeys.None, "", "add a test"));
+            Assert.IsFalse(ChatTranscriptView.AcceptsSuggestion(Key.Tab, ModifierKeys.Shift, "", "add a test"));
+            Assert.IsFalse(ChatTranscriptView.AcceptsSuggestion(Key.Tab, ModifierKeys.None, "draft", "add a test"));
+            Assert.IsFalse(ChatTranscriptView.AcceptsSuggestion(Key.Tab, ModifierKeys.None, "", ""));
         }
 
         private static void Layout(FrameworkElement element)

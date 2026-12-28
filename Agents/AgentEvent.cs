@@ -81,7 +81,13 @@ namespace ClaudeCodeVS.Agents
         RateLimitUpdated,
 
         /// <summary>The session failed. Carries a human-readable message.</summary>
-        SessionError
+        SessionError,
+
+        /// <summary>
+        /// The agent's guess at the user's next prompt, sent a moment after the turn ended. Claude Code
+        /// only, and not after every turn (never after the first one, measured on CLI 2.1.358).
+        /// </summary>
+        PromptSuggested
     }
 
     /// <summary>
@@ -587,6 +593,11 @@ namespace ClaudeCodeVS.Agents
         public static AgentEvent InteractionRequested(AgentInteractionRequest interaction)
         {
             return new AgentEvent { Kind = AgentEventKind.InteractionRequested, Interaction = interaction };
+        }
+
+        public static AgentEvent PromptSuggested(string text)
+        {
+            return new AgentEvent { Kind = AgentEventKind.PromptSuggested, Text = text ?? string.Empty };
         }
 
         public static AgentEvent SessionError(string message)
