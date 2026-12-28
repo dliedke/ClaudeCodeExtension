@@ -11,6 +11,10 @@
  *
  * *******************************************************************************************************************/
 
+using System.Linq;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Documents;
 using ClaudeCodeVS;
 using ClaudeCodeVS.UI;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -32,6 +36,83 @@ namespace ClaudeCodeExtension.Tests
         public void CompactChatToolbar_IsOffByDefault()
         {
             Assert.IsFalse(new ClaudeCodeSettings().CompactChatToolbar);
+        }
+
+        [TestMethod]
+        public void KeepLastPromptVisible_ShowsEachChatsOwnPromptAsPlaceholder()
+        {
+            MarkdownFormattingTests.RunOnSta(() =>
+            {
+                bool original = ChatTranscriptView.KeepLastPromptVisible;
+                try
+                {
+                    ChatTranscriptView.KeepLastPromptVisible = true;
+                    var view = new ChatTranscriptView { LastSentPrompt = "fix the bug" };
+                    var other = new ChatTranscriptView();
+                    view.Messages.Add(new ChatMessageViewModel(ChatMessageKind.User) { Text = "fix the bug" });
+
+                    StringAssert.EndsWith(PlaceholderText(view), "fix the bug");
+                    Assert.AreEqual(string.Empty, view.ComposerText, "the hint must never become text that can be sent");
+                    Assert.IsFalse(PlaceholderText(other).Contains("fix the bug"));
+
+                    ChatTranscriptView.KeepLastPromptVisible = false;
+                    view.UpdateComposerPlaceholder();
+                    Assert.IsFalse(PlaceholderText(view).Contains("fix the bug"));
+
+                    ChatTranscriptView.KeepLastPromptVisible = true;
+                    view.Messages.Clear();
+                    Assert.IsFalse(PlaceholderText(view).Contains("fix the bug"), "a cleared chat forgets its prompt");
+                }
+                finally
+                {
+                    ChatTranscriptView.KeepLastPromptVisible = original;
+                }
+            });
+        }
+
+        [TestMethod]
+        public void KeepLastPromptVisible_LongPrompt_DoesNotGrowTheComposer()
+        {
+            MarkdownFormattingTests.RunOnSta(() =>
+            {
+                bool original = ChatTranscriptView.KeepLastPromptVisible;
+                try
+                {
+                    ChatTranscriptView.KeepLastPromptVisible = true;
+                    var view = new ChatTranscriptView();
+                    view.SetComposerMode(ChatTranscriptView.ComposerMode.Full);
+                    var grid = (FrameworkElement)view.FindName("ComposerInputGrid");
+
+                    Layout(view);
+                    double before = grid.ActualHeight;
+                    Assert.IsTrue(before > 0, "the composer must be laid out");
+
+                    view.LastSentPrompt = string.Join("\n", Enumerable.Repeat("a long line of the prompt", 60));
+                    Layout(view);
+                    Assert.AreEqual(before, grid.ActualHeight, 0.01);
+                }
+                finally
+                {
+                    ChatTranscriptView.KeepLastPromptVisible = original;
+                }
+            });
+        }
+
+        private static void Layout(FrameworkElement element)
+        {
+            for (int i = 0; i < 2; i++)
+            {
+                element.InvalidateMeasure();
+                element.Measure(new Size(500, 600));
+                element.Arrange(new Rect(0, 0, 500, 600));
+                element.UpdateLayout();
+            }
+        }
+
+        private static string PlaceholderText(ChatTranscriptView view)
+        {
+            var block = (TextBlock)view.FindName("ComposerPlaceholder");
+            return new TextRange(block.ContentStart, block.ContentEnd).Text;
         }
 
         [TestMethod]

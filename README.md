@@ -202,6 +202,10 @@ A huge thank you to every developer who took the time to improve this extension 
 
 ## Version History
 
+### Version 337.0
+- *Keep last prompt visible* (Settings → Prompt) now also works in chat tabs: the empty message box shows the last prompt you sent in that chat, dimmed.
+- Prompts sent from additional chat tabs are now saved to the prompt history, so **Ctrl+Up** recalls them too.
+
 ### Version 336.0
 - Native mode can now search the conversation: press **Ctrl+F** in a chat (or right-click a message → *Find in chat*) to find text in your prompts, the agent's replies and tool calls.
 - Enter/F3 and Shift+Enter/Shift+F3 move between the matches, and each one is scrolled into view and highlighted. The content of a collapsed tool call or thinking block is searched once you open it.

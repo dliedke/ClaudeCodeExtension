@@ -786,6 +786,13 @@ namespace ClaudeCodeVS
                 if (!string.IsNullOrEmpty(text))
                 {
                     fullPrompt.AppendLine(text);
+
+                    AddToPromptHistory(text, session.AttachedFiles.ToList(), session);
+
+                    // The next Ctrl+Up starts from this prompt again, as after a send from the panel.
+                    _historyIndex = -1;
+                    _tempCurrentText = string.Empty;
+                    _tempCurrentFiles = new List<string>();
                 }
 
                 session.ChatTranscript.ComposerText = string.Empty;

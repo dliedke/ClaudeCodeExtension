@@ -1467,10 +1467,16 @@
 						         Foreground="{DynamicResource {x:Static vsshell:VsBrushes.WindowTextKey}}"
 						         PreviewKeyDown="ComposerInput_PreviewKeyDown"
 						         TextChanged="ComposerInput_TextChanged"/>
+						<!-- Key hints, "Reply…" or the last prompt sent (UpdateComposerPlaceholder). Capped to
+						     the input's height, with margins that cancel out, so a long prompt is cut off
+						     instead of growing the composer. -->
 						<TextBlock x:Name="ComposerPlaceholder"
 						           Text="{local:Loc 'Ask anything · Enter to send · Ctrl+Up/Down for prompt history · Esc to stop'}"
 						           IsHitTestVisible="False"
-						           Margin="2,1,0,0"
+						           TextWrapping="Wrap"
+						           TextTrimming="CharacterEllipsis"
+						           MaxHeight="{Binding ActualHeight, ElementName=ComposerInput}"
+						           Margin="2,1,0,-1"
 						           Opacity="0.5"
 						           FontSize="{DynamicResource ChatFontSize}"
 						           VerticalAlignment="Top"

@@ -1928,7 +1928,7 @@ namespace ClaudeCodeVS
             _settings.DisableClipboardSend    = newDisableClipboardSend;
             _settings.SendSelectionReferenceOnly = newSendSelectionRefOnly;
             _settings.KeepLastPromptVisible   = newKeepLastPromptVisible;
-            UpdateLastPromptHint();
+            RefreshLastPromptHints();
             _settings.AutoBulletPromptLists   = autoBulletCheck.IsChecked == true;
             _settings.AtMentionEnabled =atMentionEnabledCheck.IsChecked == true;
             _settings.AtMentionFileTypes = (atFileTypesBox.Text ?? string.Empty).Trim();

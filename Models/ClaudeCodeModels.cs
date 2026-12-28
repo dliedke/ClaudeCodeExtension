@@ -604,7 +604,7 @@ namespace ClaudeCodeVS
         public bool SendSelectionReferenceOnly { get; set; } = false;
 
         /// <summary>
-        /// When true, the panel's prompt box shows the last prompt sent, dimmed, while it is empty
+        /// When true, the empty prompt box (panel or chat tab) shows the last prompt sent there, dimmed
         /// (issue #201) — a reminder of what the agent is working on while its output scrolls by.
         /// It is display only: typing replaces it and it is never sent. Default false.
         /// </summary>
