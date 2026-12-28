@@ -1172,5 +1172,8 @@
   "Language Claude Code answers in (any language name, e.g. japanese). Leave empty to use Claude Code's own setting.": "Claude Code'un yanıt verdiği dil (herhangi bir dil adı, ör. japanese). Claude Code'un kendi ayarını kullanmak için boş bırakın.",
   "Use Default": "Varsayılanı Kullan",
   "Send no language, so Claude Code's own setting applies.": "Dil gönderilmez, böylece Claude Code'un kendi ayarı geçerli olur.",
-  "Find in chat": "Sohbette bul"
+  "Find in chat": "Sohbette bul",
+  "Suggest the next prompt (Claude Code)": "Sonraki istemi öner (Claude Code)",
+  "After an answer, Claude Code suggests your next prompt. It appears dimmed in the empty prompt box; press Tab to use it. Native mode only. Each suggestion uses a few extra tokens. Turning this on applies to chats started afterwards.": "Bir yanıttan sonra Claude Code sonraki isteminizi önerir. Öneri, boş istem kutusunda soluk görünür; kullanmak için Tab tuşuna basın. Yalnızca yerel modda. Her öneri birkaç ek token kullanır. Açmak, sonrasında başlatılan sohbetler için geçerlidir.",
+  "Tab to use": "Kullanmak için Tab"
 }

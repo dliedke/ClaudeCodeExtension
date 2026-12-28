@@ -334,6 +334,12 @@ namespace ClaudeCodeVS
                 origKeepLastPromptVisible, themeFg);
             promptStack.Children.Add(keepLastPromptCheck);
 
+            var promptSuggestionsCheck = MakeCheckBox(
+                L("Suggest the next prompt (Claude Code)"),
+                L("After an answer, Claude Code suggests your next prompt. It appears dimmed in the empty prompt box; press Tab to use it. Native mode only. Each suggestion uses a few extra tokens. Turning this on applies to chats started afterwards."),
+                _settings.PromptSuggestionsEnabled, themeFg);
+            promptStack.Children.Add(promptSuggestionsCheck);
+
             var autoBulletCheck = MakeCheckBox(
                 L("Turn \"- \" at the start of a line into a bullet (•)"),
                 L("When enabled, typing \"- \" or \"* \" at the start of a line in the prompt box makes it a bullet, as in Claude.ai. A new line continues the list and a new line on an empty bullet ends it. Press Backspace right after the bullet to keep the \"- \" instead."),
@@ -1928,6 +1934,7 @@ namespace ClaudeCodeVS
             _settings.DisableClipboardSend    = newDisableClipboardSend;
             _settings.SendSelectionReferenceOnly = newSendSelectionRefOnly;
             _settings.KeepLastPromptVisible   = newKeepLastPromptVisible;
+            _settings.PromptSuggestionsEnabled = promptSuggestionsCheck.IsChecked == true;
             RefreshLastPromptHints();
             _settings.AutoBulletPromptLists   = autoBulletCheck.IsChecked == true;
             _settings.AtMentionEnabled =atMentionEnabledCheck.IsChecked == true;

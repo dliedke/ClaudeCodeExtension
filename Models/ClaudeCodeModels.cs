@@ -611,6 +611,13 @@ namespace ClaudeCodeVS
         public bool KeepLastPromptVisible { get; set; } = false;
 
         /// <summary>
+        /// When true (the default, as in Claude Code's own VS Code extension), native-mode Claude chats
+        /// ask the CLI to suggest the next prompt after each answer. Shown dimmed in the empty prompt
+        /// box, taken with Tab. Read when a chat launches; turning it off also hides it at once.
+        /// </summary>
+        public bool PromptSuggestionsEnabled { get; set; } = true;
+
+        /// <summary>
         /// When true, typing "- " or "* " at the start of a line in the prompt box (panel and chat
         /// composer) turns it into a "• " bullet, as Claude.ai does; a new line continues the list.
         /// The bullet is sent as typed. Default false (opt-in). Issue #269, see UI/PromptBulletLists.cs.

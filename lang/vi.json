@@ -1172,5 +1172,8 @@
   "Language Claude Code answers in (any language name, e.g. japanese). Leave empty to use Claude Code's own setting.": "Ngôn ngữ Claude Code dùng để trả lời (tên ngôn ngữ bất kỳ, vd. japanese). Để trống để dùng cài đặt riêng của Claude Code.",
   "Use Default": "Dùng mặc định",
   "Send no language, so Claude Code's own setting applies.": "Không gửi ngôn ngữ, nên cài đặt riêng của Claude Code được áp dụng.",
-  "Find in chat": "Tìm trong cuộc trò chuyện"
+  "Find in chat": "Tìm trong cuộc trò chuyện",
+  "Suggest the next prompt (Claude Code)": "Gợi ý prompt tiếp theo (Claude Code)",
+  "After an answer, Claude Code suggests your next prompt. It appears dimmed in the empty prompt box; press Tab to use it. Native mode only. Each suggestion uses a few extra tokens. Turning this on applies to chats started afterwards.": "Sau mỗi câu trả lời, Claude Code gợi ý prompt tiếp theo của bạn. Gợi ý hiện mờ trong ô prompt trống; nhấn Tab để dùng. Chỉ ở chế độ native. Mỗi gợi ý tốn thêm một ít token. Khi bật, tùy chọn áp dụng cho các cuộc trò chuyện bắt đầu sau đó.",
+  "Tab to use": "Tab để dùng"
 }

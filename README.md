@@ -27,6 +27,7 @@ Enjoying the extension? [Buy me a coffee](https://www.buymeacoffee.com/dliedke) 
 - **Integrated diff viewer** — For Git projects, the 📊 view shows uncommitted changes in a dedicated tab with search, double-click-to-open, and double-click-line-to-navigate. Optionally auto-opens when you send a prompt, and can track agent changes for per-file Keep/Undo review.
 
 - **Prompt history** — Last 50 prompts saved (with attached files). Browse with **Ctrl+Up / Ctrl+Down**; clear via right-click.
+- **Prompt suggestions** — Claude Code suggests your next prompt in native mode; press **Tab** to use it.
 
 - **Claude Code, Codex and Devin session history** — 📜 toolbar button lists past sessions for the current workspace; view, rename, label, delete, or resume any session, including the most recent one. Works on Windows and WSL.
 
@@ -201,6 +202,10 @@ A huge thank you to every developer who took the time to improve this extension 
 - [@wluisdev](https://github.com/wluisdev) — 1 PR
 
 ## Version History
+
+### Version 338.0
+- Claude Code chats in native mode now suggest your next prompt after an answer: it appears dimmed in the empty prompt box, and **Tab** puts it there to edit or send.
+- On by default; turn it off with *Settings → Prompt → Suggest the next prompt*. Each suggestion uses a few extra tokens.
 
 ### Version 337.0
 - *Keep last prompt visible* (Settings → Prompt) now also works in chat tabs: the empty message box shows the last prompt you sent in that chat, dimmed.

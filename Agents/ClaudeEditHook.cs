@@ -36,24 +36,37 @@ namespace ClaudeCodeVS.Agents
         /// <summary>Tools that write a file. Bash redirection and <c>sed -i</c> cannot be intercepted this way.</summary>
         internal const string ToolMatcher = "Write|Edit|MultiEdit|NotebookEdit";
 
-        /// <summary>The <c>initialize</c> control request that registers the hook.</summary>
-        internal static object BuildInitializeRequest()
+        /// <summary>
+        /// The session's one <c>initialize</c> control request: registers the hook and/or asks for
+        /// prompt suggestions. The suggestions go here rather than on <c>--prompt-suggestions</c>
+        /// because a field the CLI does not know is ignored (measured on 2.1.358), while an unknown
+        /// flag makes an older CLI refuse to start.
+        /// </summary>
+        internal static JObject BuildInitializeRequest(bool registerHook = true, bool promptSuggestions = false)
         {
-            return new
+            var request = new JObject { ["subtype"] = "initialize" };
+
+            if (registerHook)
             {
-                type = "control_request",
-                request_id = "init-" + Guid.NewGuid().ToString("N"),
-                request = new
+                request["hooks"] = JObject.FromObject(new
                 {
-                    subtype = "initialize",
-                    hooks = new
+                    PreToolUse = new[]
                     {
-                        PreToolUse = new[]
-                        {
-                            new { matcher = ToolMatcher, hookCallbackIds = new[] { CallbackId } }
-                        }
+                        new { matcher = ToolMatcher, hookCallbackIds = new[] { CallbackId } }
                     }
-                }
+                });
+            }
+
+            if (promptSuggestions)
+            {
+                request["promptSuggestions"] = true;
+            }
+
+            return new JObject
+            {
+                ["type"] = "control_request",
+                ["request_id"] = "init-" + Guid.NewGuid().ToString("N"),
+                ["request"] = request
             };
         }
 

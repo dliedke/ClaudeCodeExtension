@@ -1172,5 +1172,8 @@
   "Language Claude Code answers in (any language name, e.g. japanese). Leave empty to use Claude Code's own setting.": "Язык, на котором отвечает Claude Code (любое название языка, напр. japanese). Оставьте пустым, чтобы использовать собственную настройку Claude Code.",
   "Use Default": "По умолчанию",
   "Send no language, so Claude Code's own setting applies.": "Язык не передаётся, поэтому действует собственная настройка Claude Code.",
-  "Find in chat": "Найти в чате"
+  "Find in chat": "Найти в чате",
+  "Suggest the next prompt (Claude Code)": "Предлагать следующий промпт (Claude Code)",
+  "After an answer, Claude Code suggests your next prompt. It appears dimmed in the empty prompt box; press Tab to use it. Native mode only. Each suggestion uses a few extra tokens. Turning this on applies to chats started afterwards.": "После ответа Claude Code предлагает следующий промпт. Он отображается приглушённо в пустом поле ввода; нажмите Tab, чтобы использовать его. Только в нативном режиме. Каждое предложение расходует немного дополнительных токенов. Включение действует для чатов, начатых после этого.",
+  "Tab to use": "Tab — использовать"
 }

@@ -566,7 +566,7 @@ namespace ClaudeCodeVS.Agents
                 throw new AgentCliNotFoundException(_options.UseWsl ? WslCliNotFoundMessage : CliNotFoundMessage, ex);
             }
 
-            if (_options.BeforeFileEdit != null)
+            if (_options.BeforeFileEdit != null || _options.PromptSuggestions)
             {
                 // Written before anything else so the hook is registered ahead of the first prompt; the
                 // CLI accepts it while idle (measured) and answers with its own control_response, which
@@ -574,12 +574,13 @@ namespace ClaudeCodeVS.Agents
                 try
                 {
                     await host.WriteLineAsync(
-                        JsonConvert.SerializeObject(ClaudeEditHook.BuildInitializeRequest()), cancellationToken).ConfigureAwait(false);
+                        JsonConvert.SerializeObject(ClaudeEditHook.BuildInitializeRequest(
+                            _options.BeforeFileEdit != null, _options.PromptSuggestions)), cancellationToken).ConfigureAwait(false);
                 }
                 catch (Exception ex) when (!(ex is OperationCanceledException))
                 {
-                    // Without the hook edits still work, just without the pre-edit step.
-                    Debug.WriteLine($"ClaudeStreamJsonSession: pre-edit hook not registered: {ex.Message}");
+                    // The session still works, just without the pre-edit step and the suggestions.
+                    Debug.WriteLine($"ClaudeStreamJsonSession: initialize not delivered: {ex.Message}");
                 }
             }
         }

@@ -1338,6 +1338,7 @@ namespace ClaudeCodeVS
             }
 
             ChatTranscript.SendRequested += OnComposerSendRequested;
+            ChatTranscript.PromptSuggestionChanged += (s, e) => UpdateLastPromptHint();
             ChatTranscript.FilesDropped += OnComposerFilesDropped;
             ChatTranscript.AttachRequested += OnComposerAttachRequested;
             ChatTranscript.InsertSelectionRequested += OnComposerInsertSelectionRequested;

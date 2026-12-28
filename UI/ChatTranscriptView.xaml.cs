@@ -401,9 +401,55 @@ namespace ClaudeCodeVS.UI
             }
         }
 
+        /// <summary>
+        /// "Suggest the next prompt" setting (on by default). Shared by every chat, like
+        /// <see cref="KeepLastPromptVisible"/>.
+        /// </summary>
+        public static bool ShowPromptSuggestions { get; set; } = true;
+
+        private string _promptSuggestion = string.Empty;
+
+        /// <summary>
+        /// The agent's suggestion for the user's next prompt, shown as the empty composer's placeholder
+        /// and put into it by Tab. Empty when there is none or suggestions are off. Belongs to the last
+        /// answer: anything new in the transcript drops it.
+        /// </summary>
+        public string PromptSuggestion
+        {
+            get { return ShowPromptSuggestions ? _promptSuggestion : string.Empty; }
+            set
+            {
+                string suggestion = value ?? string.Empty;
+                if (_promptSuggestion == suggestion) return;
+
+                _promptSuggestion = suggestion;
+                UpdateComposerPlaceholder();
+                PromptSuggestionChanged?.Invoke(this, EventArgs.Empty);
+            }
+        }
+
+        /// <summary>Raised when <see cref="PromptSuggestion"/> changes, so the panel's prompt box can follow.</summary>
+        public event EventHandler PromptSuggestionChanged;
+
+        /// <summary>Whether this key press takes the suggestion shown in an empty prompt box: a plain Tab.</summary>
+        public static bool AcceptsSuggestion(System.Windows.Input.Key key, System.Windows.Input.ModifierKeys modifiers,
+            string boxText, string suggestion)
+        {
+            return key == System.Windows.Input.Key.Tab &&
+                   modifiers == System.Windows.Input.ModifierKeys.None &&
+                   string.IsNullOrEmpty(boxText) &&
+                   !string.IsNullOrEmpty(suggestion);
+        }
+
         /// <summary>Redoes the text shown in the empty composer.</summary>
         public void UpdateComposerPlaceholder()
         {
+            if (PromptSuggestion.Length > 0)
+            {
+                LastPromptHint.ShowSuggestion(ComposerPlaceholder, PromptSuggestion);
+                return;
+            }
+
             if (KeepLastPromptVisible && _lastSentPrompt.Length > 0)
             {
                 LastPromptHint.Show(ComposerPlaceholder, _lastSentPrompt);
@@ -2581,6 +2627,13 @@ namespace ClaudeCodeVS.UI
             ComposerPreviewKeyDown?.Invoke(this, e);
             if (e.Handled) return;
 
+            if (AcceptsSuggestion(e.Key, System.Windows.Input.Keyboard.Modifiers, ComposerInput.Text, PromptSuggestion))
+            {
+                SetComposerText(PromptSuggestion);
+                e.Handled = true;
+                return;
+            }
+
             if (e.Key == System.Windows.Input.Key.Escape)
             {
                 if (StopButton.Visibility == Visibility.Visible)
@@ -3253,6 +3306,8 @@ namespace ClaudeCodeVS.UI
 
         private void OnMessagesChanged(object sender, NotifyCollectionChangedEventArgs e)
         {
+            PromptSuggestion = string.Empty;
+
             bool hasUserMessage = e.Action == NotifyCollectionChangedAction.Add
                 ? _hasUserMessage || (e.NewItems != null && e.NewItems.OfType<ChatMessageViewModel>().Any(m => m.IsUser))
                 : Messages.Any(m => m.IsUser);
