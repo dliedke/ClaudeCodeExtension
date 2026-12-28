@@ -206,6 +206,7 @@ A huge thank you to every developer who took the time to improve this extension 
 ### Version 339.0
 - Next-prompt suggestions now also work with **Qwen Code** and **Grok** in native mode, under the same *Settings → Prompt → Suggest the next prompt* option.
 - Experimental: this has not been tested with the real Qwen Code and Grok yet. If it does not work, no suggestion appears and the chat is otherwise unaffected — please report it.
+- Thanks to [@Gh61](https://github.com/Gh61) for this release (#290).
 
 ### Version 338.0
 - Claude Code chats in native mode now suggest your next prompt after an answer: it appears dimmed in the empty prompt box, and **Tab** puts it there to edit or send.
