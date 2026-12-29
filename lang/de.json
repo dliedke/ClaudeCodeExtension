@@ -745,6 +745,9 @@
   "Starting…": "Wird gestartet…",
   "Stop": "Anhalten",
   "Stop the turn in progress (Esc)": "Laufenden Durchgang anhalten (Esc)",
+  "Stop the running subagents": "Laufende Subagenten anhalten",
+  "Waiting for its background work…": "Wartet auf eigene Hintergrundarbeit…",
+  "Stop this subagent": "Diesen Subagenten anhalten",
   "Stopped after {0}": "Angehalten nach {0}",
   "Stopping...": "Wird angehalten...",
   "Subagents": "Subagenten",
@@ -1175,5 +1178,10 @@
   "Find in chat": "Im Chat suchen",
   "Suggest the next prompt": "Nächsten Prompt vorschlagen",
   "After an answer, the agent suggests your next prompt. It appears dimmed in the empty prompt box; press Tab to use it. Works in native mode with Claude Code and, experimentally, with Qwen Code and Grok. Each suggestion uses a few extra tokens. For Claude Code, turning this on applies to chats started afterwards.": "Nach einer Antwort schlägt der Agent Ihren nächsten Prompt vor. Er erscheint abgeblendet im leeren Eingabefeld; mit Tab übernehmen Sie ihn. Funktioniert im nativen Modus mit Claude Code und experimentell mit Qwen Code und Grok. Jeder Vorschlag verbraucht einige zusätzliche Token. Bei Claude Code gilt das Einschalten für danach gestartete Chats.",
-  "Tab to use": "Tab zum Übernehmen"
+  "Tab to use": "Tab zum Übernehmen",
+  "Show running subagents above the status line": "Laufende Subagenten über der Statuszeile anzeigen",
+  "While a Claude Code subagent works, the bottom of the chat shows what it is doing right now, how many tools it has used and for how long. When it finishes, it moves into the conversation together with its report. Applies to subagents started afterwards.": "Während ein Subagent von Claude Code arbeitet, zeigt der untere Rand des Chats, was er gerade tut, wie viele Tools er verwendet hat und wie lange er schon läuft. Sobald er fertig ist, wandert er mit seinem Bericht in die Unterhaltung. Gilt für danach gestartete Subagenten.",
+  "1 tool": "1 Tool",
+  "{0} tools": "{0} Tools",
+  "Stopped before it finished.": "Vor dem Abschluss gestoppt."
 }

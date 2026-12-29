@@ -778,6 +778,13 @@ namespace ClaudeCodeVS
         public bool ExpandFailedToolCalls { get; set; } = true;
 
         /// <summary>
+        /// If true (default), a Claude Code native chat shows each running subagent and its current step
+        /// above the status line, and puts it into the conversation with its report when it ends. Off
+        /// leaves the Agent card where it was called. Applies to subagents started afterwards.
+        /// </summary>
+        public bool ShowRunningSubagents { get; set; } = true;
+
+        /// <summary>
         /// If true (default), a Claude Code native chat goes back to Plan mode once the turn that
         /// carried out an approved plan ends (issue #210). False keeps the conversation in the mode the
         /// plan was approved with — Accept edits, Manual or Skip permissions (issue #268). New chats

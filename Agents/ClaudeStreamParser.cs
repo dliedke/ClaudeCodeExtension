@@ -12,6 +12,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Diagnostics;
 using System.Globalization;
 using Newtonsoft.Json;
@@ -71,6 +72,21 @@ namespace ClaudeCodeVS.Agents
         // result.usage.iterations empty, so this is the only per-request figure the stream carries;
         // the turn's top-level usage is a sum over its requests and would overstate the context.
         private AgentUsage _lastMainUsage;
+
+        // Task ids of the subagents the main conversation launched that have not finished yet. Guarded by
+        // itself: the session drains it from the process-exit callback.
+        private readonly HashSet<string> _runningSubagents = new HashSet<string>(StringComparer.Ordinal);
+
+        // Subagents the CLI reported as completed that only wait for background work of their own, and the
+        // ones among them the CLI stopped listing without saying why yet. Same lock.
+        private readonly HashSet<string> _waitingSubagents = new HashSet<string>(StringComparer.Ordinal);
+        private readonly HashSet<string> _unlistedSubagents = new HashSet<string>(StringComparer.Ordinal);
+
+        // Task ids that have background work of their own running, from the latest background_tasks_changed. Same lock.
+        private readonly HashSet<string> _subagentsWithOwnWork = new HashSet<string>(StringComparer.Ordinal);
+
+        // Reports running subagents delivered through their SubagentHandback tool, by task id. Same lock.
+        private readonly Dictionary<string, string> _handedBackReports = new Dictionary<string, string>(StringComparer.Ordinal);
 
         // What a status line command would receive, kept up to date from init, rate-limit and result
         // events; a copy rides on every TurnCompleted (issue #188).
@@ -167,6 +183,13 @@ namespace ClaudeCodeVS.Agents
                 return Empty;
             }
 
+            IReadOnlyList<AgentEvent> ended = EndUnlistedSubagents(root);
+            IReadOnlyList<AgentEvent> events = ParseRoot(root);
+            return ended.Count == 0 ? events : ended.Concat(events).ToList();
+        }
+
+        private IReadOnlyList<AgentEvent> ParseRoot(JObject root)
+        {
             string type = (string)root["type"] ?? string.Empty;
 
             switch (type)
@@ -212,9 +235,23 @@ namespace ClaudeCodeVS.Agents
                 return ParseCompactBoundary(root);
             }
 
-            if ((string)root["subtype"] != "init")
+            switch ((string)root["subtype"])
             {
-                return Empty;
+                case "init":
+                    break;
+                case "task_started":
+                    return ParseSubagentStarted(root);
+                case "task_progress":
+                    return ParseSubagentProgress(root);
+                case "task_notification":
+                    return ParseSubagentFinished(root);
+                case "task_updated":
+                    return ParseTaskUpdated(root);
+                case "background_tasks_changed":
+                    ReadBackgroundTasks(root);
+                    return Empty;
+                default:
+                    return Empty;
             }
 
             // A new turn starts: the previous turn's last-assistant usage is no longer current.
@@ -235,6 +272,238 @@ namespace ClaudeCodeVS.Agents
                 Model,
                 ToStringList(root["tools"]),
                 ToStringList(root["slash_commands"])));
+        }
+
+        /// <summary>
+        /// A task started. Measured on CLI 2.1.358: the same three frames describe every task, so shell
+        /// commands (<c>local_bash</c>) and subagents launched by another subagent
+        /// (<c>parent_task_id</c>) are left out — a nested one reports to its parent, whose own progress
+        /// already names it. A finished subagent continued through SendMessage starts again under the
+        /// same task id, with the SendMessage call as its <c>tool_use_id</c>.
+        /// </summary>
+        private IReadOnlyList<AgentEvent> ParseSubagentStarted(JObject root)
+        {
+            string taskId = (string)root["task_id"];
+            string toolUseId = (string)root["tool_use_id"];
+            if ((string)root["task_type"] != "local_agent" || !string.IsNullOrEmpty((string)root["parent_task_id"]) ||
+                string.IsNullOrEmpty(taskId) || string.IsNullOrEmpty(toolUseId))
+            {
+                return Empty;
+            }
+
+            lock (_runningSubagents)
+            {
+                _runningSubagents.Add(taskId);
+                _waitingSubagents.Remove(taskId);
+                _unlistedSubagents.Remove(taskId);
+            }
+
+            return One(AgentEvent.SubagentChanged(AgentEventKind.SubagentStarted, new SubagentUpdate
+            {
+                TaskId = taskId,
+                ToolUseId = toolUseId,
+                AgentType = (string)root["subagent_type"] ?? string.Empty,
+                Description = (string)root["description"] ?? string.Empty,
+                IsBackground = (bool?)root["is_backgrounded"] ?? false
+            }));
+        }
+
+        /// <summary>One step of a running subagent; <c>description</c> is ready to show ("Reading a.txt").</summary>
+        private IReadOnlyList<AgentEvent> ParseSubagentProgress(JObject root)
+        {
+            string taskId = (string)root["task_id"] ?? string.Empty;
+            lock (_runningSubagents)
+            {
+                if (!_runningSubagents.Contains(taskId)) return Empty;
+            }
+
+            return One(AgentEvent.SubagentChanged(AgentEventKind.SubagentProgress, new SubagentUpdate
+            {
+                TaskId = taskId,
+                Activity = (string)root["description"] ?? string.Empty,
+                ToolUses = (int?)root["usage"]?["tool_uses"] ?? 0
+            }));
+        }
+
+        /// <summary>
+        /// A subagent ended. For a completed one <c>summary</c> is its whole report (measured with 8,000
+        /// characters); for a stopped one it only repeats the task's description, so it is left out.
+        /// </summary>
+        private IReadOnlyList<AgentEvent> ParseSubagentFinished(JObject root)
+        {
+            string taskId = (string)root["task_id"] ?? string.Empty;
+            string handedBack;
+            bool waits;
+            lock (_runningSubagents)
+            {
+                if (!_runningSubagents.Contains(taskId)) return Empty;
+
+                _handedBackReports.TryGetValue(taskId, out handedBack);
+                _handedBackReports.Remove(taskId);
+
+                waits = (string)root["status"] == "completed" && _subagentsWithOwnWork.Contains(taskId);
+                if (waits)
+                {
+                    _waitingSubagents.Add(taskId);
+                }
+                else
+                {
+                    ForgetSubagent(taskId);
+                }
+            }
+
+            if (waits)
+            {
+                string soFar = handedBack ?? (string)root["summary"] ?? string.Empty;
+                return One(AgentEvent.SubagentChanged(AgentEventKind.SubagentProgress, new SubagentUpdate
+                {
+                    TaskId = taskId,
+                    IsWaiting = true,
+                    ToolUses = (int?)root["usage"]?["tool_uses"] ?? 0,
+                    Report = TaskNotificationText.IsNotReportedYet(soFar) ? string.Empty : soFar
+                }));
+            }
+
+            SubagentOutcome outcome;
+            switch ((string)root["status"])
+            {
+                case "completed": outcome = SubagentOutcome.Completed; break;
+                case "failed": outcome = SubagentOutcome.Failed; break;
+                default: outcome = SubagentOutcome.Stopped; break;
+            }
+
+            return One(AgentEvent.SubagentChanged(AgentEventKind.SubagentCompleted, new SubagentUpdate
+            {
+                TaskId = taskId,
+                ToolUses = (int?)root["usage"]?["tool_uses"] ?? 0,
+                Outcome = outcome,
+                Report = outcome == SubagentOutcome.Stopped ? string.Empty : handedBack ?? (string)root["summary"] ?? string.Empty
+            }));
+        }
+
+        /// <summary>Call with the lock held.</summary>
+        private void ForgetSubagent(string taskId)
+        {
+            _runningSubagents.Remove(taskId);
+            _waitingSubagents.Remove(taskId);
+            _unlistedSubagents.Remove(taskId);
+        }
+
+        /// <summary>
+        /// The CLI's list of background work. A subagent that ends its turn while a task of its own still
+        /// runs is reported as completed, then listed in <c>waiting_task_ids</c> and woken up later.
+        /// </summary>
+        private void ReadBackgroundTasks(JObject root)
+        {
+            var listed = new HashSet<string>(StringComparer.Ordinal);
+            foreach (JToken id in root["waiting_task_ids"] as JArray ?? new JArray())
+            {
+                listed.Add((string)id ?? string.Empty);
+            }
+
+            lock (_runningSubagents)
+            {
+                _subagentsWithOwnWork.Clear();
+                foreach (JToken task in root["tasks"] as JArray ?? new JArray())
+                {
+                    listed.Add((string)task["task_id"] ?? string.Empty);
+                    string parent = (string)task["parent_task_id"];
+                    if (!string.IsNullOrEmpty(parent)) _subagentsWithOwnWork.Add(parent);
+                }
+
+                foreach (string taskId in _waitingSubagents)
+                {
+                    if (!listed.Contains(taskId)) _unlistedSubagents.Add(taskId);
+                }
+            }
+        }
+
+        /// <summary>Stopping a waiting subagent is only reported here; no task_notification follows.</summary>
+        private IReadOnlyList<AgentEvent> ParseTaskUpdated(JObject root)
+        {
+            string taskId = (string)root["task_id"] ?? string.Empty;
+            if ((string)(root["patch"] as JObject)?["status"] != "killed") return Empty;
+
+            lock (_runningSubagents)
+            {
+                if (!_waitingSubagents.Contains(taskId)) return Empty;
+                ForgetSubagent(taskId);
+            }
+
+            return One(AgentEvent.SubagentChanged(AgentEventKind.SubagentCompleted,
+                new SubagentUpdate { TaskId = taskId, Outcome = SubagentOutcome.Stopped }));
+        }
+
+        /// <summary>
+        /// A waiting subagent that dropped off the CLI's list was stopped or woken up if one of the task
+        /// frames right after says so. When the next other line comes first, it simply ended.
+        /// </summary>
+        private IReadOnlyList<AgentEvent> EndUnlistedSubagents(JObject root)
+        {
+            string subtype = (string)root["type"] == "system" ? (string)root["subtype"] ?? string.Empty : string.Empty;
+            if (subtype == "background_tasks_changed" || subtype.StartsWith("task_", StringComparison.Ordinal)) return Empty;
+
+            var events = new List<AgentEvent>();
+            lock (_runningSubagents)
+            {
+                foreach (string taskId in _unlistedSubagents.ToList())
+                {
+                    ForgetSubagent(taskId);
+                    events.Add(AgentEvent.SubagentChanged(AgentEventKind.SubagentCompleted,
+                        new SubagentUpdate { TaskId = taskId, Outcome = SubagentOutcome.Completed }));
+                }
+            }
+
+            return events;
+        }
+
+        /// <summary>
+        /// Measured in the auto permission mode (CLI 2.1.358): a subagent can deliver its report by calling
+        /// <c>SubagentHandback</c>. The end of the task then only repeats the description, and the Agent
+        /// call's result only says where the main agent finds the report.
+        /// </summary>
+        private void RememberHandedBackReport(string taskId, JArray content)
+        {
+            foreach (JToken block in content)
+            {
+                if ((string)block["type"] != "tool_use" || (string)block["name"] != "SubagentHandback") continue;
+
+                string report = (string)(block["input"] as JObject)?["message"];
+                if (string.IsNullOrWhiteSpace(taskId) || string.IsNullOrWhiteSpace(report)) continue;
+
+                lock (_runningSubagents)
+                {
+                    if (_runningSubagents.Contains(taskId)) _handedBackReports[taskId] = report;
+                }
+            }
+        }
+
+        /// <summary>
+        /// The process is gone, and its subagents with it: reports the ones that never got to say so as
+        /// stopped, so nothing keeps showing them as running.
+        /// </summary>
+        public IReadOnlyList<AgentEvent> StopRunningSubagents()
+        {
+            string[] taskIds;
+            lock (_runningSubagents)
+            {
+                taskIds = new string[_runningSubagents.Count];
+                _runningSubagents.CopyTo(taskIds);
+                _runningSubagents.Clear();
+                _waitingSubagents.Clear();
+                _unlistedSubagents.Clear();
+                _subagentsWithOwnWork.Clear();
+                _handedBackReports.Clear();
+            }
+
+            var events = new List<AgentEvent>();
+            foreach (string taskId in taskIds)
+            {
+                events.Add(AgentEvent.SubagentChanged(AgentEventKind.SubagentCompleted,
+                    new SubagentUpdate { TaskId = taskId, Outcome = SubagentOutcome.Stopped }));
+            }
+
+            return events;
         }
 
         private IReadOnlyList<AgentEvent> ParseStreamEvent(JObject root)
@@ -353,6 +622,7 @@ namespace ClaudeCodeVS.Agents
             // no buttons). Only its usage is kept, as before.
             if (!isMain)
             {
+                RememberHandedBackReport((string)root["agent_id"], content);
                 AgentUsage subagentUsage = ReadUsage(root["message"]?["usage"] as JObject);
                 return subagentUsage != null ? One(AgentEvent.UsageUpdated(subagentUsage)) : Empty;
             }
@@ -477,6 +747,10 @@ namespace ClaudeCodeVS.Agents
                 return Empty;
             }
 
+            // A plain string for some results ("User rejected tool use").
+            var structured = root["tool_use_result"] as JObject;
+            bool isBackgroundLaunch = (string)structured?["status"] == "async_launched";
+
             var events = new List<AgentEvent>();
 
             foreach (JToken block in content)
@@ -486,10 +760,12 @@ namespace ClaudeCodeVS.Agents
                     continue;
                 }
 
-                events.Add(AgentEvent.ToolCallCompleted(
+                AgentEvent completed = AgentEvent.ToolCallCompleted(
                     (string)block["tool_use_id"] ?? string.Empty,
                     FlattenResultContent(block["content"]),
-                    (bool?)block["is_error"] ?? false));
+                    (bool?)block["is_error"] ?? false);
+                completed.IsBackgroundLaunch = isBackgroundLaunch;
+                events.Add(completed);
             }
 
             return events;

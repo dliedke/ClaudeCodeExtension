@@ -70,6 +70,7 @@ namespace ClaudeCodeVS.Agents
         private string _resumeId = string.Empty;
         private Task _relaunchTask;
         private volatile bool _interruptRequested;
+        private volatile bool _subagentStopRequested;
         private volatile bool _sessionIdConfirmed;
         private volatile bool _disposed;
         private int _busy;
@@ -203,6 +204,7 @@ namespace ClaudeCodeVS.Agents
             // shutting down, not to this write. Clearing it made any send that landed between "stop
             // pressed" and "the CLI actually exits" turn the expected code-1 exit into a red
             // "exited unexpectedly" banner and skip the --resume relaunch. LaunchAsync clears it.
+            _subagentStopRequested = false;
             Volatile.Write(ref _busy, 1);
 
             var payload = new
@@ -260,6 +262,50 @@ namespace ClaudeCodeVS.Agents
                 // The process already went away — the turn is over either way.
                 Debug.WriteLine($"ClaudeStreamJsonSession: interrupt not delivered: {ex.Message}");
             }
+        }
+
+        /// <summary>
+        /// Stops every running subagent. Between turns the same <c>interrupt</c> request ends only the
+        /// background subagents (measured on CLI 2.1.358): the process stays, other background commands
+        /// go on, and the main agent does not start a turn to comment on it, as it does after
+        /// <see cref="StopSubagentAsync"/>. During a turn this is a plain <see cref="InterruptAsync"/>.
+        /// </summary>
+        public async Task<bool> StopAllSubagentsAsync(CancellationToken cancellationToken)
+        {
+            if (_disposed)
+            {
+                return false;
+            }
+
+            if (IsBusy)
+            {
+                await InterruptAsync(cancellationToken).ConfigureAwait(false);
+                return true;
+            }
+
+            // Not _interruptRequested, which means the process is on its way out and holds back live
+            // switches. This one only matters if the CLI was just starting a turn of its own, which the
+            // interrupt then ends together with the process.
+            _subagentStopRequested = true;
+
+            return IsSuccess(await SendControlRequestAsync(
+                new { subtype = "interrupt" }, "interrupt(subagents)", cancellationToken).ConfigureAwait(false));
+        }
+
+        /// <summary>
+        /// Stops one subagent, foreground or background; the turn and the other subagents go on. Its end
+        /// is reported by the usual <see cref="AgentEventKind.SubagentCompleted"/>. True only says that
+        /// the CLI took the request: it answers the same for a task it does not know.
+        /// </summary>
+        public async Task<bool> StopSubagentAsync(string taskId, CancellationToken cancellationToken)
+        {
+            if (_disposed || string.IsNullOrEmpty(taskId))
+            {
+                return false;
+            }
+
+            return IsSuccess(await SendControlRequestAsync(
+                new { subtype = "stop_task", task_id = taskId }, "stop_task", cancellationToken).ConfigureAwait(false));
         }
 
         /// <summary>
@@ -505,6 +551,7 @@ namespace ClaudeCodeVS.Agents
         {
             // The flag describes the process being replaced, so a fresh one always starts without it.
             _interruptRequested = false;
+            _subagentStopRequested = false;
 
             var launchOptions = new ClaudeSessionOptions
             {
@@ -807,12 +854,22 @@ namespace ClaudeCodeVS.Agents
 
             Volatile.Write(ref _busy, 0);
 
-            if (_interruptRequested)
+            ClaudeStreamParser parser = _parser;
+            if (parser != null)
+            {
+                foreach (AgentEvent stopped in parser.StopRunningSubagents())
+                {
+                    Raise(stopped);
+                }
+            }
+
+            if (_interruptRequested || _subagentStopRequested)
             {
                 // Expected: the CLI always exits after honouring an interrupt. Bring the session back on
                 // its own transcript so the next prompt continues the same conversation; the user never
                 // sees the process bounce.
                 _interruptRequested = false;
+                _subagentStopRequested = false;
                 _relaunchTask = Task.Run(async () =>
                 {
                     try

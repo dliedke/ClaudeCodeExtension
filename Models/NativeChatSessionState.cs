@@ -59,6 +59,9 @@ namespace ClaudeCodeVS
         public ChatMessageViewModel StreamingThinkingMessage { get; set; }
         public Dictionary<string, ChatMessageViewModel> PendingToolCalls { get; }
 
+        /// <summary>This chat's running subagents and their cards.</summary>
+        internal ClaudeCodeControl.RunningAgentRows RunningAgents { get; } = new ClaudeCodeControl.RunningAgentRows();
+
         // Turn state
         public DateTime TurnStartedUtc { get; set; }
         public bool TurnInFlight { get; set; }
@@ -212,6 +215,7 @@ namespace ClaudeCodeVS
         {
             try { ChatTranscript?.AbandonPendingInteractions(); } catch { }
             try { PendingToolCalls.Clear(); } catch { }
+            try { RunningAgents.Reset(ChatTranscript?.RunningAgents); } catch { }
             try { CodexPromptQueue.Clear(); } catch { }
             try { CodexTurnRendered?.TrySetResult(true); } catch { }
             try { while (PendingEvents.TryDequeue(out _)) { } } catch { }

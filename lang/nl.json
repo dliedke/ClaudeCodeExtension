@@ -745,6 +745,9 @@
   "Starting…": "Starten…",
   "Stop": "Stoppen",
   "Stop the turn in progress (Esc)": "De lopende beurt stoppen (Esc)",
+  "Stop the running subagents": "Actieve subagents stoppen",
+  "Waiting for its background work…": "Wacht op eigen achtergrondwerk…",
+  "Stop this subagent": "Deze subagent stoppen",
   "Stopped after {0}": "Gestopt na {0}",
   "Stopping...": "Bezig met stoppen...",
   "Subagents": "Subagents",
@@ -1175,5 +1178,10 @@
   "Find in chat": "Zoeken in chat",
   "Suggest the next prompt": "Volgende prompt voorstellen",
   "After an answer, the agent suggests your next prompt. It appears dimmed in the empty prompt box; press Tab to use it. Works in native mode with Claude Code and, experimentally, with Qwen Code and Grok. Each suggestion uses a few extra tokens. For Claude Code, turning this on applies to chats started afterwards.": "Na een antwoord stelt de agent je volgende prompt voor. Die verschijnt gedimd in het lege promptvak; druk op Tab om hem te gebruiken. Werkt in native modus met Claude Code en, experimenteel, met Qwen Code en Grok. Elk voorstel kost een paar extra tokens. Bij Claude Code geldt inschakelen voor chats die daarna worden gestart.",
-  "Tab to use": "Tab om te gebruiken"
+  "Tab to use": "Tab om te gebruiken",
+  "Show running subagents above the status line": "Actieve subagents boven de statusregel tonen",
+  "While a Claude Code subagent works, the bottom of the chat shows what it is doing right now, how many tools it has used and for how long. When it finishes, it moves into the conversation together with its report. Applies to subagents started afterwards.": "Terwijl een subagent van Claude Code werkt, toont de onderkant van de chat wat deze nu doet, hoeveel tools zijn gebruikt en hoe lang al. Na afloop verhuist de subagent met zijn rapport naar het gesprek. Geldt voor subagents die daarna worden gestart.",
+  "1 tool": "1 tool",
+  "{0} tools": "{0} tools",
+  "Stopped before it finished.": "Gestopt voordat het klaar was."
 }

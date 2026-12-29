@@ -745,6 +745,9 @@
   "Starting…": "Запуск…",
   "Stop": "Остановить",
   "Stop the turn in progress (Esc)": "Остановить текущий ход (Esc)",
+  "Stop the running subagents": "Остановить работающих субагентов",
+  "Waiting for its background work…": "Ожидает своих фоновых задач…",
+  "Stop this subagent": "Остановить этого субагента",
   "Stopped after {0}": "Остановлено через {0}",
   "Stopping...": "Остановка...",
   "Subagents": "Субагенты",
@@ -1175,5 +1178,10 @@
   "Find in chat": "Найти в чате",
   "Suggest the next prompt": "Предлагать следующий промпт",
   "After an answer, the agent suggests your next prompt. It appears dimmed in the empty prompt box; press Tab to use it. Works in native mode with Claude Code and, experimentally, with Qwen Code and Grok. Each suggestion uses a few extra tokens. For Claude Code, turning this on applies to chats started afterwards.": "После ответа агент предлагает следующий промпт. Он отображается приглушённо в пустом поле ввода; нажмите Tab, чтобы использовать его. Работает в нативном режиме с Claude Code и экспериментально с Qwen Code и Grok. Каждое предложение расходует немного дополнительных токенов. Для Claude Code включение действует для чатов, начатых после этого.",
-  "Tab to use": "Tab — использовать"
+  "Tab to use": "Tab — использовать",
+  "Show running subagents above the status line": "Показывать работающих субагентов над строкой состояния",
+  "While a Claude Code subagent works, the bottom of the chat shows what it is doing right now, how many tools it has used and for how long. When it finishes, it moves into the conversation together with its report. Applies to subagents started afterwards.": "Пока субагент Claude Code работает, внизу чата видно, что он делает сейчас, сколько инструментов использовал и как долго работает. По завершении он переходит в беседу вместе с отчётом. Действует для субагентов, запущенных после этого.",
+  "1 tool": "1 инструмент",
+  "{0} tools": "Инструментов: {0}",
+  "Stopped before it finished.": "Остановлен до завершения."
 }

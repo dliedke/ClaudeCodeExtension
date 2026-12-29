@@ -698,6 +698,8 @@ namespace ClaudeCodeVS
             // Stop/Interaction resolve the session from the sender, so the shared handlers are correct.
             transcript.StopRequested -= OnChatStopRequested;
             transcript.StopRequested += OnChatStopRequested;
+            transcript.StopSubagentRequested -= OnChatStopSubagentRequested;
+            transcript.StopSubagentRequested += OnChatStopSubagentRequested;
 
             transcript.InteractionResolved -= OnChatInteractionResolved;
             transcript.InteractionResolved += OnChatInteractionResolved;
@@ -2676,6 +2678,16 @@ namespace ClaudeCodeVS
                 catch { continue; }
 
                 string type = (string)obj["type"];
+                if (type == "queue-operation")
+                {
+                    // Written the moment a background subagent ends, also when nothing was left running
+                    // to deliver the notification to.
+                    string queued = obj["content"]?.Type == JTokenType.String ? (string)obj["content"] : null;
+                    builder.HandedBack.Read(queued);
+                    builder.AddTaskNotification(queued);
+                    continue;
+                }
+
                 if (type != "user" && type != "assistant") continue;
 
                 JToken message = obj["message"];
@@ -2695,12 +2707,28 @@ namespace ClaudeCodeVS
                             if ((string)part["type"] == "tool_result")
                             {
                                 builder.AddToolResult((string)part["tool_use_id"], part["content"],
-                                    (bool?)part["is_error"] ?? false);
+                                    (bool?)part["is_error"] ?? false,
+                                    (string)(obj["toolUseResult"] as JObject)?["status"] == "async_launched");
                             }
                         }
                     }
 
-                    builder.AddMessage(ChatMessageKind.User, ExtractUserText(content));
+                    // Not prompts: the CLI's note to the main agent that a background task ended, and
+                    // the reminders it adds next to one (isMeta).
+                    string userText = ExtractUserText(content);
+                    if (!builder.AddTaskNotification(userText) && !IsMetaTranscriptLine(obj) &&
+                        !TryReplayLocalCommand(builder, userText))
+                    {
+                        builder.AddMessage(ChatMessageKind.User, userText);
+                    }
+
+                    continue;
+                }
+
+                // Written by the CLI itself when a session that was cut off is resumed; not a reply.
+                if ((string)message["model"] == "<synthetic>" &&
+                    ExtractAssistantText(content).Trim() == "No response requested.")
+                {
                     continue;
                 }
 
@@ -2746,6 +2774,45 @@ namespace ClaudeCodeVS
             }
 
             return builder.Build(maxSummaryLines);
+        }
+
+        private static readonly Regex LocalCommandName =
+            new Regex(@"<command-name>\s*(.*?)\s*</command-name>", RegexOptions.Compiled | RegexOptions.Singleline);
+
+        private static readonly Regex LocalCommandArgs =
+            new Regex(@"<command-args>\s*(.*?)\s*</command-args>", RegexOptions.Compiled | RegexOptions.Singleline);
+
+        private static readonly Regex LocalCommandOutput =
+            new Regex(@"^\s*<local-command-(stdout|stderr)>(.*?)</local-command-\1>\s*$", RegexOptions.Compiled | RegexOptions.Singleline);
+
+        private static readonly Regex AnsiStyle = new Regex(@"\x1B\[[0-9;]*m", RegexOptions.Compiled);
+
+        /// <summary>
+        /// Slash commands are stored as tagged "user" lines. Replays one as the command the user typed and
+        /// its output as a notice. A model or effort switch is stored the same way when it came from the
+        /// chat's own selectors, so only its outcome is shown. False when the text is an ordinary prompt.
+        /// </summary>
+        private static bool TryReplayLocalCommand(ResumedTranscriptBuilder builder, string text)
+        {
+            if (IsCommandInvocationText(text))
+            {
+                string name = LocalCommandName.Match(text).Groups[1].Value;
+                if (name != "/model" && name != "/effort")
+                {
+                    builder.AddMessage(ChatMessageKind.User, (name + " " + LocalCommandArgs.Match(text).Groups[1].Value).Trim());
+                }
+
+                return true;
+            }
+
+            Match output = LocalCommandOutput.Match(text ?? string.Empty);
+            if (!output.Success)
+            {
+                return false;
+            }
+
+            builder.AddMessage(ChatMessageKind.Notice, AnsiStyle.Replace(output.Groups[2].Value, string.Empty).Trim());
+            return true;
         }
 
         /// <summary>One line of a summary row: the tool's glyph, name and target, as its card header reads.</summary>
@@ -2809,6 +2876,12 @@ namespace ClaudeCodeVS
             /// <summary>Full cards still waiting for their <c>tool_result</c>.</summary>
             private readonly Dictionary<string, ResumedTranscriptRow> _awaitingResult =
                 new Dictionary<string, ResumedTranscriptRow>(StringComparer.Ordinal);
+
+            /// <summary>Full cards of calls that start or continue a subagent, for its later report.</summary>
+            private readonly Dictionary<string, ResumedTranscriptRow> _subagentCalls =
+                new Dictionary<string, ResumedTranscriptRow>(StringComparer.Ordinal);
+
+            public HandedBackReports HandedBack { get; } = new HandedBackReports();
 
             private int _totalMessages;
             private int _shownMessages;
@@ -2898,6 +2971,10 @@ namespace ClaudeCodeVS
                 if (!string.IsNullOrEmpty(row.ToolCallId))
                 {
                     _awaitingResult[row.ToolCallId] = row;
+                    if (IsAgentCall(row.ToolName) || row.ToolName == "SendMessage")
+                    {
+                        _subagentCalls[row.ToolCallId] = row;
+                    }
                 }
 
                 if (_fullCards.Count > _maxToolCards)
@@ -2906,7 +2983,31 @@ namespace ClaudeCodeVS
                 }
             }
 
-            public void AddToolResult(string id, JToken content, bool isError)
+            /// <summary>
+            /// Puts a background subagent's report into the card of the call that started it. False when
+            /// the text is not a task notification.
+            /// </summary>
+            public bool AddTaskNotification(string text)
+            {
+                TaskNotificationText notification = TaskNotificationText.Parse(text);
+                if (notification == null)
+                {
+                    return false;
+                }
+
+                ResumedTranscriptRow row;
+                if (notification.Result.Length > 0 && !TaskNotificationText.IsNotReportedYet(notification.Result) &&
+                    _subagentCalls.TryGetValue(notification.ToolUseId, out row))
+                {
+                    row.ToolResult = TruncateToolResult(HandedBack.Resolve(notification.Result));
+                    row.IsError = notification.Status == "failed";
+                }
+
+                return true;
+            }
+
+            /// <param name="isBackgroundLaunch">The subagent only started; until its report turns up, it never finished.</param>
+            public void AddToolResult(string id, JToken content, bool isError, bool isBackgroundLaunch)
             {
                 ResumedTranscriptRow row;
                 if (string.IsNullOrEmpty(id) || !_awaitingResult.TryGetValue(id, out row))
@@ -2915,8 +3016,10 @@ namespace ClaudeCodeVS
                 }
 
                 _awaitingResult.Remove(id);
-                row.ToolResult = TruncateToolResult(ClaudeStreamParser.FlattenResultContent(content)) ?? string.Empty;
-                row.IsError = isError;
+                row.ToolResult = isBackgroundLaunch
+                    ? L("Stopped before it finished.")
+                    : TruncateToolResult(HandedBack.Resolve(ClaudeStreamParser.FlattenResultContent(content))) ?? string.Empty;
+                row.IsError = isError || isBackgroundLaunch;
             }
 
             public ResumedTranscript Build(int maxSummaryLines)
@@ -3005,6 +3108,8 @@ namespace ClaudeCodeVS
 
             private void Forget(ResumedTranscriptRow row)
             {
+                _subagentCalls.Remove(row.ToolCallId);
+
                 ResumedTranscriptRow waiting;
                 if (!string.IsNullOrEmpty(row.ToolCallId) &&
                     _awaitingResult.TryGetValue(row.ToolCallId, out waiting) && ReferenceEquals(waiting, row))
@@ -6696,6 +6801,16 @@ namespace ClaudeCodeVS
                 }
                 _nativeSessionMigrationSourceId = session.SessionId;
 
+                if (forceNewSession)
+                {
+                    _runningAgents.Reset(ChatTranscript.RunningAgents);
+                }
+                else
+                {
+                    _runningAgents.StopAll(ChatTranscript.Messages, ChatTranscript.RunningAgents);
+                }
+                ChatTranscript.SetSubagentsRunning(false);
+
                 _pendingToolCalls.Clear();
                 _streamingAssistantMessage = null;
                 _streamingThinkingMessage = null;
@@ -6883,6 +6998,16 @@ namespace ClaudeCodeVS
                     MigrateSessionTitleAndColor(previous.SessionId, newAgentSession.SessionId);
                 }
                 session.MigrationSourceSessionId = newAgentSession.SessionId;
+
+                if (forceNewSession || isHistoryResume)
+                {
+                    session.RunningAgents.Reset(transcript.RunningAgents);
+                }
+                else
+                {
+                    session.RunningAgents.StopAll(transcript.Messages, transcript.RunningAgents);
+                }
+                transcript.SetSubagentsRunning(false);
 
                 session.PendingToolCalls.Clear();
                 session.StreamingAssistantMessage = null;

@@ -745,6 +745,9 @@
   "Starting…": "Başlatılıyor…",
   "Stop": "Durdur",
   "Stop the turn in progress (Esc)": "Devam eden turu durdur (Esc)",
+  "Stop the running subagents": "Çalışan alt ajanları durdur",
+  "Waiting for its background work…": "Kendi arka plan işini bekliyor…",
+  "Stop this subagent": "Bu alt ajanı durdur",
   "Stopped after {0}": "{0} sonra durduruldu",
   "Stopping...": "Durduruluyor...",
   "Subagents": "Alt ajanlar",
@@ -1175,5 +1178,10 @@
   "Find in chat": "Sohbette bul",
   "Suggest the next prompt": "Sonraki istemi öner",
   "After an answer, the agent suggests your next prompt. It appears dimmed in the empty prompt box; press Tab to use it. Works in native mode with Claude Code and, experimentally, with Qwen Code and Grok. Each suggestion uses a few extra tokens. For Claude Code, turning this on applies to chats started afterwards.": "Bir yanıttan sonra ajan sonraki isteminizi önerir. Öneri, boş istem kutusunda soluk görünür; kullanmak için Tab tuşuna basın. Yerel modda Claude Code ile, deneysel olarak da Qwen Code ve Grok ile çalışır. Her öneri birkaç ek token kullanır. Claude Code için açmak, sonrasında başlatılan sohbetlerde geçerlidir.",
-  "Tab to use": "Kullanmak için Tab"
+  "Tab to use": "Kullanmak için Tab",
+  "Show running subagents above the status line": "Çalışan alt ajanları durum satırının üzerinde göster",
+  "While a Claude Code subagent works, the bottom of the chat shows what it is doing right now, how many tools it has used and for how long. When it finishes, it moves into the conversation together with its report. Applies to subagents started afterwards.": "Bir Claude Code alt ajanı çalışırken sohbetin alt kısmında o anda ne yaptığı, kaç araç kullandığı ve ne kadar süredir çalıştığı gösterilir. Bitince raporuyla birlikte konuşmaya taşınır. Sonradan başlatılan alt ajanlar için geçerlidir.",
+  "1 tool": "1 araç",
+  "{0} tools": "{0} araç",
+  "Stopped before it finished.": "Bitmeden durduruldu."
 }

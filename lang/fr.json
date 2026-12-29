@@ -745,6 +745,9 @@
   "Starting…": "Démarrage…",
   "Stop": "Arrêter",
   "Stop the turn in progress (Esc)": "Arrêter le tour en cours (Esc)",
+  "Stop the running subagents": "Arrêter les sous-agents en cours",
+  "Waiting for its background work…": "En attente de son travail en arrière-plan…",
+  "Stop this subagent": "Arrêter ce sous-agent",
   "Stopped after {0}": "Arrêté après {0}",
   "Stopping...": "Arrêt en cours...",
   "Subagents": "Sous-agents",
@@ -1175,5 +1178,10 @@
   "Find in chat": "Rechercher dans le chat",
   "Suggest the next prompt": "Suggérer le prochain prompt",
   "After an answer, the agent suggests your next prompt. It appears dimmed in the empty prompt box; press Tab to use it. Works in native mode with Claude Code and, experimentally, with Qwen Code and Grok. Each suggestion uses a few extra tokens. For Claude Code, turning this on applies to chats started afterwards.": "Après une réponse, l'agent suggère votre prochain prompt. Il apparaît estompé dans la zone de prompt vide ; appuyez sur Tab pour l'utiliser. Fonctionne en mode natif avec Claude Code et, à titre expérimental, avec Qwen Code et Grok. Chaque suggestion consomme quelques tokens supplémentaires. Pour Claude Code, l'activation s'applique aux chats démarrés ensuite.",
-  "Tab to use": "Tab pour l'utiliser"
+  "Tab to use": "Tab pour l'utiliser",
+  "Show running subagents above the status line": "Afficher les sous-agents en cours au-dessus de la ligne d'état",
+  "While a Claude Code subagent works, the bottom of the chat shows what it is doing right now, how many tools it has used and for how long. When it finishes, it moves into the conversation together with its report. Applies to subagents started afterwards.": "Pendant qu'un sous-agent de Claude Code travaille, le bas du chat indique ce qu'il fait, combien d'outils il a utilisés et depuis combien de temps. Une fois terminé, il rejoint la conversation avec son rapport. S'applique aux sous-agents démarrés ensuite.",
+  "1 tool": "1 outil",
+  "{0} tools": "{0} outils",
+  "Stopped before it finished.": "Arrêté avant la fin."
 }

@@ -745,6 +745,9 @@
   "Starting…": "正在启动…",
   "Stop": "停止",
   "Stop the turn in progress (Esc)": "停止进行中的轮次 (Esc)",
+  "Stop the running subagents": "停止正在运行的子代理",
+  "Waiting for its background work…": "正在等待其后台工作…",
+  "Stop this subagent": "停止此子代理",
   "Stopped after {0}": "已在 {0} 后停止",
   "Stopping...": "正在停止...",
   "Subagents": "子代理",
@@ -1175,5 +1178,10 @@
   "Find in chat": "在聊天中查找",
   "Suggest the next prompt": "建议下一条提示词",
   "After an answer, the agent suggests your next prompt. It appears dimmed in the empty prompt box; press Tab to use it. Works in native mode with Claude Code and, experimentally, with Qwen Code and Grok. Each suggestion uses a few extra tokens. For Claude Code, turning this on applies to chats started afterwards.": "回答结束后，代理会建议您的下一条提示词。它以淡色显示在空的提示框中，按 Tab 即可使用。在原生模式下支持 Claude Code，并实验性支持 Qwen Code 和 Grok。每条建议会消耗少量额外 token。对于 Claude Code，开启后对之后启动的聊天生效。",
-  "Tab to use": "按 Tab 使用"
+  "Tab to use": "按 Tab 使用",
+  "Show running subagents above the status line": "在状态行上方显示正在运行的子代理",
+  "While a Claude Code subagent works, the bottom of the chat shows what it is doing right now, how many tools it has used and for how long. When it finishes, it moves into the conversation together with its report. Applies to subagents started afterwards.": "Claude Code 子代理工作时，聊天底部会显示它当前正在做什么、已使用多少个工具以及已运行多久。完成后，它会连同报告一起移入对话。适用于之后启动的子代理。",
+  "1 tool": "1 个工具",
+  "{0} tools": "{0} 个工具",
+  "Stopped before it finished.": "在完成前已停止。"
 }

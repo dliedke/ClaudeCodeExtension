@@ -18,6 +18,7 @@ using System.Diagnostics;
 using System.Text;
 using System.Windows.Media;
 using System.Windows.Threading;
+using ClaudeCodeVS.Agents;
 using static ClaudeCodeVS.UI.Loc;
 
 namespace ClaudeCodeVS.UI
@@ -396,6 +397,59 @@ namespace ClaudeCodeVS.UI
         {
             _spinnerFrame = (_spinnerFrame + 1) % SpinnerFrames.Length;
             SpinnerGlyph = SpinnerFrames[_spinnerFrame];
+        }
+
+        /// <summary>
+        /// The subagent an Agent row stands for, or null. While it runs, the row is in the chat's
+        /// running-agents strip instead of the transcript.
+        /// </summary>
+        public SubagentRun Subagent { get; private set; }
+
+        private string _subagentActivity = string.Empty;
+        private string _subagentStats = string.Empty;
+
+        /// <summary>The subagent's type, or the tool's name when the CLI did not say.</summary>
+        public string SubagentTitle
+        {
+            get { return string.IsNullOrEmpty(Subagent?.AgentType) ? Header : Subagent.AgentType; }
+        }
+
+        /// <summary>What the subagent is doing now, as the CLI words it.</summary>
+        public string SubagentActivity
+        {
+            get { return _subagentActivity; }
+            private set { Set(ref _subagentActivity, value ?? string.Empty, nameof(SubagentActivity)); }
+        }
+
+        /// <summary>Tool calls so far and running time, e.g. <c>12 tools · 48s</c>.</summary>
+        public string SubagentStats
+        {
+            get { return _subagentStats; }
+            private set { Set(ref _subagentStats, value ?? string.Empty, nameof(SubagentStats)); }
+        }
+
+        public void SetSubagent(SubagentRun run)
+        {
+            Subagent = run;
+            RefreshSubagent(DateTime.UtcNow);
+        }
+
+        /// <summary>Takes over the subagent's current step, tool count and running time.</summary>
+        public void RefreshSubagent(DateTime nowUtc)
+        {
+            if (Subagent == null)
+            {
+                return;
+            }
+
+            SubagentActivity = Subagent.IsWaiting
+                ? L("Waiting for its background work…")
+                : Subagent.Activity.Length > 0 ? Subagent.Activity : L("Working…");
+
+            string elapsed = ChatFormatting.Duration(Subagent.Elapsed(nowUtc));
+            SubagentStats = Subagent.ToolUses == 0
+                ? elapsed
+                : (Subagent.ToolUses == 1 ? L("1 tool") : L("{0} tools", Subagent.ToolUses)) + " · " + elapsed;
         }
 
         /// <summary>Glyph shown before the tool name, chosen from the tool's family.</summary>

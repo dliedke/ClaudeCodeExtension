@@ -745,6 +745,9 @@
   "Starting…": "Iniciando…",
   "Stop": "Detener",
   "Stop the turn in progress (Esc)": "Detener el turno en curso (Esc)",
+  "Stop the running subagents": "Detener los subagentes en ejecución",
+  "Waiting for its background work…": "Esperando su trabajo en segundo plano…",
+  "Stop this subagent": "Detener este subagente",
   "Stopped after {0}": "Detenido tras {0}",
   "Stopping...": "Deteniendo...",
   "Subagents": "Subagentes",
@@ -1175,5 +1178,10 @@
   "Find in chat": "Buscar en el chat",
   "Suggest the next prompt": "Sugerir el siguiente prompt",
   "After an answer, the agent suggests your next prompt. It appears dimmed in the empty prompt box; press Tab to use it. Works in native mode with Claude Code and, experimentally, with Qwen Code and Grok. Each suggestion uses a few extra tokens. For Claude Code, turning this on applies to chats started afterwards.": "Después de una respuesta, el agente sugiere tu siguiente prompt. Aparece atenuado en el cuadro de prompt vacío; pulsa Tab para usarlo. Funciona en modo nativo con Claude Code y, de forma experimental, con Qwen Code y Grok. Cada sugerencia consume algunos tokens adicionales. En Claude Code, al activarlo se aplica a los chats iniciados después.",
-  "Tab to use": "Tab para usarlo"
+  "Tab to use": "Tab para usarlo",
+  "Show running subagents above the status line": "Mostrar los subagentes en ejecución encima de la línea de estado",
+  "While a Claude Code subagent works, the bottom of the chat shows what it is doing right now, how many tools it has used and for how long. When it finishes, it moves into the conversation together with its report. Applies to subagents started afterwards.": "Mientras trabaja un subagente de Claude Code, la parte inferior del chat muestra qué está haciendo, cuántas herramientas ha usado y cuánto tiempo lleva. Al terminar, pasa a la conversación junto con su informe. Se aplica a los subagentes iniciados después.",
+  "1 tool": "1 herramienta",
+  "{0} tools": "{0} herramientas",
+  "Stopped before it finished.": "Se detuvo antes de terminar."
 }

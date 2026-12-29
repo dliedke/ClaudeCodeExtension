@@ -27,6 +27,7 @@ Enjoying the extension? [Buy me a coffee](https://www.buymeacoffee.com/dliedke) 
 - **Integrated diff viewer** — For Git projects, the 📊 view shows uncommitted changes in a dedicated tab with search, double-click-to-open, and double-click-line-to-navigate. Optionally auto-opens when you send a prompt, and can track agent changes for per-file Keep/Undo review.
 
 - **Prompt history** — Last 50 prompts saved (with attached files). Browse with **Ctrl+Up / Ctrl+Down**; clear via right-click.
+- **Running subagents** — native mode shows what each Claude Code subagent is doing right now, and adds its report to the conversation when it finishes.
 - **Prompt suggestions** — Claude Code (experimentally also Qwen Code and Grok) suggests your next prompt in native mode; press **Tab** to use it.
 
 - **Claude Code, Codex and Devin session history** — 📜 toolbar button lists past sessions for the current workspace; view, rename, label, delete, or resume any session, including the most recent one. Works on Windows and WSL.
@@ -202,6 +203,13 @@ A huge thank you to every developer who took the time to improve this extension 
 - [@wluisdev](https://github.com/wluisdev) — 1 PR
 
 ## Version History
+
+### Version 340.0
+- Claude Code chats in native mode now show each running subagent at the bottom of the chat, with what it is doing right now, how many tools it has used and for how long. When it finishes, it moves into the conversation together with its report.
+- Each running subagent has its own stop button, and **Stop** in the chat stays available while any subagent works, even after the answer is finished.
+- Reports of background subagents are now part of the conversation, also after resuming a session.
+- A resumed conversation no longer shows slash commands and model switches as raw tags.
+- On by default; turn it off with *Settings → Native mode → Show running subagents above the status line*.
 
 ### Version 339.0
 - Next-prompt suggestions now also work with **Qwen Code** and **Grok** in native mode, under the same *Settings → Prompt → Suggest the next prompt* option.

@@ -745,6 +745,9 @@
   "Starting…": "Avvio…",
   "Stop": "Interrompi",
   "Stop the turn in progress (Esc)": "Interrompi il turno in corso (Esc)",
+  "Stop the running subagents": "Interrompi i subagenti in esecuzione",
+  "Waiting for its background work…": "In attesa del proprio lavoro in background…",
+  "Stop this subagent": "Interrompi questo subagente",
   "Stopped after {0}": "Interrotto dopo {0}",
   "Stopping...": "Interruzione in corso...",
   "Subagents": "Subagenti",
@@ -1175,5 +1178,10 @@
   "Find in chat": "Trova nella chat",
   "Suggest the next prompt": "Suggerisci il prossimo prompt",
   "After an answer, the agent suggests your next prompt. It appears dimmed in the empty prompt box; press Tab to use it. Works in native mode with Claude Code and, experimentally, with Qwen Code and Grok. Each suggestion uses a few extra tokens. For Claude Code, turning this on applies to chats started afterwards.": "Dopo una risposta, l'agente suggerisce il prossimo prompt. Appare attenuato nella casella del prompt vuota; premi Tab per usarlo. Funziona in modalità nativa con Claude Code e, in via sperimentale, con Qwen Code e Grok. Ogni suggerimento consuma alcuni token in più. Per Claude Code l'attivazione vale per le chat avviate in seguito.",
-  "Tab to use": "Tab per usarlo"
+  "Tab to use": "Tab per usarlo",
+  "Show running subagents above the status line": "Mostra i subagenti in esecuzione sopra la riga di stato",
+  "While a Claude Code subagent works, the bottom of the chat shows what it is doing right now, how many tools it has used and for how long. When it finishes, it moves into the conversation together with its report. Applies to subagents started afterwards.": "Mentre un subagente di Claude Code lavora, la parte inferiore della chat mostra cosa sta facendo, quanti strumenti ha usato e da quanto tempo. Al termine passa nella conversazione insieme al suo rapporto. Si applica ai subagenti avviati in seguito.",
+  "1 tool": "1 strumento",
+  "{0} tools": "{0} strumenti",
+  "Stopped before it finished.": "Interrotto prima della fine."
 }

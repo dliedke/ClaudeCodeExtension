@@ -745,6 +745,9 @@
   "Starting…": "جارٍ البدء…",
   "Stop": "إيقاف",
   "Stop the turn in progress (Esc)": "إيقاف الجولة الجارية (Esc)",
+  "Stop the running subagents": "إيقاف الوكلاء الفرعيين قيد التشغيل",
+  "Waiting for its background work…": "بانتظار عمله في الخلفية…",
+  "Stop this subagent": "إيقاف هذا الوكيل الفرعي",
   "Stopped after {0}": "توقف بعد {0}",
   "Stopping...": "جارٍ الإيقاف...",
   "Subagents": "الوكلاء الفرعيون",
@@ -1175,5 +1178,10 @@
   "Find in chat": "بحث في الدردشة",
   "Suggest the next prompt": "اقتراح الموجّه التالي",
   "After an answer, the agent suggests your next prompt. It appears dimmed in the empty prompt box; press Tab to use it. Works in native mode with Claude Code and, experimentally, with Qwen Code and Grok. Each suggestion uses a few extra tokens. For Claude Code, turning this on applies to chats started afterwards.": "بعد كل إجابة، يقترح الوكيل موجّهك التالي. يظهر باهتًا في مربع الموجّه الفارغ؛ اضغط Tab لاستخدامه. يعمل في الوضع الأصلي مع Claude Code، وتجريبيًا مع Qwen Code وGrok. يستهلك كل اقتراح عددًا قليلًا من الرموز الإضافية. في Claude Code يسري التفعيل على المحادثات التي تبدأ بعد ذلك.",
-  "Tab to use": "Tab للاستخدام"
+  "Tab to use": "Tab للاستخدام",
+  "Show running subagents above the status line": "إظهار الوكلاء الفرعيين قيد التشغيل فوق سطر الحالة",
+  "While a Claude Code subagent works, the bottom of the chat shows what it is doing right now, how many tools it has used and for how long. When it finishes, it moves into the conversation together with its report. Applies to subagents started afterwards.": "أثناء عمل وكيل فرعي في Claude Code، يعرض أسفل الدردشة ما يفعله الآن وعدد الأدوات التي استخدمها ومدة عمله. وعند انتهائه ينتقل إلى المحادثة مع تقريره. ينطبق على الوكلاء الفرعيين الذين يبدأون بعد ذلك.",
+  "1 tool": "أداة واحدة",
+  "{0} tools": "{0} أدوات",
+  "Stopped before it finished.": "توقف قبل أن ينتهي."
 }

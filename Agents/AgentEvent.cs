@@ -88,7 +88,20 @@ namespace ClaudeCodeVS.Agents
         /// Code, Qwen Code and Grok only, and not after every turn (Claude Code: never after the first
         /// one, measured on CLI 2.1.358).
         /// </summary>
-        PromptSuggested
+        PromptSuggested,
+
+        /// <summary>
+        /// A subagent the main conversation launched started working. This and the next two are Claude
+        /// Code only, carry <see cref="AgentEvent.Subagent"/>, and can arrive between turns: a background
+        /// subagent keeps working after the turn that launched it ended.
+        /// </summary>
+        SubagentStarted,
+
+        /// <summary>A running subagent moved on to its next step.</summary>
+        SubagentProgress,
+
+        /// <summary>A subagent finished, failed or was stopped. Carries its final report.</summary>
+        SubagentCompleted
     }
 
     /// <summary>
@@ -484,6 +497,15 @@ namespace ClaudeCodeVS.Agents
 
         public bool IsError { get; set; }
 
+        /// <summary>
+        /// True on a <see cref="AgentEventKind.ToolCallCompleted"/> that only confirms a subagent went to
+        /// the background; its report comes later with <see cref="AgentEventKind.SubagentCompleted"/>.
+        /// </summary>
+        public bool IsBackgroundLaunch { get; set; }
+
+        // --- SubagentStarted / SubagentProgress / SubagentCompleted ---
+        public SubagentUpdate Subagent { get; set; }
+
         // --- TurnCompleted ---
         public AgentUsage Usage { get; set; }
         public IReadOnlyList<AgentPermissionDenial> PermissionDenials { get; set; }
@@ -599,6 +621,11 @@ namespace ClaudeCodeVS.Agents
         public static AgentEvent PromptSuggested(string text)
         {
             return new AgentEvent { Kind = AgentEventKind.PromptSuggested, Text = text ?? string.Empty };
+        }
+
+        public static AgentEvent SubagentChanged(AgentEventKind kind, SubagentUpdate update)
+        {
+            return new AgentEvent { Kind = kind, Subagent = update };
         }
 
         public static AgentEvent SessionError(string message)
