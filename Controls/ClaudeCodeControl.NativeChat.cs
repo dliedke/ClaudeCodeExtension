@@ -698,6 +698,8 @@ namespace ClaudeCodeVS
             // Stop/Interaction resolve the session from the sender, so the shared handlers are correct.
             transcript.StopRequested -= OnChatStopRequested;
             transcript.StopRequested += OnChatStopRequested;
+            transcript.StopSubagentRequested -= OnChatStopSubagentRequested;
+            transcript.StopSubagentRequested += OnChatStopSubagentRequested;
 
             transcript.InteractionResolved -= OnChatInteractionResolved;
             transcript.InteractionResolved += OnChatInteractionResolved;
@@ -6806,6 +6808,7 @@ namespace ClaudeCodeVS
                 {
                     _runningAgents.StopAll(ChatTranscript.Messages, ChatTranscript.RunningAgents);
                 }
+                ChatTranscript.SetSubagentsRunning(false);
 
                 _pendingToolCalls.Clear();
                 _streamingAssistantMessage = null;
@@ -7003,6 +7006,7 @@ namespace ClaudeCodeVS
                 {
                     session.RunningAgents.StopAll(transcript.Messages, transcript.RunningAgents);
                 }
+                transcript.SetSubagentsRunning(false);
 
                 session.PendingToolCalls.Clear();
                 session.StreamingAssistantMessage = null;

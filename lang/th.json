@@ -745,6 +745,8 @@
   "Starting…": "กำลังเริ่ม…",
   "Stop": "หยุด",
   "Stop the turn in progress (Esc)": "หยุดรอบที่กำลังทำงาน (Esc)",
+  "Stop the running subagents": "หยุดซับเอเจนต์ที่กำลังทำงาน",
+  "Stop this subagent": "หยุดซับเอเจนต์นี้",
   "Stopped after {0}": "หยุดหลังจาก {0}",
   "Stopping...": "กำลังหยุด...",
   "Subagents": "เอเจนต์ย่อย",

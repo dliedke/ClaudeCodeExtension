@@ -745,6 +745,8 @@
   "Starting…": "Iniciando…",
   "Stop": "Detener",
   "Stop the turn in progress (Esc)": "Detener el turno en curso (Esc)",
+  "Stop the running subagents": "Detener los subagentes en ejecución",
+  "Stop this subagent": "Detener este subagente",
   "Stopped after {0}": "Detenido tras {0}",
   "Stopping...": "Deteniendo...",
   "Subagents": "Subagentes",

@@ -745,6 +745,8 @@
   "Starting…": "Starten…",
   "Stop": "Stoppen",
   "Stop the turn in progress (Esc)": "De lopende beurt stoppen (Esc)",
+  "Stop the running subagents": "Actieve subagents stoppen",
+  "Stop this subagent": "Deze subagent stoppen",
   "Stopped after {0}": "Gestopt na {0}",
   "Stopping...": "Bezig met stoppen...",
   "Subagents": "Subagents",

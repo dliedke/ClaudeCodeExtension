@@ -14,7 +14,10 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using ClaudeCodeVS.Agents;
 using ClaudeCodeVS.UI;
 using static ClaudeCodeVS.UI.Loc;
@@ -31,6 +34,49 @@ namespace ClaudeCodeVS
         {
             agents.Apply(agentEvent, chat.Messages, chat.RunningAgents, pendingToolCalls,
                 _settings?.ShowRunningSubagents != false, _settings?.ExpandFailedToolCalls != false);
+            chat.SetSubagentsRunning(agents.HasRunning);
+        }
+
+        /// <summary>The stop button of one row in the strip.</summary>
+#pragma warning disable VSTHRD100 // UI event handler; everything that can throw is caught inside.
+        private async void OnChatStopSubagentRequested(object sender, ChatMessageViewModel row)
+#pragma warning restore VSTHRD100
+        {
+            try
+            {
+                NativeChatSessionState owner = FindSessionByTranscript(sender as ChatTranscriptView);
+                var claude = (owner != null ? owner.AgentSession : _agentSession) as ClaudeStreamJsonSession;
+                CancellationTokenSource cts = owner != null ? owner.SessionCts : _nativeSessionCts;
+
+                if (claude != null && row?.Subagent != null)
+                {
+                    await claude.StopSubagentAsync(row.Subagent.TaskId, cts?.Token ?? CancellationToken.None);
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"Native mode: stopping a subagent failed: {ex.Message}");
+            }
+        }
+
+        /// <summary>Stop pressed between turns: only background subagents are left to stop.</summary>
+        private static async Task StopIdleSubagentsAsync(IAgentSession session, RunningAgentRows agents,
+            CancellationTokenSource cts)
+        {
+            var claude = session as ClaudeStreamJsonSession;
+            if (claude == null || !agents.HasRunning)
+            {
+                return;
+            }
+
+            try
+            {
+                await claude.StopAllSubagentsAsync(cts?.Token ?? CancellationToken.None);
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"Native mode: stopping subagents failed: {ex.Message}");
+            }
         }
 
         /// <summary>
@@ -45,6 +91,9 @@ namespace ClaudeCodeVS
             /// <summary>Waiting cards by the subagent's task id.</summary>
             private readonly Dictionary<string, ChatMessageViewModel> _rows =
                 new Dictionary<string, ChatMessageViewModel>(StringComparer.Ordinal);
+
+            /// <summary>True while any subagent works, also with the strip turned off.</summary>
+            public bool HasRunning => _tracker.Running.Count > 0;
 
             public void Apply(AgentEvent agentEvent, IList<ChatMessageViewModel> messages,
                 ObservableCollection<ChatMessageViewModel> strip,

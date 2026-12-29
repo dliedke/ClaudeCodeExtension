@@ -745,6 +745,8 @@
   "Starting…": "시작하는 중…",
   "Stop": "중지",
   "Stop the turn in progress (Esc)": "진행 중인 턴 중지 (Esc)",
+  "Stop the running subagents": "실행 중인 하위 에이전트 중지",
+  "Stop this subagent": "이 하위 에이전트 중지",
   "Stopped after {0}": "{0} 후 중지됨",
   "Stopping...": "중지하는 중...",
   "Subagents": "하위 에이전트",

@@ -745,6 +745,8 @@
   "Starting…": "Wird gestartet…",
   "Stop": "Anhalten",
   "Stop the turn in progress (Esc)": "Laufenden Durchgang anhalten (Esc)",
+  "Stop the running subagents": "Laufende Subagenten anhalten",
+  "Stop this subagent": "Diesen Subagenten anhalten",
   "Stopped after {0}": "Angehalten nach {0}",
   "Stopping...": "Wird angehalten...",
   "Subagents": "Subagenten",

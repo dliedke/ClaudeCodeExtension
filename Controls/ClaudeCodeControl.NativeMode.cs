@@ -14,6 +14,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -560,6 +561,8 @@ namespace ClaudeCodeVS
                 ShowNativeTranscript(true);
                 ChatTranscript.StopRequested -= OnChatStopRequested;
                 ChatTranscript.StopRequested += OnChatStopRequested;
+                ChatTranscript.StopSubagentRequested -= OnChatStopSubagentRequested;
+                ChatTranscript.StopSubagentRequested += OnChatStopSubagentRequested;
                 ChatTranscript.InteractionResolved -= OnChatInteractionResolved;
                 ChatTranscript.InteractionResolved += OnChatInteractionResolved;
                 ChatTranscript.Clear();
@@ -1435,6 +1438,7 @@ namespace ClaudeCodeVS
             if (ChatTranscript != null)
             {
                 ChatTranscript.StopRequested -= OnChatStopRequested;
+                ChatTranscript.StopSubagentRequested -= OnChatStopSubagentRequested;
                 ChatTranscript.InteractionResolved -= OnChatInteractionResolved;
 
                 // The session already denied the underlying requests on its way out; this just stops
@@ -1442,6 +1446,7 @@ namespace ClaudeCodeVS
                 ChatTranscript.AbandonPendingInteractions();
 
                 ChatTranscript.SetBusy(false);
+                ChatTranscript.SetSubagentsRunning(false);
                 ChatTranscript.SetQueuedMessageCount(0);
                 ChatTranscript.SetStatus(string.Empty);
             }
@@ -2317,23 +2322,7 @@ namespace ClaudeCodeVS
         {
             // The transcript that raised it identifies the session, so Esc/Stop in a tab interrupts
             // that tab's agent instead of the panel's.
-            var transcript = sender as ChatTranscriptView;
-            string owningSessionId = null;
-
-            if (transcript != null)
-            {
-                lock (_sessionLock)
-                {
-                    foreach (KeyValuePair<string, NativeChatSessionState> pair in _nativeSessions)
-                    {
-                        if (ReferenceEquals(pair.Value.ChatTranscript, transcript))
-                        {
-                            owningSessionId = pair.Key;
-                            break;
-                        }
-                    }
-                }
-            }
+            string owningSessionId = FindSessionByTranscript(sender as ChatTranscriptView)?.SessionId;
 
             if (owningSessionId != null)
             {
@@ -2344,14 +2333,34 @@ namespace ClaudeCodeVS
             await InterruptNativeAgentAsync();
         }
 
+        /// <summary>The parallel session a transcript belongs to; null for the panel's own chat.</summary>
+        private NativeChatSessionState FindSessionByTranscript(ChatTranscriptView transcript)
+        {
+            if (transcript == null)
+            {
+                return null;
+            }
+
+            lock (_sessionLock)
+            {
+                return _nativeSessions.Values.FirstOrDefault(state => ReferenceEquals(state.ChatTranscript, transcript));
+            }
+        }
+
         /// <summary>Aborts the turn in flight for a specific session.</summary>
         private async Task InterruptNativeAgentAsync(string sessionId)
         {
             await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
 
             var sessionState = GetSession(sessionId);
-            if (sessionState?.AgentSession == null || !sessionState.AgentSession.SupportsInterrupt || !sessionState.AgentSession.IsBusy)
+            if (sessionState?.AgentSession == null || !sessionState.AgentSession.SupportsInterrupt)
                 return;
+
+            if (!sessionState.AgentSession.IsBusy)
+            {
+                await StopIdleSubagentsAsync(sessionState.AgentSession, sessionState.RunningAgents, sessionState.SessionCts);
+                return;
+            }
 
             try
             {
@@ -2379,8 +2388,14 @@ namespace ClaudeCodeVS
             await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
 
             IAgentSession session = _agentSession;
-            if (session == null || !session.SupportsInterrupt || !session.IsBusy)
+            if (session == null || !session.SupportsInterrupt)
             {
+                return;
+            }
+
+            if (!session.IsBusy)
+            {
+                await StopIdleSubagentsAsync(session, _runningAgents, _nativeSessionCts);
                 return;
             }
 

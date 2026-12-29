@@ -239,6 +239,98 @@ namespace ClaudeCodeExtension.Tests
         }
 
         [TestMethod]
+        public void RunningSubagentsAreKnownEvenWithTheStripTurnedOff()
+        {
+            var chat = new Chat { Show = false };
+            chat.Call("t1");
+            chat.Call("t2");
+            chat.Start("a1", "t1", background: true);
+            chat.Start("a2", "t2", background: true);
+            chat.Finish("a1", string.Empty, SubagentOutcome.Stopped);
+            Assert.IsTrue(chat.Agents.HasRunning);
+
+            chat.Finish("a2", "The report.");
+            Assert.IsFalse(chat.Agents.HasRunning);
+
+            chat.Start("a3", "t3", background: true);
+            chat.Agents.StopAll(chat.Messages, chat.Strip);
+            Assert.IsFalse(chat.Agents.HasRunning);
+        }
+
+        [TestMethod]
+        public void StopStaysAvailableWhileATurnOrASubagentRuns()
+        {
+            MarkdownFormattingTests.RunOnSta(() =>
+            {
+                var view = new ChatTranscriptView();
+                var stop = (System.Windows.FrameworkElement)view.FindName("StopButton");
+                var bar = (System.Windows.FrameworkElement)view.FindName("StatusBar");
+                const System.Windows.Visibility Shown = System.Windows.Visibility.Visible;
+                const System.Windows.Visibility Hidden = System.Windows.Visibility.Collapsed;
+
+                view.SetBusy(true);
+                view.SetSubagentsRunning(true);
+                Assert.AreEqual(Loc.L("Stop the turn in progress (Esc)"), stop.ToolTip);
+
+                view.SetBusy(false);
+                view.SetStatus(string.Empty);
+                Assert.AreEqual(Shown, stop.Visibility);
+                Assert.AreEqual(Shown, bar.Visibility, "the button sits in the status line, which must not hide it");
+                Assert.AreEqual(Loc.L("Stop the running subagents"), stop.ToolTip);
+
+                view.SetSubagentsRunning(false);
+                Assert.AreEqual(Hidden, stop.Visibility);
+                Assert.AreEqual(Hidden, bar.Visibility);
+
+                view.SetStatus("Done");
+                view.SetSubagentsRunning(true);
+                view.SetSubagentsRunning(false);
+                Assert.AreEqual(Shown, bar.Visibility, "the turn's summary stays");
+
+                view.SetSubagentsRunning(true);
+                view.Clear();
+                Assert.AreEqual(Hidden, stop.Visibility);
+            });
+        }
+
+        [TestMethod]
+        public void StopButtonOfARowNamesItsSubagent()
+        {
+            MarkdownFormattingTests.RunOnSta(() =>
+            {
+                var view = new ChatTranscriptView();
+                var row = new ChatMessageViewModel(ChatMessageKind.ToolCall) { ToolName = "Agent", Header = "Agent", IsRunning = true };
+                row.SetSubagent(new SubagentRun(new SubagentUpdate { TaskId = "a1", AgentType = "Explore" }, System.DateTime.UtcNow));
+                view.RunningAgents.Add(row);
+                view.Measure(new System.Windows.Size(600, 500));
+                view.Arrange(new System.Windows.Rect(0, 0, 600, 500));
+                view.UpdateLayout();
+
+                ChatMessageViewModel stopped = null;
+                view.StopSubagentRequested += (sender, requested) => stopped = requested;
+
+                var list = (System.Windows.DependencyObject)view.FindName("RunningAgentsList");
+                System.Windows.Controls.Button button = FindButton(list);
+                Assert.IsTrue(button.ActualWidth > 0);
+                button.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+
+                Assert.AreSame(row, stopped);
+            });
+        }
+
+        private static System.Windows.Controls.Button FindButton(System.Windows.DependencyObject parent)
+        {
+            for (int i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(parent); i++)
+            {
+                System.Windows.DependencyObject child = System.Windows.Media.VisualTreeHelper.GetChild(parent, i);
+                System.Windows.Controls.Button found = child as System.Windows.Controls.Button ?? FindButton(child);
+                if (found != null) return found;
+            }
+
+            return null;
+        }
+
+        [TestMethod]
         public void ReplayShowsABackgroundReportInItsCardAndNotAsAPrompt()
         {
             const string Call = @"{""type"":""assistant"",""message"":{""content"":[{""type"":""tool_use"",""id"":""t1"",""name"":""Agent"",""input"":{""description"":""Look""}}]}}";

@@ -745,6 +745,8 @@
   "Starting…": "Запуск…",
   "Stop": "Зупинити",
   "Stop the turn in progress (Esc)": "Зупинити поточний хід (Esc)",
+  "Stop the running subagents": "Зупинити запущених субагентів",
+  "Stop this subagent": "Зупинити цього субагента",
   "Stopped after {0}": "Зупинено через {0}",
   "Stopping...": "Зупинка...",
   "Subagents": "Субагенти",

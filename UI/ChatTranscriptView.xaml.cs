@@ -181,6 +181,9 @@ namespace ClaudeCodeVS.UI
         /// <summary>Raised when the user clicks Stop. The parent control aborts the turn.</summary>
         public event EventHandler StopRequested;
 
+        /// <summary>Raised with the row whose stop button was clicked in the running-agents strip.</summary>
+        public event EventHandler<ChatMessageViewModel> StopSubagentRequested;
+
         /// <summary>Raised when the composer's text should be sent as a prompt.</summary>
         public event EventHandler SendRequested;
 
@@ -607,6 +610,7 @@ namespace ClaudeCodeVS.UI
         {
             UpdateSendButtonVisibility();
             UpdateClearButtonToolTip();
+            UpdateStopButton();
 
             if (_modernStopLabel != null)
             {
@@ -1426,12 +1430,43 @@ namespace ClaudeCodeVS.UI
             ComposerInput.CaretIndex = ComposerInput.Text.Length;
         }
 
-        /// <summary>
-        /// Shows or hides the Stop button. Called when a turn starts and when it completes.
-        /// </summary>
+        private bool _turnRunning;
+        private bool _subagentsRunning;
+
+        /// <summary>Called when a turn starts and when it completes; Stop is shown in between.</summary>
         public void SetBusy(bool busy)
         {
-            StopButton.Visibility = busy ? Visibility.Visible : Visibility.Collapsed;
+            _turnRunning = busy;
+            UpdateStopButton();
+        }
+
+        /// <summary>
+        /// Keeps Stop on screen while subagents work, also after the turn that launched them is over and
+        /// when the strip that lists them is turned off.
+        /// </summary>
+        public void SetSubagentsRunning(bool running)
+        {
+            if (_subagentsRunning != running)
+            {
+                _subagentsRunning = running;
+                UpdateStopButton();
+            }
+        }
+
+        private void UpdateStopButton()
+        {
+            StopButton.Visibility = _turnRunning || _subagentsRunning ? Visibility.Visible : Visibility.Collapsed;
+            StopButton.ToolTip = _turnRunning || !_subagentsRunning
+                ? L("Stop the turn in progress (Esc)")
+                : L("Stop the running subagents");
+            UpdateStatusBar();
+        }
+
+        /// <summary>The line is there for its text, the live clock or the Stop button.</summary>
+        private void UpdateStatusBar()
+        {
+            bool needed = _subagentsRunning || !string.IsNullOrEmpty(StatusText.Text) || _activityTimer?.IsEnabled == true;
+            StatusBar.Visibility = needed ? Visibility.Visible : Visibility.Collapsed;
         }
 
         /// <summary>
@@ -1445,15 +1480,8 @@ namespace ClaudeCodeVS.UI
         {
             StopActivityTimer();
 
-            if (string.IsNullOrEmpty(text))
-            {
-                StatusBar.Visibility = Visibility.Collapsed;
-                StatusText.Text = string.Empty;
-                return;
-            }
-
-            StatusText.Text = text;
-            StatusBar.Visibility = Visibility.Visible;
+            StatusText.Text = text ?? string.Empty;
+            UpdateStatusBar();
         }
 
         #region Live turn clock
@@ -1674,7 +1702,8 @@ namespace ClaudeCodeVS.UI
                 ? string.Join("\n", RunningAgents.Skip(MaxRunningAgentRows).Select(row => row.SubagentTitle + " · " + row.ToolTarget))
                 : null;
 
-            // Only for the running time; the spinners are animations. Its own timer: background subagents keep working between turns, when the status line's is stopped.
+            // Only for the running time; the spinners are animations. Its own timer: background
+            // subagents keep working between turns, when the status line's is stopped.
             if (RunningAgents.Count == 0)
             {
                 _runningAgentsTimer?.Stop();
@@ -1710,7 +1739,9 @@ namespace ClaudeCodeVS.UI
             _readerSettleTimer?.Stop();
             _queuedMessageCount = 0;
             ScrollToEndButton.Visibility = Visibility.Collapsed;
-            StopButton.Visibility = Visibility.Collapsed;
+            _turnRunning = false;
+            _subagentsRunning = false;
+            UpdateStopButton();
 
             // The card belongs to a conversation, not to the view: whoever clears the transcript is
             // about to decide whether a new one is starting, and calls ShowWelcome if it is.
@@ -1984,6 +2015,14 @@ namespace ClaudeCodeVS.UI
         private void StopButton_Click(object sender, RoutedEventArgs e)
         {
             StopRequested?.Invoke(this, EventArgs.Empty);
+        }
+
+        private void StopSubagentButton_Click(object sender, RoutedEventArgs e)
+        {
+            if ((sender as FrameworkElement)?.DataContext is ChatMessageViewModel row)
+            {
+                StopSubagentRequested?.Invoke(this, row);
+            }
         }
 
         #region Composer
@@ -2690,7 +2729,8 @@ namespace ClaudeCodeVS.UI
 
             if (e.Key == System.Windows.Input.Key.Escape)
             {
-                if (StopButton.Visibility == Visibility.Visible)
+                // Only the turn: a stray Esc must not cost the work of subagents left in the background.
+                if (_turnRunning)
                 {
                     StopRequested?.Invoke(this, EventArgs.Empty);
                     e.Handled = true;
