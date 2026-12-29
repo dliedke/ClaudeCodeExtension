@@ -58,6 +58,7 @@
     <Compile Include="Agents\SessionTitleGenerator.cs" />
     <Compile Include="Agents\OpenPetsRelease.cs" />
     <Compile Include="Agents\SubagentActivity.cs" />
+    <Compile Include="Agents\SubagentRun.cs" />
     <Compile Include="Agents\GitHubIssues.cs" />
     <Compile Include="Agents\AcpSession.cs" />
     <Compile Include="Agents\AgentEvent.cs" />

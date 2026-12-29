@@ -807,6 +807,15 @@ namespace ClaudeCodeVS.Agents
 
             Volatile.Write(ref _busy, 0);
 
+            ClaudeStreamParser parser = _parser;
+            if (parser != null)
+            {
+                foreach (AgentEvent stopped in parser.StopRunningSubagents())
+                {
+                    Raise(stopped);
+                }
+            }
+
             if (_interruptRequested)
             {
                 // Expected: the CLI always exits after honouring an interrupt. Bring the session back on

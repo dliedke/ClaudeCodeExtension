@@ -1,0 +1,163 @@
+/* *******************************************************************************************************************
+ * Application: ClaudeCodeExtension
+ *
+ * Autor:  Daniel Carvalho Liedke / Claude Code
+ *
+ * Copyright © Daniel Carvalho Liedke 2026
+ * Usage and reproduction in any manner whatsoever without the written permission of Daniel Carvalho Liedke is strictly forbidden.
+ *
+ * Purpose: Native mode's live view of Claude Code subagents: the payload of the Subagent* agent events and the list
+ *          of running subagents they add up to. No UI here, so the rules are unit-tested. The terminal has no such
+ *          events; there SubagentActivityTracker reads the session transcripts instead.
+ *
+ * *******************************************************************************************************************/
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace ClaudeCodeVS.Agents
+{
+    /// <summary>How a subagent ended.</summary>
+    public enum SubagentOutcome
+    {
+        Completed,
+        Failed,
+
+        /// <summary>The user stopped the turn, or the CLI process ended under it.</summary>
+        Stopped
+    }
+
+    /// <summary>What one Subagent* event says. Fields an event does not carry keep their defaults.</summary>
+    public sealed class SubagentUpdate
+    {
+        /// <summary>The subagent's own id; stays the same when a finished subagent is continued.</summary>
+        public string TaskId { get; set; } = string.Empty;
+
+        /// <summary>The Agent (or, for a continued subagent, SendMessage) call that started it.</summary>
+        public string ToolUseId { get; set; } = string.Empty;
+
+        /// <summary>"Explore", "general-purpose", ...; may be empty.</summary>
+        public string AgentType { get; set; } = string.Empty;
+
+        /// <summary>The short description the model gave the task.</summary>
+        public string Description { get; set; } = string.Empty;
+
+        public bool IsBackground { get; set; }
+
+        /// <summary>What it is doing now, as the CLI words it ("Reading a.txt").</summary>
+        public string Activity { get; set; } = string.Empty;
+
+        /// <summary>Tool calls made so far.</summary>
+        public int ToolUses { get; set; }
+
+        public SubagentOutcome Outcome { get; set; }
+
+        /// <summary>The final report; empty for a stopped subagent.</summary>
+        public string Report { get; set; } = string.Empty;
+    }
+
+    /// <summary>One subagent, from its start to its end.</summary>
+    public sealed class SubagentRun
+    {
+        private readonly List<string> _steps = new List<string>();
+
+        public SubagentRun(SubagentUpdate started, DateTime startedUtc)
+        {
+            TaskId = started.TaskId;
+            ToolUseId = started.ToolUseId;
+            AgentType = started.AgentType;
+            Description = started.Description;
+            IsBackground = started.IsBackground;
+            StartedUtc = startedUtc;
+        }
+
+        public string TaskId { get; }
+        public string ToolUseId { get; }
+        public string AgentType { get; }
+        public string Description { get; }
+        public bool IsBackground { get; }
+        public DateTime StartedUtc { get; }
+
+        /// <summary>Null while it is running.</summary>
+        public DateTime? EndedUtc { get; internal set; }
+
+        public int ToolUses { get; internal set; }
+
+        /// <summary>Everything it did, oldest first.</summary>
+        public IReadOnlyList<string> Steps => _steps;
+
+        /// <summary>The latest step; empty until the first one.</summary>
+        public string Activity => _steps.Count > 0 ? _steps[_steps.Count - 1] : string.Empty;
+
+        public TimeSpan Elapsed(DateTime nowUtc) => (EndedUtc ?? nowUtc) - StartedUtc;
+
+        internal void AddStep(string activity)
+        {
+            if (!string.IsNullOrWhiteSpace(activity))
+            {
+                _steps.Add(activity);
+            }
+        }
+    }
+
+    /// <summary>
+    /// The subagents of one chat that are running now, in the order they started. Fed with the chat's
+    /// events; not thread-safe.
+    /// </summary>
+    public sealed class SubagentRunTracker
+    {
+        private readonly List<SubagentRun> _running = new List<SubagentRun>();
+
+        public IReadOnlyList<SubagentRun> Running => _running;
+
+        /// <summary>
+        /// Applies one event and returns the subagent it is about, or null when it is not a subagent
+        /// event or names one that is not running.
+        /// </summary>
+        public SubagentRun Apply(AgentEvent agentEvent, DateTime nowUtc)
+        {
+            SubagentUpdate update = agentEvent?.Subagent;
+            if (update == null)
+            {
+                return null;
+            }
+
+            SubagentRun run = _running.FirstOrDefault(r => string.Equals(r.TaskId, update.TaskId, StringComparison.Ordinal));
+
+            if (agentEvent.Kind == AgentEventKind.SubagentStarted)
+            {
+                if (run == null)
+                {
+                    run = new SubagentRun(update, nowUtc);
+                    _running.Add(run);
+                }
+
+                return run;
+            }
+
+            if (run == null)
+            {
+                return null;
+            }
+
+            // The end of a stopped subagent carries no figures.
+            run.ToolUses = Math.Max(run.ToolUses, update.ToolUses);
+
+            if (agentEvent.Kind == AgentEventKind.SubagentCompleted)
+            {
+                run.EndedUtc = nowUtc;
+                _running.Remove(run);
+            }
+            else
+            {
+                run.AddStep(update.Activity);
+            }
+
+            return run;
+        }
+
+        /// <summary>Forgets every running subagent (the agent process was replaced).</summary>
+        public void Clear() => _running.Clear();
+    }
+}
