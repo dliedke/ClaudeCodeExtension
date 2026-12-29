@@ -183,7 +183,7 @@ Pull requests for new features are welcome. Bug fixes too — if you find an iss
 
 A huge thank you to every developer who took the time to improve this extension with pull requests. Your features, fixes and ideas made it better for everyone!
 
-- [@Gh61](https://github.com/Gh61) — 33 PRs
+- [@Gh61](https://github.com/Gh61) — 35 PRs
 - [@ClaudioCas](https://github.com/ClaudioCas) — 13 PRs
 - [@rbuss93](https://github.com/rbuss93) — 13 PRs
 - [@MartinWooChina](https://github.com/MartinWooChina) — 6 PRs
@@ -210,6 +210,7 @@ A huge thank you to every developer who took the time to improve this extension 
 - Reports of background subagents are now part of the conversation, also after resuming a session.
 - A resumed conversation no longer shows slash commands and model switches as raw tags.
 - On by default; turn it off with *Settings → Native mode → Show running subagents above the status line*.
+- Thanks to [@Gh61](https://github.com/Gh61) for this release (#291).
 
 ### Version 339.0
 - Next-prompt suggestions now also work with **Qwen Code** and **Grok** in native mode, under the same *Settings → Prompt → Suggest the next prompt* option.

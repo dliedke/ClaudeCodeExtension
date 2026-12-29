@@ -630,6 +630,7 @@ namespace ClaudeCodeVS.UI
             ShowUsageUpdatedText();
             ShowUsageAccountText();
             ShowFindCount();
+            RefreshRunningAgents();
 
             foreach (ChatInteractionViewModel card in Messages.OfType<ChatInteractionViewModel>())
             {
