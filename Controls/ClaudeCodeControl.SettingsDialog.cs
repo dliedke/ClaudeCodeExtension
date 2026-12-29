@@ -797,6 +797,12 @@ namespace ClaudeCodeVS
                 _settings.ExpandFailedToolCalls, themeFg);
             nativeDisplaySection.Children.Add(expandFailedToolsCheck);
 
+            var showRunningSubagentsCheck = MakeCheckBox(
+                L("Show running subagents above the status line"),
+                L("While a Claude Code subagent works, the bottom of the chat shows what it is doing right now, how many tools it has used and for how long. When it finishes, it moves into the conversation together with its report. Applies to subagents started afterwards."),
+                _settings.ShowRunningSubagents, themeFg);
+            nativeDisplaySection.Children.Add(showRunningSubagentsCheck);
+
             var thinkingRow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(4, 4, 0, 4) };
             thinkingRow.Children.Add(new TextBlock
             {
@@ -2013,6 +2019,7 @@ namespace ClaudeCodeVS
             _settings.AutoTitleChatTabsWithAi = autoTitleAiCheck.IsChecked == true;
             _settings.ShowChatTokenCounts     = showTokenCountsCheck.IsChecked == true;
             _settings.ExpandFailedToolCalls   = expandFailedToolsCheck.IsChecked == true;
+            _settings.ShowRunningSubagents    = showRunningSubagentsCheck.IsChecked == true;
             _settings.ReturnToPlanModeAfterPlan = returnToPlanModeCheck.IsChecked == true;
             if ((thinkingCombo.SelectedItem as ComboBoxItem)?.Tag is ChatThinkingDisplay thinkingDisplay)
             {

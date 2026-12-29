@@ -1175,5 +1175,10 @@
   "Find in chat": "Temukan di obrolan",
   "Suggest the next prompt": "Sarankan prompt berikutnya",
   "After an answer, the agent suggests your next prompt. It appears dimmed in the empty prompt box; press Tab to use it. Works in native mode with Claude Code and, experimentally, with Qwen Code and Grok. Each suggestion uses a few extra tokens. For Claude Code, turning this on applies to chats started afterwards.": "Setelah jawaban, agen menyarankan prompt Anda berikutnya. Saran tampil redup di kotak prompt yang kosong; tekan Tab untuk memakainya. Berfungsi dalam mode native dengan Claude Code dan, secara eksperimental, dengan Qwen Code dan Grok. Setiap saran memakai sedikit token tambahan. Untuk Claude Code, pengaktifan berlaku untuk chat yang dimulai setelahnya.",
-  "Tab to use": "Tab untuk memakai"
+  "Tab to use": "Tab untuk memakai",
+  "Show running subagents above the status line": "Tampilkan subagen yang berjalan di atas baris status",
+  "While a Claude Code subagent works, the bottom of the chat shows what it is doing right now, how many tools it has used and for how long. When it finishes, it moves into the conversation together with its report. Applies to subagents started afterwards.": "Saat subagen Claude Code bekerja, bagian bawah chat menampilkan apa yang sedang dilakukannya, berapa alat yang telah digunakan, dan berapa lama. Setelah selesai, subagen pindah ke percakapan bersama laporannya. Berlaku untuk subagen yang dimulai setelahnya.",
+  "1 tool": "1 alat",
+  "{0} tools": "{0} alat",
+  "Stopped before it finished.": "Dihentikan sebelum selesai."
 }

@@ -97,6 +97,9 @@ namespace ClaudeCodeVS.UI
             Messages.CollectionChanged += OnMessagesChanged;
             MessagesList.ItemsSource = Messages;
 
+            RunningAgents = new ObservableCollection<ChatMessageViewModel>();
+            RunningAgents.CollectionChanged += (s, e) => RefreshRunningAgents();
+
             // The list's ScrollViewer is part of its control template, so there is no generated
             // field to wire the event to; the routed event bubbles up from it to the list.
             MessagesList.AddHandler(ScrollViewer.ScrollChangedEvent,
@@ -1645,8 +1648,56 @@ namespace ClaudeCodeVS.UI
 
         #endregion
 
+        #region Running agents strip
+
+        /// <summary>Rows the strip shows before it sums up the rest in one line.</summary>
+        internal const int MaxRunningAgentRows = 4;
+
+        private System.Windows.Threading.DispatcherTimer _runningAgentsTimer;
+
+        /// <summary>
+        /// Agent rows whose subagent is still working, oldest first; shown above the status line and not
+        /// part of <see cref="Messages"/>.
+        /// </summary>
+        public ObservableCollection<ChatMessageViewModel> RunningAgents { get; }
+
+        private void RefreshRunningAgents()
+        {
+            RunningAgentsList.ItemsSource = RunningAgents.Take(MaxRunningAgentRows).ToList();
+            RunningAgentsBar.Visibility = RunningAgents.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+
+            int hidden = RunningAgents.Count - MaxRunningAgentRows;
+            RunningAgentsMore.Visibility = hidden > 0 ? Visibility.Visible : Visibility.Collapsed;
+            RunningAgentsMore.Text = hidden > 0 ? L("… and {0} more", hidden) : string.Empty;
+
+            // Its own timer: background subagents keep working between turns, when the status line's is stopped.
+            if (RunningAgents.Count == 0)
+            {
+                _runningAgentsTimer?.Stop();
+                return;
+            }
+
+            if (_runningAgentsTimer == null)
+            {
+                _runningAgentsTimer = new System.Windows.Threading.DispatcherTimer { Interval = SpinnerInterval };
+                _runningAgentsTimer.Tick += delegate
+                {
+                    foreach (ChatMessageViewModel row in RunningAgents)
+                    {
+                        row.AdvanceSpinner();
+                        row.RefreshSubagent(DateTime.UtcNow);
+                    }
+                };
+            }
+
+            _runningAgentsTimer.Start();
+        }
+
+        #endregion
+
         public void Clear()
         {
+            RunningAgents.Clear();
             StopTracking();
             StopActivityTimer();
             Messages.Clear();
@@ -3322,7 +3373,9 @@ namespace ClaudeCodeVS.UI
             if (e.Action == NotifyCollectionChangedAction.Add && e.NewItems != null && e.NewItems.Count > 0)
             {
                 StopTracking();
-                _trackedMessage = e.NewItems[e.NewItems.Count - 1] as ChatMessageViewModel;
+                // The last row, not the added one: a finished subagent's card goes in above a reply
+                // that is still streaming.
+                _trackedMessage = Messages[Messages.Count - 1];
                 if (_trackedMessage != null)
                 {
                     _trackedMessage.PropertyChanged += OnTrackedMessageChanged;

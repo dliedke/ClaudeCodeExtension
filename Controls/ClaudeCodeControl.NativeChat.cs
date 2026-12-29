@@ -2676,6 +2676,14 @@ namespace ClaudeCodeVS
                 catch { continue; }
 
                 string type = (string)obj["type"];
+                if (type == "queue-operation")
+                {
+                    // Written the moment a background subagent ends, also when nothing was left running
+                    // to deliver the notification to.
+                    builder.AddTaskNotification(obj["content"]?.Type == JTokenType.String ? (string)obj["content"] : null);
+                    continue;
+                }
+
                 if (type != "user" && type != "assistant") continue;
 
                 JToken message = obj["message"];
@@ -2695,12 +2703,20 @@ namespace ClaudeCodeVS
                             if ((string)part["type"] == "tool_result")
                             {
                                 builder.AddToolResult((string)part["tool_use_id"], part["content"],
-                                    (bool?)part["is_error"] ?? false);
+                                    (bool?)part["is_error"] ?? false,
+                                    (string)(obj["toolUseResult"] as JObject)?["status"] == "async_launched");
                             }
                         }
                     }
 
-                    builder.AddMessage(ChatMessageKind.User, ExtractUserText(content));
+                    // Not prompts: the CLI's note to the main agent that a background task ended, and
+                    // the reminders it adds next to one (isMeta).
+                    string userText = ExtractUserText(content);
+                    if (!builder.AddTaskNotification(userText) && !IsMetaTranscriptLine(obj))
+                    {
+                        builder.AddMessage(ChatMessageKind.User, userText);
+                    }
+
                     continue;
                 }
 
@@ -2810,6 +2826,10 @@ namespace ClaudeCodeVS
             private readonly Dictionary<string, ResumedTranscriptRow> _awaitingResult =
                 new Dictionary<string, ResumedTranscriptRow>(StringComparer.Ordinal);
 
+            /// <summary>Full cards of calls that start or continue a subagent, for its later report.</summary>
+            private readonly Dictionary<string, ResumedTranscriptRow> _subagentCalls =
+                new Dictionary<string, ResumedTranscriptRow>(StringComparer.Ordinal);
+
             private int _totalMessages;
             private int _shownMessages;
 
@@ -2898,6 +2918,10 @@ namespace ClaudeCodeVS
                 if (!string.IsNullOrEmpty(row.ToolCallId))
                 {
                     _awaitingResult[row.ToolCallId] = row;
+                    if (IsAgentCall(row.ToolName) || row.ToolName == "SendMessage")
+                    {
+                        _subagentCalls[row.ToolCallId] = row;
+                    }
                 }
 
                 if (_fullCards.Count > _maxToolCards)
@@ -2906,7 +2930,30 @@ namespace ClaudeCodeVS
                 }
             }
 
-            public void AddToolResult(string id, JToken content, bool isError)
+            /// <summary>
+            /// Puts a background subagent's report into the card of the call that started it. False when
+            /// the text is not a task notification.
+            /// </summary>
+            public bool AddTaskNotification(string text)
+            {
+                TaskNotificationText notification = TaskNotificationText.Parse(text);
+                if (notification == null)
+                {
+                    return false;
+                }
+
+                ResumedTranscriptRow row;
+                if (notification.Result.Length > 0 && _subagentCalls.TryGetValue(notification.ToolUseId, out row))
+                {
+                    row.ToolResult = TruncateToolResult(notification.Result);
+                    row.IsError = notification.Status == "failed";
+                }
+
+                return true;
+            }
+
+            /// <param name="isBackgroundLaunch">The subagent only started; until its report turns up, it never finished.</param>
+            public void AddToolResult(string id, JToken content, bool isError, bool isBackgroundLaunch)
             {
                 ResumedTranscriptRow row;
                 if (string.IsNullOrEmpty(id) || !_awaitingResult.TryGetValue(id, out row))
@@ -2915,8 +2962,10 @@ namespace ClaudeCodeVS
                 }
 
                 _awaitingResult.Remove(id);
-                row.ToolResult = TruncateToolResult(ClaudeStreamParser.FlattenResultContent(content)) ?? string.Empty;
-                row.IsError = isError;
+                row.ToolResult = isBackgroundLaunch
+                    ? L("Stopped before it finished.")
+                    : TruncateToolResult(ClaudeStreamParser.FlattenResultContent(content)) ?? string.Empty;
+                row.IsError = isError || isBackgroundLaunch;
             }
 
             public ResumedTranscript Build(int maxSummaryLines)
@@ -3005,6 +3054,8 @@ namespace ClaudeCodeVS
 
             private void Forget(ResumedTranscriptRow row)
             {
+                _subagentCalls.Remove(row.ToolCallId);
+
                 ResumedTranscriptRow waiting;
                 if (!string.IsNullOrEmpty(row.ToolCallId) &&
                     _awaitingResult.TryGetValue(row.ToolCallId, out waiting) && ReferenceEquals(waiting, row))
@@ -6696,6 +6747,15 @@ namespace ClaudeCodeVS
                 }
                 _nativeSessionMigrationSourceId = session.SessionId;
 
+                if (forceNewSession)
+                {
+                    _runningAgents.Reset(ChatTranscript.RunningAgents);
+                }
+                else
+                {
+                    _runningAgents.StopAll(ChatTranscript.Messages, ChatTranscript.RunningAgents);
+                }
+
                 _pendingToolCalls.Clear();
                 _streamingAssistantMessage = null;
                 _streamingThinkingMessage = null;
@@ -6883,6 +6943,15 @@ namespace ClaudeCodeVS
                     MigrateSessionTitleAndColor(previous.SessionId, newAgentSession.SessionId);
                 }
                 session.MigrationSourceSessionId = newAgentSession.SessionId;
+
+                if (forceNewSession || isHistoryResume)
+                {
+                    session.RunningAgents.Reset(transcript.RunningAgents);
+                }
+                else
+                {
+                    session.RunningAgents.StopAll(transcript.Messages, transcript.RunningAgents);
+                }
 
                 session.PendingToolCalls.Clear();
                 session.StreamingAssistantMessage = null;

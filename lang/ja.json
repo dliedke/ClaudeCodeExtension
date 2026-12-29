@@ -1175,5 +1175,10 @@
   "Find in chat": "チャット内を検索",
   "Suggest the next prompt": "次のプロンプトを提案する",
   "After an answer, the agent suggests your next prompt. It appears dimmed in the empty prompt box; press Tab to use it. Works in native mode with Claude Code and, experimentally, with Qwen Code and Grok. Each suggestion uses a few extra tokens. For Claude Code, turning this on applies to chats started afterwards.": "回答のあとにエージェントが次のプロンプトを提案します。空のプロンプト欄に薄く表示され、Tab キーで使用できます。ネイティブモードの Claude Code で動作し、Qwen Code と Grok には試験的に対応しています。提案ごとに少量の追加トークンを使用します。Claude Code では、オンにするとその後に開始したチャットに適用されます。",
-  "Tab to use": "Tab で使用"
+  "Tab to use": "Tab で使用",
+  "Show running subagents above the status line": "実行中のサブエージェントをステータス行の上に表示",
+  "While a Claude Code subagent works, the bottom of the chat shows what it is doing right now, how many tools it has used and for how long. When it finishes, it moves into the conversation together with its report. Applies to subagents started afterwards.": "Claude Code のサブエージェントが作業している間、チャットの下部に現在の作業内容、使用したツールの数、経過時間を表示します。完了すると、レポートとともに会話に移ります。以降に開始されたサブエージェントに適用されます。",
+  "1 tool": "ツール 1 個",
+  "{0} tools": "ツール {0} 個",
+  "Stopped before it finished.": "完了前に停止しました。"
 }

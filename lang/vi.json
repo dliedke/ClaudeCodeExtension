@@ -1175,5 +1175,10 @@
   "Find in chat": "Tìm trong cuộc trò chuyện",
   "Suggest the next prompt": "Gợi ý prompt tiếp theo",
   "After an answer, the agent suggests your next prompt. It appears dimmed in the empty prompt box; press Tab to use it. Works in native mode with Claude Code and, experimentally, with Qwen Code and Grok. Each suggestion uses a few extra tokens. For Claude Code, turning this on applies to chats started afterwards.": "Sau mỗi câu trả lời, tác nhân gợi ý prompt tiếp theo của bạn. Gợi ý hiện mờ trong ô prompt trống; nhấn Tab để dùng. Hoạt động ở chế độ native với Claude Code và, ở mức thử nghiệm, với Qwen Code và Grok. Mỗi gợi ý tốn thêm một ít token. Với Claude Code, khi bật, tùy chọn áp dụng cho các cuộc trò chuyện bắt đầu sau đó.",
-  "Tab to use": "Tab để dùng"
+  "Tab to use": "Tab để dùng",
+  "Show running subagents above the status line": "Hiển thị tác nhân phụ đang chạy phía trên dòng trạng thái",
+  "While a Claude Code subagent works, the bottom of the chat shows what it is doing right now, how many tools it has used and for how long. When it finishes, it moves into the conversation together with its report. Applies to subagents started afterwards.": "Khi một tác nhân phụ của Claude Code đang làm việc, phần dưới của khung chat hiển thị nó đang làm gì, đã dùng bao nhiêu công cụ và trong bao lâu. Khi hoàn tất, nó chuyển vào cuộc trò chuyện cùng với báo cáo. Áp dụng cho các tác nhân phụ bắt đầu sau đó.",
+  "1 tool": "1 công cụ",
+  "{0} tools": "{0} công cụ",
+  "Stopped before it finished.": "Đã dừng trước khi hoàn tất."
 }

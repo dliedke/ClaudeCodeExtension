@@ -1175,5 +1175,10 @@
   "Find in chat": "चैट में खोजें",
   "Suggest the next prompt": "अगला प्रॉम्प्ट सुझाएँ",
   "After an answer, the agent suggests your next prompt. It appears dimmed in the empty prompt box; press Tab to use it. Works in native mode with Claude Code and, experimentally, with Qwen Code and Grok. Each suggestion uses a few extra tokens. For Claude Code, turning this on applies to chats started afterwards.": "उत्तर के बाद एजेंट आपका अगला प्रॉम्प्ट सुझाता है। यह खाली प्रॉम्प्ट बॉक्स में धुंधला दिखता है; इसे उपयोग करने के लिए Tab दबाएँ। नेटिव मोड में Claude Code के साथ और प्रायोगिक रूप से Qwen Code तथा Grok के साथ काम करता है। हर सुझाव कुछ अतिरिक्त टोकन खर्च करता है। Claude Code में चालू करने का असर उसके बाद शुरू हुई चैट पर होता है।",
-  "Tab to use": "उपयोग के लिए Tab"
+  "Tab to use": "उपयोग के लिए Tab",
+  "Show running subagents above the status line": "चल रहे सबएजेंट को स्थिति पंक्ति के ऊपर दिखाएँ",
+  "While a Claude Code subagent works, the bottom of the chat shows what it is doing right now, how many tools it has used and for how long. When it finishes, it moves into the conversation together with its report. Applies to subagents started afterwards.": "जब Claude Code का कोई सबएजेंट काम करता है, तो चैट के नीचे दिखता है कि वह अभी क्या कर रहा है, उसने कितने टूल इस्तेमाल किए और कितना समय हुआ। पूरा होने पर वह अपनी रिपोर्ट के साथ बातचीत में चला जाता है। इसके बाद शुरू हुए सबएजेंट पर लागू होता है।",
+  "1 tool": "1 टूल",
+  "{0} tools": "{0} टूल",
+  "Stopped before it finished.": "पूरा होने से पहले रोक दिया गया।"
 }

@@ -15,6 +15,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net;
 
 namespace ClaudeCodeVS.Agents
 {
@@ -98,6 +99,53 @@ namespace ClaudeCodeVS.Agents
             {
                 _steps.Add(activity);
             }
+        }
+    }
+
+    /// <summary>
+    /// The <c>&lt;task-notification&gt;</c> text a transcript stores when a background task ends. The live
+    /// stream says the same in a structured frame; this is what a resumed conversation has to go by.
+    /// </summary>
+    public sealed class TaskNotificationText
+    {
+        private const string Tag = "<task-notification>";
+
+        public string ToolUseId { get; private set; }
+        public string Status { get; private set; }
+
+        /// <summary>The task's report, unescaped; empty when it was stopped.</summary>
+        public string Result { get; private set; }
+
+        public static bool IsNotification(string text)
+        {
+            return text != null && text.TrimStart().StartsWith(Tag, StringComparison.Ordinal);
+        }
+
+        /// <summary>Null when the text is not a notification.</summary>
+        public static TaskNotificationText Parse(string text)
+        {
+            if (!IsNotification(text))
+            {
+                return null;
+            }
+
+            return new TaskNotificationText
+            {
+                ToolUseId = Element(text, "tool-use-id").Trim(),
+                Status = Element(text, "status").Trim(),
+                Result = WebUtility.HtmlDecode(Element(text, "result")).Trim()
+            };
+        }
+
+        private static string Element(string text, string name)
+        {
+            string open = "<" + name + ">";
+            int start = text.IndexOf(open, StringComparison.Ordinal);
+            if (start < 0) return string.Empty;
+
+            start += open.Length;
+            int end = text.IndexOf("</" + name + ">", start, StringComparison.Ordinal);
+            return end < 0 ? string.Empty : text.Substring(start, end - start);
         }
     }
 

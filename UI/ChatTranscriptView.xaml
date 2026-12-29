@@ -512,6 +512,95 @@
 			</Border>
 		</DataTemplate>
 
+		<!-- One running subagent in the strip above the status line. The row itself is the Agent tool
+		     card, which moves into the transcript with its report once the subagent ends. -->
+		<DataTemplate x:Key="RunningAgentTemplate">
+			<Border Margin="2,3,2,0" CornerRadius="4"
+			        Background="{DynamicResource {x:Static vsshell:VsBrushes.WindowKey}}"
+			        BorderBrush="{DynamicResource {x:Static vsshell:VsBrushes.ToolWindowBorderKey}}"
+			        BorderThickness="1">
+				<Grid TextElement.Foreground="{DynamicResource {x:Static vsshell:VsBrushes.WindowTextKey}}">
+					<Grid.ColumnDefinitions>
+						<ColumnDefinition Width="3"/>
+						<ColumnDefinition Width="*"/>
+					</Grid.ColumnDefinitions>
+					<Border Grid.Column="0" CornerRadius="3,0,0,3" Background="{Binding ToolAccent}"/>
+					<Grid Grid.Column="1" Margin="5,4,8,4">
+						<Grid.ColumnDefinitions>
+							<ColumnDefinition Width="Auto"/>
+							<ColumnDefinition Width="Auto"/>
+							<ColumnDefinition Width="*"/>
+							<ColumnDefinition Width="*"/>
+							<ColumnDefinition Width="Auto"/>
+						</Grid.ColumnDefinitions>
+
+					<Grid Grid.Column="0" Margin="2,0,7,0" VerticalAlignment="Center">
+						<TextBlock Text="{Binding SpinnerGlyph}"
+						           FontSize="{DynamicResource ChatFontSize}"
+						           VerticalAlignment="Center" Opacity="0.6"
+						           Visibility="{DynamicResource ClassicSpinnerVisibility}"/>
+						<!-- Same ring as a running tool card; see ToolTemplate for why the transform sits in the style. -->
+						<Grid Width="12" Height="12" VerticalAlignment="Center"
+						      RenderTransformOrigin="0.5,0.5"
+						      Visibility="{DynamicResource ModernSpinnerVisibility}">
+							<Grid.Style>
+								<Style TargetType="Grid">
+									<Setter Property="RenderTransform">
+										<Setter.Value>
+											<RotateTransform Angle="0"/>
+										</Setter.Value>
+									</Setter>
+									<Style.Triggers>
+										<DataTrigger Binding="{Binding IsRunning}" Value="True">
+											<DataTrigger.EnterActions>
+												<BeginStoryboard x:Name="AgentRingSpin">
+													<Storyboard>
+														<DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)"
+														                 From="0" To="360" Duration="0:0:0.9"
+														                 RepeatBehavior="Forever"/>
+													</Storyboard>
+												</BeginStoryboard>
+											</DataTrigger.EnterActions>
+											<DataTrigger.ExitActions>
+												<StopStoryboard BeginStoryboardName="AgentRingSpin"/>
+											</DataTrigger.ExitActions>
+										</DataTrigger>
+									</Style.Triggers>
+								</Style>
+							</Grid.Style>
+							<Ellipse StrokeThickness="2" Opacity="0.2"
+							         Stroke="{StaticResource ChatAccentBrush}"/>
+							<Path StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+							      Stroke="{StaticResource ChatAccentBrush}"
+							      Data="M 6,1 A 5,5 0 0 1 11,6"/>
+						</Grid>
+					</Grid>
+
+						<TextBlock Grid.Column="1" Text="{Binding SubagentTitle, Mode=OneWay}"
+						           FontSize="{DynamicResource ChatSmallFontSize}"
+						           FontWeight="SemiBold"
+						           VerticalAlignment="Center"/>
+						<TextBlock Grid.Column="2" Text="{Binding ToolTarget}"
+						           FontSize="{DynamicResource ChatSmallFontSize}"
+						           Opacity="0.72" Margin="9,0,9,0"
+						           VerticalAlignment="Center"
+						           TextTrimming="CharacterEllipsis"
+						           ToolTip="{Binding ToolTarget}"/>
+						<TextBlock Grid.Column="3" Text="{Binding SubagentActivity, Mode=OneWay}"
+						           FontSize="{DynamicResource ChatSmallFontSize}"
+						           Margin="0,0,9,0"
+						           VerticalAlignment="Center"
+						           TextTrimming="CharacterEllipsis"
+						           ToolTip="{Binding SubagentActivity, Mode=OneWay}"/>
+						<TextBlock Grid.Column="4" Text="{Binding SubagentStats, Mode=OneWay}"
+						           FontSize="{DynamicResource ChatTinyFontSize}"
+						           Opacity="0.72"
+						           VerticalAlignment="Center"/>
+					</Grid>
+				</Grid>
+			</Border>
+		</DataTemplate>
+
 		<!-- Session failure -->
 		<DataTemplate x:Key="ErrorTemplate">
 			<Border Margin="2,6,24,6" Padding="10,8,10,8" CornerRadius="4"
@@ -1349,7 +1438,20 @@
 		        ToolTip="{local:Loc 'Jump to the latest message'}"
 		        Click="ScrollToEndButton_Click"/>
 
-		<Border x:Name="StatusBar" Grid.Row="1"
+		<StackPanel Grid.Row="1">
+		<!-- Subagents working right now. Outside the transcript on purpose: it neither scrolls away nor
+		     pushes a question or plan card out of view. -->
+		<Border x:Name="RunningAgentsBar" Padding="6,1,6,4" Visibility="Collapsed"
+		        Background="{DynamicResource {x:Static vsshell:VsBrushes.ToolWindowBackgroundKey}}">
+			<StackPanel>
+				<ItemsControl x:Name="RunningAgentsList" Focusable="False"
+				              ItemTemplate="{StaticResource RunningAgentTemplate}"/>
+				<TextBlock x:Name="RunningAgentsMore" Margin="10,3,0,0" Opacity="0.72" Visibility="Collapsed"
+				           FontSize="{DynamicResource ChatTinyFontSize}"
+				           Foreground="{DynamicResource {x:Static vsshell:VsBrushes.WindowTextKey}}"/>
+			</StackPanel>
+		</Border>
+		<Border x:Name="StatusBar"
 		        Padding="8,3,8,3"
 		        Visibility="Collapsed"
 		        Background="{DynamicResource {x:Static vsshell:VsBrushes.ToolWindowBackgroundKey}}"
@@ -1392,6 +1494,7 @@
 				           VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
 			</DockPanel>
 		</Border>
+		</StackPanel>
 
 		<!-- Composer: the chat can be driven entirely from here, so the tab is usable on its own
 		     without going back to the panel's prompt box. Three states, set via SetComposerMode:

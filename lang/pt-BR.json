@@ -1175,5 +1175,10 @@
   "Find in chat": "Localizar no chat",
   "Suggest the next prompt": "Sugerir o próximo prompt",
   "After an answer, the agent suggests your next prompt. It appears dimmed in the empty prompt box; press Tab to use it. Works in native mode with Claude Code and, experimentally, with Qwen Code and Grok. Each suggestion uses a few extra tokens. For Claude Code, turning this on applies to chats started afterwards.": "Depois de uma resposta, o agente sugere seu próximo prompt. Ele aparece esmaecido na caixa de prompt vazia; pressione Tab para usá-lo. Funciona no modo nativo com o Claude Code e, em caráter experimental, com o Qwen Code e o Grok. Cada sugestão consome alguns tokens a mais. No Claude Code, ao ativar, vale para os chats iniciados depois.",
-  "Tab to use": "Tab para usar"
+  "Tab to use": "Tab para usar",
+  "Show running subagents above the status line": "Mostrar subagentes em execução acima da linha de status",
+  "While a Claude Code subagent works, the bottom of the chat shows what it is doing right now, how many tools it has used and for how long. When it finishes, it moves into the conversation together with its report. Applies to subagents started afterwards.": "Enquanto um subagente do Claude Code trabalha, a parte inferior do chat mostra o que ele está fazendo, quantas ferramentas usou e há quanto tempo. Ao terminar, ele passa para a conversa junto com o relatório. Vale para subagentes iniciados depois.",
+  "1 tool": "1 ferramenta",
+  "{0} tools": "{0} ferramentas",
+  "Stopped before it finished.": "Interrompido antes de terminar."
 }

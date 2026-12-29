@@ -563,6 +563,7 @@ namespace ClaudeCodeVS
                 ChatTranscript.InteractionResolved -= OnChatInteractionResolved;
                 ChatTranscript.InteractionResolved += OnChatInteractionResolved;
                 ChatTranscript.Clear();
+                _runningAgents.Reset(ChatTranscript.RunningAgents);
                 _pendingToolCalls.Clear();
                 _streamingAssistantMessage = null;
                 _streamingThinkingMessage = null;
@@ -1426,6 +1427,7 @@ namespace ClaudeCodeVS
 
             await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
 
+            _runningAgents.Reset(ChatTranscript?.RunningAgents);
             _pendingToolCalls.Clear();
             _streamingAssistantMessage = null;
             _streamingThinkingMessage = null;
@@ -2551,6 +2553,12 @@ namespace ClaudeCodeVS
                     CompleteToolCallMessageForSession(session, agentEvent);
                     break;
 
+                case AgentEventKind.SubagentStarted:
+                case AgentEventKind.SubagentProgress:
+                case AgentEventKind.SubagentCompleted:
+                    ApplySubagentEvent(agentEvent, session.RunningAgents, session.ChatTranscript, session.PendingToolCalls);
+                    break;
+
                 case AgentEventKind.PermissionRequested:
                     ShowNativePermissionDialogForSession(session, agentEvent.PermissionRequest);
                     break;
@@ -2638,6 +2646,12 @@ namespace ClaudeCodeVS
 
                 case AgentEventKind.ToolCallCompleted:
                     CompleteToolCallMessage(agentEvent);
+                    break;
+
+                case AgentEventKind.SubagentStarted:
+                case AgentEventKind.SubagentProgress:
+                case AgentEventKind.SubagentCompleted:
+                    ApplySubagentEvent(agentEvent, _runningAgents, ChatTranscript, _pendingToolCalls);
                     break;
 
                 case AgentEventKind.PermissionRequested:
@@ -2744,7 +2758,10 @@ namespace ClaudeCodeVS
 
             ChatMessageViewModel message = BuildToolCallMessage(agentEvent, deferDiff: false);
 
-            ChatTranscript.Messages.Add(message);
+            if (!_runningAgents.TryHold(message, ChatTranscript.RunningAgents))
+            {
+                ChatTranscript.Messages.Add(message);
+            }
 
             if (!string.IsNullOrEmpty(agentEvent.ToolCallId))
             {
@@ -2832,6 +2849,11 @@ namespace ClaudeCodeVS
             }
 
             _pendingToolCalls.Remove(agentEvent.ToolCallId);
+
+            if (_runningAgents.KeepsWaiting(message, agentEvent, ChatTranscript.Messages, ChatTranscript.RunningAgents))
+            {
+                return;
+            }
 
             message.ToolResult = TruncateToolResult(agentEvent.ToolResult);
             message.IsError = agentEvent.IsError;
@@ -3776,7 +3798,10 @@ namespace ClaudeCodeVS
             FinishStreamingMessages(session);
 
             ChatMessageViewModel message = BuildToolCallMessage(agentEvent, deferDiff: false);
-            session.ChatTranscript.Messages.Add(message);
+            if (!session.RunningAgents.TryHold(message, session.ChatTranscript.RunningAgents))
+            {
+                session.ChatTranscript.Messages.Add(message);
+            }
 
             if (!string.IsNullOrEmpty(agentEvent.ToolCallId))
             {
@@ -3795,6 +3820,12 @@ namespace ClaudeCodeVS
             }
 
             session.PendingToolCalls.Remove(agentEvent.ToolCallId);
+
+            if (session.RunningAgents.KeepsWaiting(message, agentEvent,
+                session.ChatTranscript.Messages, session.ChatTranscript.RunningAgents))
+            {
+                return;
+            }
 
             message.ToolResult = TruncateToolResult(agentEvent.ToolResult);
             message.IsError = agentEvent.IsError;

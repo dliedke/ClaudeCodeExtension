@@ -1175,5 +1175,10 @@
   "Find in chat": "Знайти в чаті",
   "Suggest the next prompt": "Пропонувати наступний промпт",
   "After an answer, the agent suggests your next prompt. It appears dimmed in the empty prompt box; press Tab to use it. Works in native mode with Claude Code and, experimentally, with Qwen Code and Grok. Each suggestion uses a few extra tokens. For Claude Code, turning this on applies to chats started afterwards.": "Після відповіді агент пропонує наступний промпт. Він відображається приглушено в порожньому полі вводу; натисніть Tab, щоб використати його. Працює в нативному режимі з Claude Code та експериментально з Qwen Code і Grok. Кожна пропозиція витрачає трохи додаткових токенів. Для Claude Code увімкнення діє для чатів, розпочатих після цього.",
-  "Tab to use": "Tab — використати"
+  "Tab to use": "Tab — використати",
+  "Show running subagents above the status line": "Показувати запущених субагентів над рядком стану",
+  "While a Claude Code subagent works, the bottom of the chat shows what it is doing right now, how many tools it has used and for how long. When it finishes, it moves into the conversation together with its report. Applies to subagents started afterwards.": "Поки субагент Claude Code працює, унизу чату видно, що він робить зараз, скільки інструментів використав і як довго працює. Після завершення він переходить у розмову разом зі звітом. Діє для субагентів, запущених після цього.",
+  "1 tool": "1 інструмент",
+  "{0} tools": "Інструментів: {0}",
+  "Stopped before it finished.": "Зупинено до завершення."
 }
