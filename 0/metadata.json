@@ -1,0 +1,41 @@
+{
+  "cli_version": "0.12.2",
+  "checkpoint_id": "01MB1EFEHAFDJ4RXF8BA64AK4F",
+  "session_id": "a20b5224-b2e9-4982-85e0-f8a5ec3b5384",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-29T17:44:59.1671981Z",
+  "branch": "master",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "README.md",
+    "UI/ChatMessages.cs",
+    "docs/ARCHITECTURE.md"
+  ],
+  "agent": "Claude Code",
+  "model": "claude-opus-5-6",
+  "turn_id": "ebf45847f768",
+  "checkpoint_transcript_start": 188,
+  "transcript_lines_at_start": 188,
+  "compact_transcript_start": 16,
+  "token_usage": {
+    "input_tokens": 14,
+    "cache_creation_tokens": 43777,
+    "cache_read_tokens": 459573,
+    "output_tokens": 4350,
+    "api_call_count": 7
+  },
+  "redaction": {
+    "replacements": 4,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 4,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
