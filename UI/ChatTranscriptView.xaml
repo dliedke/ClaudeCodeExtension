@@ -1446,9 +1446,18 @@
 			<StackPanel>
 				<ItemsControl x:Name="RunningAgentsList" Focusable="False"
 				              ItemTemplate="{StaticResource RunningAgentTemplate}"/>
-				<TextBlock x:Name="RunningAgentsMore" Margin="10,3,0,0" Opacity="0.72" Visibility="Collapsed"
-				           FontSize="{DynamicResource ChatTinyFontSize}"
-				           Foreground="{DynamicResource {x:Static vsshell:VsBrushes.WindowTextKey}}"/>
+				<!-- Same frame and accent as the rows above, so it reads as part of the list. -->
+				<Border x:Name="RunningAgentsMore" Margin="2,3,2,0" CornerRadius="4" Visibility="Collapsed"
+				        Background="{DynamicResource {x:Static vsshell:VsBrushes.WindowKey}}"
+				        BorderBrush="{DynamicResource {x:Static vsshell:VsBrushes.ToolWindowBorderKey}}"
+				        BorderThickness="1">
+					<DockPanel>
+						<Border x:Name="RunningAgentsMoreAccent" DockPanel.Dock="Left" Width="3" CornerRadius="3,0,0,3"/>
+						<TextBlock x:Name="RunningAgentsMoreText" Margin="26,4,8,4" FontWeight="SemiBold"
+						           FontSize="{DynamicResource ChatSmallFontSize}"
+						           Foreground="{DynamicResource {x:Static vsshell:VsBrushes.WindowTextKey}}"/>
+					</DockPanel>
+				</Border>
 			</StackPanel>
 		</Border>
 		<Border x:Name="StatusBar"

@@ -99,6 +99,8 @@ Why it exists (v191.0): the embedded terminal is a window of another process (WT
 - Placement (`Place`): at the end, but above a message still streaming and above an unanswered card. `OnMessagesChanged` therefore tracks the last row, not the added one
 - Process gone: `OnHostExited` raises the unfinished ones as stopped (`StopRunningSubagents`). A relaunch replaces the `IAgentSession`, whose late events are dropped, so `StopAll` does it there when the conversation goes on and `Reset` when it does not
 - Replay: a transcript stores the end as `<task-notification>` text (`queue-operation` line and, once delivered, a `user` line) with the XML-escaped report in `<result>`. `ReadResumedTranscript` puts it into the card of the call that started it (where it was called, not where it ended) and no longer shows the note as a user message. A background subagent with no stored report reads "Stopped before it finished."
+- Replay of slash commands (`TryReplayLocalCommand`): the CLI stores them as `<command-name>`/`<local-command-stdout>` user lines, also for a live `set_model`. They replay as the typed command and a notice with its output (`/model` and `/effort`: the notice only); the CLI's synthetic "No response requested." after a cut-off session is dropped
+- A live model switch (`set_model`) keeps the CLI process, so running subagents go on; only a relaunch stops them
 - `SubagentRun.Steps` keeps every step for a later detail window; nothing shows it yet
 
 ## Subagent Count (SubagentCount.cs, Agents/SubagentActivity.cs, v248.0)

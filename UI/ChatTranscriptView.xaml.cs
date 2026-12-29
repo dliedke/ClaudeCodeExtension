@@ -1668,7 +1668,11 @@ namespace ClaudeCodeVS.UI
 
             int hidden = RunningAgents.Count - MaxRunningAgentRows;
             RunningAgentsMore.Visibility = hidden > 0 ? Visibility.Visible : Visibility.Collapsed;
-            RunningAgentsMore.Text = hidden > 0 ? L("… and {0} more", hidden) : string.Empty;
+            RunningAgentsMoreText.Text = hidden > 0 ? L("… and {0} more", hidden) : string.Empty;
+            RunningAgentsMoreAccent.Background = ChatToolAccents.For(ChatToolCategory.Agent);
+            RunningAgentsMore.ToolTip = hidden > 0
+                ? string.Join("\n", RunningAgents.Skip(MaxRunningAgentRows).Select(row => row.SubagentTitle + " · " + row.ToolTarget))
+                : null;
 
             // Its own timer: background subagents keep working between turns, when the status line's is stopped.
             if (RunningAgents.Count == 0)

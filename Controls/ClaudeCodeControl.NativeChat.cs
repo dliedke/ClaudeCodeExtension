@@ -2712,11 +2712,19 @@ namespace ClaudeCodeVS
                     // Not prompts: the CLI's note to the main agent that a background task ended, and
                     // the reminders it adds next to one (isMeta).
                     string userText = ExtractUserText(content);
-                    if (!builder.AddTaskNotification(userText) && !IsMetaTranscriptLine(obj))
+                    if (!builder.AddTaskNotification(userText) && !IsMetaTranscriptLine(obj) &&
+                        !TryReplayLocalCommand(builder, userText))
                     {
                         builder.AddMessage(ChatMessageKind.User, userText);
                     }
 
+                    continue;
+                }
+
+                // Written by the CLI itself when a session that was cut off is resumed; not a reply.
+                if ((string)message["model"] == "<synthetic>" &&
+                    ExtractAssistantText(content).Trim() == "No response requested.")
+                {
                     continue;
                 }
 
@@ -2762,6 +2770,45 @@ namespace ClaudeCodeVS
             }
 
             return builder.Build(maxSummaryLines);
+        }
+
+        private static readonly Regex LocalCommandName =
+            new Regex(@"<command-name>\s*(.*?)\s*</command-name>", RegexOptions.Compiled | RegexOptions.Singleline);
+
+        private static readonly Regex LocalCommandArgs =
+            new Regex(@"<command-args>\s*(.*?)\s*</command-args>", RegexOptions.Compiled | RegexOptions.Singleline);
+
+        private static readonly Regex LocalCommandOutput =
+            new Regex(@"^\s*<local-command-(stdout|stderr)>(.*?)</local-command-\1>\s*$", RegexOptions.Compiled | RegexOptions.Singleline);
+
+        private static readonly Regex AnsiStyle = new Regex(@"\x1B\[[0-9;]*m", RegexOptions.Compiled);
+
+        /// <summary>
+        /// Slash commands are stored as tagged "user" lines. Replays one as the command the user typed and
+        /// its output as a notice. A model or effort switch is stored the same way when it came from the
+        /// chat's own selectors, so only its outcome is shown. False when the text is an ordinary prompt.
+        /// </summary>
+        private static bool TryReplayLocalCommand(ResumedTranscriptBuilder builder, string text)
+        {
+            if (IsCommandInvocationText(text))
+            {
+                string name = LocalCommandName.Match(text).Groups[1].Value;
+                if (name != "/model" && name != "/effort")
+                {
+                    builder.AddMessage(ChatMessageKind.User, (name + " " + LocalCommandArgs.Match(text).Groups[1].Value).Trim());
+                }
+
+                return true;
+            }
+
+            Match output = LocalCommandOutput.Match(text ?? string.Empty);
+            if (!output.Success)
+            {
+                return false;
+            }
+
+            builder.AddMessage(ChatMessageKind.Notice, AnsiStyle.Replace(output.Groups[2].Value, string.Empty).Trim());
+            return true;
         }
 
         /// <summary>One line of a summary row: the tool's glyph, name and target, as its card header reads.</summary>

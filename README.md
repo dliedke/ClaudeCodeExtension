@@ -207,6 +207,7 @@ A huge thank you to every developer who took the time to improve this extension 
 ### Version 340.0
 - Claude Code chats in native mode now show each running subagent at the bottom of the chat, with what it is doing right now, how many tools it has used and for how long. When it finishes, it moves into the conversation together with its report.
 - Reports of background subagents are now part of the conversation, also after resuming a session.
+- A resumed conversation no longer shows slash commands and model switches as raw tags.
 - On by default; turn it off with *Settings → Native mode → Show running subagents above the status line*.
 
 ### Version 339.0

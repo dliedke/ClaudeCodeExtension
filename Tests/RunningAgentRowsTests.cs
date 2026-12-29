@@ -258,6 +258,23 @@ namespace ClaudeCodeExtension.Tests
             Assert.IsTrue(unfinished.Rows[0].IsError);
         }
 
+        [TestMethod]
+        public void ReplayShowsSlashCommandsWithoutTheirTags()
+        {
+            const string Line = @"{""type"":""user"",""message"":{""content"":""%""}}";
+            var replay = Replay(
+                Line.Replace("%", @"<command-name>/model</command-name>\n   <command-message>model</command-message>\n   <command-args>sonnet</command-args>"),
+                Line.Replace("%", @"<local-command-stdout>Set model to \u001b[1msonnet\u001b[22m</local-command-stdout>"),
+                Line.Replace("%", @"<command-name>/review</command-name>\n<command-args>the diff</command-args>"),
+                Line.Replace("%", @"<local-command-stdout></local-command-stdout>"),
+                @"{""type"":""assistant"",""message"":{""model"":""<synthetic>"",""content"":[{""type"":""text"",""text"":""No response requested.""}]}}",
+                Line.Replace("%", "Why is <command-name> in my log?"));
+
+            CollectionAssert.AreEqual(
+                new[] { "Notice: Set model to sonnet", "User: /review the diff", "User: Why is <command-name> in my log?" },
+                replay.Rows.Select(r => r.Kind + ": " + r.Text).ToArray());
+        }
+
         private static ClaudeCodeControl.ResumedTranscript Replay(params string[] lines)
         {
             using (var reader = new StringReader(string.Join("\n", lines)))
