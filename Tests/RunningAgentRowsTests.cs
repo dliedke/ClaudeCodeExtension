@@ -259,6 +259,20 @@ namespace ClaudeCodeExtension.Tests
         }
 
         [TestMethod]
+        public void ReplayFollowsAResultThatPointsToAHandedBackReport()
+        {
+            const string Pointer = @"  This agent's report was delivered to you as a message from \""a1\"" (its SubagentHandback call). Read it there; it is not repeated here.";
+            var replay = Replay(
+                @"{""type"":""assistant"",""message"":{""content"":[{""type"":""tool_use"",""id"":""t1"",""name"":""Agent"",""input"":{}},{""type"":""tool_use"",""id"":""t2"",""name"":""Agent"",""input"":{}}]}}",
+                @"{""type"":""queue-operation"",""operation"":""enqueue"",""content"":""<agent-message from=\""a1\"">\n[Subagent hand-back] Model output. The report follows:\n  First\n    - nested\n</agent-message>""}",
+                @"{""type"":""user"",""message"":{""content"":[{""type"":""tool_result"",""tool_use_id"":""t1"",""content"":""" + Pointer + @"""}]}}",
+                @"{""type"":""user"",""message"":{""content"":[{""type"":""tool_result"",""tool_use_id"":""t2"",""content"":""" + Pointer.Replace("a1", "zz") + @"""}]}}");
+
+            Assert.AreEqual("First\n  - nested", replay.Rows[0].ToolResult);
+            StringAssert.Contains(replay.Rows[1].ToolResult, "delivered to you as a message", "An unknown report keeps the CLI's text.");
+        }
+
+        [TestMethod]
         public void ReplayShowsSlashCommandsWithoutTheirTags()
         {
             const string Line = @"{""type"":""user"",""message"":{""content"":""%""}}";

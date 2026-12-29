@@ -128,6 +128,21 @@ namespace ClaudeCodeExtension.Tests
         }
 
         [TestMethod]
+        public void ReportHandedBackThroughTheToolIsUsed()
+        {
+            const string HandBack = "{\"type\":\"assistant\",\"parent_tool_use_id\":\"toolu_1\",\"agent_id\":\"%\",\"message\":{\"content\":[" +
+                "{\"type\":\"tool_use\",\"id\":\"toolu_h\",\"name\":\"SubagentHandback\",\"input\":{\"message\":\"The real report.\"}}]}}";
+            var parser = new ClaudeStreamParser(expectDeltas: true);
+            parser.Parse(Started("a1", "toolu_1"));
+            parser.Parse(Started("a2", "toolu_2"));
+
+            Assert.AreEqual(0, parser.Parse(HandBack.Replace("%", "a1")).Count);
+
+            Assert.AreEqual("The real report.", parser.Parse(Finished("a1", "completed", "Read a.txt")).Single().Subagent.Report);
+            Assert.AreEqual("Other.", parser.Parse(Finished("a2", "completed", "Other.")).Single().Subagent.Report);
+        }
+
+        [TestMethod]
         public void ProcessExitStopsWhatIsStillRunning()
         {
             var parser = new ClaudeStreamParser(expectDeltas: true);

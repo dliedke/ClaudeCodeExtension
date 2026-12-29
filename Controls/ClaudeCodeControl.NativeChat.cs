@@ -2680,7 +2680,9 @@ namespace ClaudeCodeVS
                 {
                     // Written the moment a background subagent ends, also when nothing was left running
                     // to deliver the notification to.
-                    builder.AddTaskNotification(obj["content"]?.Type == JTokenType.String ? (string)obj["content"] : null);
+                    string queued = obj["content"]?.Type == JTokenType.String ? (string)obj["content"] : null;
+                    builder.HandedBack.Read(queued);
+                    builder.AddTaskNotification(queued);
                     continue;
                 }
 
@@ -2877,6 +2879,8 @@ namespace ClaudeCodeVS
             private readonly Dictionary<string, ResumedTranscriptRow> _subagentCalls =
                 new Dictionary<string, ResumedTranscriptRow>(StringComparer.Ordinal);
 
+            public HandedBackReports HandedBack { get; } = new HandedBackReports();
+
             private int _totalMessages;
             private int _shownMessages;
 
@@ -2992,7 +2996,7 @@ namespace ClaudeCodeVS
                 ResumedTranscriptRow row;
                 if (notification.Result.Length > 0 && _subagentCalls.TryGetValue(notification.ToolUseId, out row))
                 {
-                    row.ToolResult = TruncateToolResult(notification.Result);
+                    row.ToolResult = TruncateToolResult(HandedBack.Resolve(notification.Result));
                     row.IsError = notification.Status == "failed";
                 }
 
@@ -3011,7 +3015,7 @@ namespace ClaudeCodeVS
                 _awaitingResult.Remove(id);
                 row.ToolResult = isBackgroundLaunch
                     ? L("Stopped before it finished.")
-                    : TruncateToolResult(ClaudeStreamParser.FlattenResultContent(content)) ?? string.Empty;
+                    : TruncateToolResult(HandedBack.Resolve(ClaudeStreamParser.FlattenResultContent(content))) ?? string.Empty;
                 row.IsError = isError || isBackgroundLaunch;
             }
 

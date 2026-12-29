@@ -76,6 +76,9 @@ namespace ClaudeCodeVS.Agents
         // itself: the session drains it from the process-exit callback.
         private readonly HashSet<string> _runningSubagents = new HashSet<string>(StringComparer.Ordinal);
 
+        // Reports running subagents delivered through their SubagentHandback tool, by task id. Same lock.
+        private readonly Dictionary<string, string> _handedBackReports = new Dictionary<string, string>(StringComparer.Ordinal);
+
         // What a status line command would receive, kept up to date from init, rate-limit and result
         // events; a copy rides on every TurnCompleted (issue #188).
         private readonly ClaudeStatusLineInput _statusLine = new ClaudeStatusLineInput();
@@ -306,9 +309,13 @@ namespace ClaudeCodeVS.Agents
         private IReadOnlyList<AgentEvent> ParseSubagentFinished(JObject root)
         {
             string taskId = (string)root["task_id"] ?? string.Empty;
+            string handedBack;
             lock (_runningSubagents)
             {
                 if (!_runningSubagents.Remove(taskId)) return Empty;
+
+                _handedBackReports.TryGetValue(taskId, out handedBack);
+                _handedBackReports.Remove(taskId);
             }
 
             SubagentOutcome outcome;
@@ -324,8 +331,29 @@ namespace ClaudeCodeVS.Agents
                 TaskId = taskId,
                 ToolUses = (int?)root["usage"]?["tool_uses"] ?? 0,
                 Outcome = outcome,
-                Report = outcome == SubagentOutcome.Stopped ? string.Empty : (string)root["summary"] ?? string.Empty
+                Report = outcome == SubagentOutcome.Stopped ? string.Empty : handedBack ?? (string)root["summary"] ?? string.Empty
             }));
+        }
+
+        /// <summary>
+        /// Measured in the auto permission mode (CLI 2.1.358): a subagent can deliver its report by calling
+        /// <c>SubagentHandback</c>. The end of the task then only repeats the description, and the Agent
+        /// call's result only says where the main agent finds the report.
+        /// </summary>
+        private void RememberHandedBackReport(string taskId, JArray content)
+        {
+            foreach (JToken block in content)
+            {
+                if ((string)block["type"] != "tool_use" || (string)block["name"] != "SubagentHandback") continue;
+
+                string report = (string)(block["input"] as JObject)?["message"];
+                if (string.IsNullOrWhiteSpace(taskId) || string.IsNullOrWhiteSpace(report)) continue;
+
+                lock (_runningSubagents)
+                {
+                    if (_runningSubagents.Contains(taskId)) _handedBackReports[taskId] = report;
+                }
+            }
         }
 
         /// <summary>
@@ -340,6 +368,7 @@ namespace ClaudeCodeVS.Agents
                 taskIds = new string[_runningSubagents.Count];
                 _runningSubagents.CopyTo(taskIds);
                 _runningSubagents.Clear();
+                _handedBackReports.Clear();
             }
 
             var events = new List<AgentEvent>();
@@ -468,6 +497,7 @@ namespace ClaudeCodeVS.Agents
             // no buttons). Only its usage is kept, as before.
             if (!isMain)
             {
+                RememberHandedBackReport((string)root["agent_id"], content);
                 AgentUsage subagentUsage = ReadUsage(root["message"]?["usage"] as JObject);
                 return subagentUsage != null ? One(AgentEvent.UsageUpdated(subagentUsage)) : Empty;
             }

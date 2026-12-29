@@ -16,6 +16,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
+using System.Text.RegularExpressions;
 
 namespace ClaudeCodeVS.Agents
 {
@@ -146,6 +147,44 @@ namespace ClaudeCodeVS.Agents
             start += open.Length;
             int end = text.IndexOf("</" + name + ">", start, StringComparison.Ordinal);
             return end < 0 ? string.Empty : text.Substring(start, end - start);
+        }
+    }
+
+    /// <summary>
+    /// Reports a transcript stores as a message to the main agent (<c>&lt;agent-message from="id"&gt;</c>)
+    /// because the subagent delivered them with its <c>SubagentHandback</c> tool. The Agent call's own
+    /// result then only points to that message.
+    /// </summary>
+    public sealed class HandedBackReports
+    {
+        private static readonly Regex Message = new Regex(
+            "^\\s*<agent-message from=\"([^\"]+)\">\\s*\\[Subagent hand-back\\].*?The report follows:\\r?\\n(.*)</agent-message>\\s*$",
+            RegexOptions.Compiled | RegexOptions.Singleline);
+
+        private static readonly Regex Pointer = new Regex(
+            "^\\s*This agent's report was delivered to you as a message from \"([^\"]+)\" \\(its SubagentHandback call\\)",
+            RegexOptions.Compiled);
+
+        private readonly Dictionary<string, string> _reports = new Dictionary<string, string>(StringComparer.Ordinal);
+
+        /// <summary>Keeps the report when the text is such a message.</summary>
+        public void Read(string text)
+        {
+            if (text == null || text.IndexOf("<agent-message", StringComparison.Ordinal) < 0) return;
+
+            Match match = Message.Match(text);
+            if (match.Success)
+            {
+                // The CLI indents every line of the report by two spaces.
+                _reports[match.Groups[1].Value] = Regex.Replace(match.Groups[2].Value, "^  ", string.Empty, RegexOptions.Multiline).Trim();
+            }
+        }
+
+        /// <summary>The report a result points to, or the result itself.</summary>
+        public string Resolve(string result)
+        {
+            Match match = Pointer.Match(result ?? string.Empty);
+            return match.Success && _reports.TryGetValue(match.Groups[1].Value, out string report) ? report : result;
         }
     }
 
