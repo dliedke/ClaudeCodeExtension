@@ -535,10 +535,20 @@
 						</Grid.ColumnDefinitions>
 
 					<Grid Grid.Column="0" Margin="2,0,7,0" VerticalAlignment="Center">
-						<TextBlock Text="{Binding SpinnerGlyph}"
-						           FontSize="{DynamicResource ChatFontSize}"
-						           VerticalAlignment="Center" Opacity="0.6"
-						           Visibility="{DynamicResource ClassicSpinnerVisibility}"/>
+						<!-- All four frames are drawn once, on top of each other, and the animation below only
+						     switches which one is visible: no text or layout change per frame, and the pace
+						     comes from WPF's animation clock instead of a timer other work can hold up. -->
+						<Grid VerticalAlignment="Center" Opacity="0.6"
+						      Visibility="{DynamicResource ClassicSpinnerVisibility}">
+							<TextBlock x:Name="SpinnerFrame0" Text="◐" Opacity="1" HorizontalAlignment="Center"
+							           FontSize="{DynamicResource ChatFontSize}"/>
+							<TextBlock x:Name="SpinnerFrame1" Text="◓" Opacity="0" HorizontalAlignment="Center"
+							           FontSize="{DynamicResource ChatFontSize}"/>
+							<TextBlock x:Name="SpinnerFrame2" Text="◑" Opacity="0" HorizontalAlignment="Center"
+							           FontSize="{DynamicResource ChatFontSize}"/>
+							<TextBlock x:Name="SpinnerFrame3" Text="◒" Opacity="0" HorizontalAlignment="Center"
+							           FontSize="{DynamicResource ChatFontSize}"/>
+						</Grid>
 						<!-- Same ring as a running tool card; see ToolTemplate for why the transform sits in the style. -->
 						<Grid Width="12" Height="12" VerticalAlignment="Center"
 						      RenderTransformOrigin="0.5,0.5"
@@ -599,6 +609,42 @@
 					</Grid>
 				</Grid>
 			</Border>
+			<DataTemplate.Triggers>
+				<DataTrigger Binding="{Binding IsRunning}" Value="True">
+					<DataTrigger.EnterActions>
+						<BeginStoryboard x:Name="SpinnerFrames">
+							<!-- 25 fps: a frame lasts exactly three ticks. -->
+							<Storyboard Timeline.DesiredFrameRate="25">
+								<DoubleAnimationUsingKeyFrames Storyboard.TargetName="SpinnerFrame0" Storyboard.TargetProperty="Opacity"
+								                               Duration="0:0:0.48" RepeatBehavior="Forever">
+									<DiscreteDoubleKeyFrame KeyTime="0:0:0.000" Value="1"/>
+									<DiscreteDoubleKeyFrame KeyTime="0:0:0.120" Value="0"/>
+								</DoubleAnimationUsingKeyFrames>
+								<DoubleAnimationUsingKeyFrames Storyboard.TargetName="SpinnerFrame1" Storyboard.TargetProperty="Opacity"
+								                               Duration="0:0:0.48" RepeatBehavior="Forever">
+									<DiscreteDoubleKeyFrame KeyTime="0:0:0.000" Value="0"/>
+									<DiscreteDoubleKeyFrame KeyTime="0:0:0.120" Value="1"/>
+									<DiscreteDoubleKeyFrame KeyTime="0:0:0.240" Value="0"/>
+								</DoubleAnimationUsingKeyFrames>
+								<DoubleAnimationUsingKeyFrames Storyboard.TargetName="SpinnerFrame2" Storyboard.TargetProperty="Opacity"
+								                               Duration="0:0:0.48" RepeatBehavior="Forever">
+									<DiscreteDoubleKeyFrame KeyTime="0:0:0.000" Value="0"/>
+									<DiscreteDoubleKeyFrame KeyTime="0:0:0.240" Value="1"/>
+									<DiscreteDoubleKeyFrame KeyTime="0:0:0.360" Value="0"/>
+								</DoubleAnimationUsingKeyFrames>
+								<DoubleAnimationUsingKeyFrames Storyboard.TargetName="SpinnerFrame3" Storyboard.TargetProperty="Opacity"
+								                               Duration="0:0:0.48" RepeatBehavior="Forever">
+									<DiscreteDoubleKeyFrame KeyTime="0:0:0.000" Value="0"/>
+									<DiscreteDoubleKeyFrame KeyTime="0:0:0.360" Value="1"/>
+								</DoubleAnimationUsingKeyFrames>
+							</Storyboard>
+						</BeginStoryboard>
+					</DataTrigger.EnterActions>
+					<DataTrigger.ExitActions>
+						<StopStoryboard BeginStoryboardName="SpinnerFrames"/>
+					</DataTrigger.ExitActions>
+				</DataTrigger>
+			</DataTemplate.Triggers>
 		</DataTemplate>
 
 		<!-- Session failure -->

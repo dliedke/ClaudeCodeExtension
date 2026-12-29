@@ -1674,7 +1674,7 @@ namespace ClaudeCodeVS.UI
                 ? string.Join("\n", RunningAgents.Skip(MaxRunningAgentRows).Select(row => row.SubagentTitle + " · " + row.ToolTarget))
                 : null;
 
-            // Its own timer: background subagents keep working between turns, when the status line's is stopped.
+            // Only for the running time; the spinners are animations. Its own timer: background subagents keep working between turns, when the status line's is stopped.
             if (RunningAgents.Count == 0)
             {
                 _runningAgentsTimer?.Stop();
@@ -1688,7 +1688,6 @@ namespace ClaudeCodeVS.UI
                 {
                     foreach (ChatMessageViewModel row in RunningAgents)
                     {
-                        row.AdvanceSpinner();
                         row.RefreshSubagent(DateTime.UtcNow);
                     }
                 };
