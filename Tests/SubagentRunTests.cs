@@ -113,6 +113,76 @@ namespace ClaudeCodeExtension.Tests
             Assert.AreEqual(1, run.ToolUses);
         }
 
+        private const string OwnWork = "{\"task_id\":\"b1\",\"task_type\":\"local_bash\",\"parent_task_id\":\"a1\"}";
+
+        private static string Tasks(string tasks, string waiting = "")
+        {
+            return "{\"type\":\"system\",\"subtype\":\"background_tasks_changed\",\"tasks\":[" + tasks + "],\"waiting_task_ids\":[" + waiting + "]}";
+        }
+
+        private const string Killed = "{\"type\":\"system\",\"subtype\":\"task_updated\",\"task_id\":\"a1\",\"patch\":{\"status\":\"killed\"}}";
+
+        /// <summary>Order recorded from CLI 2.1.358: the subagent started a command in the background and ended its turn.</summary>
+        private static SubagentRun FeedWaiting(ClaudeStreamParser parser, SubagentRunTracker tracker, string said)
+        {
+            SubagentRun run = Feed(parser, tracker, Start, Started("a1", "toolu_1", background: true));
+            Feed(parser, tracker, Start, Tasks("{\"task_id\":\"a1\"}," + OwnWork));
+            Feed(parser, tracker, Start, Finished("a1", "completed", said));
+            Feed(parser, tracker, Start, Tasks(OwnWork, "\"a1\""));
+            Feed(parser, tracker, Start, "{\"type\":\"result\",\"subtype\":\"success\"}");
+            return run;
+        }
+
+        [TestMethod]
+        public void SubagentWaitingForItsOwnBackgroundWorkIsStillRunning()
+        {
+            var parser = new ClaudeStreamParser(expectDeltas: true);
+            var tracker = new SubagentRunTracker();
+            SubagentRun run = FeedWaiting(parser, tracker, "Started it.");
+
+            Assert.AreSame(run, tracker.Running.Single());
+            Assert.IsTrue(run.IsWaiting);
+            Assert.AreEqual("Started it.", run.InterimReport);
+
+            Feed(parser, tracker, Start, Tasks(string.Empty, "\"a1\""));
+            Feed(parser, tracker, Start, Tasks("{\"task_id\":\"a1\"}"));
+            Assert.AreSame(run, Feed(parser, tracker, Start, Started("a1", "toolu_1", background: true)));
+            Assert.IsFalse(run.IsWaiting);
+
+            AgentEvent end = parser.Parse(Finished("a1", "completed", "Done.")).Single();
+            Assert.AreEqual(AgentEventKind.SubagentCompleted, end.Kind);
+            Assert.AreEqual("Done.", end.Subagent.Report);
+        }
+
+        [TestMethod]
+        public void StoppingAWaitingSubagentEndsIt()
+        {
+            var parser = new ClaudeStreamParser(expectDeltas: true);
+            var tracker = new SubagentRunTracker();
+            SubagentRun run = FeedWaiting(parser, tracker, "This agent has not reported yet: it is waiting on its own background work.");
+            Assert.AreEqual(string.Empty, run.InterimReport);
+
+            Feed(parser, tracker, Start, Tasks(OwnWork));
+            AgentEvent end = parser.Parse(Killed).Single();
+            Assert.AreEqual(SubagentOutcome.Stopped, end.Subagent.Outcome);
+            tracker.Apply(end, Start);
+            Assert.AreEqual(0, tracker.Running.Count);
+            Assert.AreEqual(0, parser.Parse(Killed).Count);
+        }
+
+        [TestMethod]
+        public void WaitingSubagentTheCliNoLongerListsHasEnded()
+        {
+            var parser = new ClaudeStreamParser(expectDeltas: true);
+            var tracker = new SubagentRunTracker();
+            FeedWaiting(parser, tracker, "Started it.");
+
+            Assert.AreEqual(0, parser.Parse(Tasks(string.Empty)).Count);
+            AgentEvent end = parser.Parse("{\"type\":\"keep_alive\"}").Single();
+            Assert.AreEqual(AgentEventKind.SubagentCompleted, end.Kind);
+            Assert.AreEqual(SubagentOutcome.Completed, end.Subagent.Outcome);
+        }
+
         [TestMethod]
         public void ContinuedSubagentStartsAgainUnderTheSameId()
         {

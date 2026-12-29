@@ -161,6 +161,26 @@ namespace ClaudeCodeExtension.Tests
         }
 
         [TestMethod]
+        public void WaitingSubagentStaysInTheStripAndKeepsWhatItSaid()
+        {
+            var chat = new Chat();
+            ChatMessageViewModel row = chat.Call("t1");
+            chat.Start("a1", "t1", background: true);
+            chat.Raise(AgentEventKind.SubagentProgress, new SubagentUpdate { TaskId = "a1", IsWaiting = true, Report = "Server is up." });
+
+            Assert.AreSame(row, chat.Strip.Single());
+            Assert.IsTrue(chat.Agents.HasRunning);
+            Assert.AreEqual(Loc.L("Waiting for its background work…"), row.SubagentActivity);
+
+            chat.Start("a1", "t1", background: true);
+            Assert.AreSame(row, chat.Strip.Single());
+            Assert.AreEqual(Loc.L("Working…"), row.SubagentActivity);
+
+            chat.Finish("a1", string.Empty, SubagentOutcome.Stopped);
+            Assert.AreEqual(Loc.L("Stopped before it finished.") + "\n\nServer is up.", chat.Messages.Single().ToolResult);
+        }
+
+        [TestMethod]
         public void StoppedSubagentSaysSo()
         {
             var chat = new Chat();
@@ -344,6 +364,11 @@ namespace ClaudeCodeExtension.Tests
             Assert.AreEqual(1, finished.Rows.Count);
             Assert.AreEqual("a < b", finished.Rows[0].ToolResult);
             Assert.IsFalse(finished.Rows[0].IsError);
+
+            var waiting = Replay(Call, Launched,
+                @"{""type"":""queue-operation"",""operation"":""enqueue"",""content"":""" +
+                Note.Replace("a &lt; b", "This agent has not reported yet: it is waiting.") + @"""}");
+            Assert.AreEqual(Loc.L("Stopped before it finished."), waiting.Rows[0].ToolResult);
 
             var unfinished = Replay(Call, Launched);
             Assert.AreEqual(Loc.L("Stopped before it finished."), unfinished.Rows[0].ToolResult);

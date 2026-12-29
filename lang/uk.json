@@ -746,6 +746,7 @@
   "Stop": "Зупинити",
   "Stop the turn in progress (Esc)": "Зупинити поточний хід (Esc)",
   "Stop the running subagents": "Зупинити запущених субагентів",
+  "Waiting for its background work…": "Очікує на власні фонові завдання…",
   "Stop this subagent": "Зупинити цього субагента",
   "Stopped after {0}": "Зупинено через {0}",
   "Stopping...": "Зупинка...",

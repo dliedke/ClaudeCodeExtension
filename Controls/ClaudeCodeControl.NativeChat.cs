@@ -2996,7 +2996,8 @@ namespace ClaudeCodeVS
                 }
 
                 ResumedTranscriptRow row;
-                if (notification.Result.Length > 0 && _subagentCalls.TryGetValue(notification.ToolUseId, out row))
+                if (notification.Result.Length > 0 && !TaskNotificationText.IsNotReportedYet(notification.Result) &&
+                    _subagentCalls.TryGetValue(notification.ToolUseId, out row))
                 {
                     row.ToolResult = TruncateToolResult(HandedBack.Resolve(notification.Result));
                     row.IsError = notification.Status == "failed";

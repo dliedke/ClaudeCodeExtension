@@ -115,6 +115,7 @@ namespace ClaudeCodeVS
                         {
                             Start(run, messages, strip, pendingToolCalls);
                         }
+                        row?.RefreshSubagent(DateTime.UtcNow);
                         break;
 
                     case AgentEventKind.SubagentProgress:
@@ -192,7 +193,7 @@ namespace ClaudeCodeVS
                     return false;
                 }
 
-                if (result.IsBackgroundLaunch || (row.Subagent.IsBackground && !result.IsError))
+                if (result.IsBackgroundLaunch || ((row.Subagent.IsBackground || row.Subagent.IsWaiting) && !result.IsError))
                 {
                     return true;
                 }
@@ -207,8 +208,8 @@ namespace ClaudeCodeVS
                 IDictionary<string, ChatMessageViewModel> pendingToolCalls, bool expandFailed)
             {
                 row.ToolResult = end.Outcome == SubagentOutcome.Stopped
-                    ? L("Stopped before it finished.")
-                    : TruncateToolResult(end.Report);
+                    ? StoppedResult(run)
+                    : TruncateToolResult(end.Report.Length > 0 ? end.Report : run.InterimReport);
                 row.IsError = end.Outcome != SubagentOutcome.Completed;
                 row.IsRunning = false;
 
@@ -227,6 +228,15 @@ namespace ClaudeCodeVS
                 {
                     row.IsExpanded = true;
                 }
+            }
+
+            /// <summary>One stopped while it waited may have said something worth keeping before.</summary>
+            private static string StoppedResult(SubagentRun run)
+            {
+                string stopped = L("Stopped before it finished.");
+                return run.InterimReport.Length == 0
+                    ? stopped
+                    : stopped + "\n\n" + TruncateToolResult(run.InterimReport);
             }
 
             /// <summary>Moves a card from the strip into the transcript.</summary>
@@ -258,7 +268,7 @@ namespace ClaudeCodeVS
             {
                 foreach (ChatMessageViewModel row in _rows.Values.ToList())
                 {
-                    row.ToolResult = L("Stopped before it finished.");
+                    row.ToolResult = StoppedResult(row.Subagent);
                     row.IsError = true;
                     row.IsRunning = false;
                     Place(row, messages, strip);

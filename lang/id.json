@@ -746,6 +746,7 @@
   "Stop": "Berhenti",
   "Stop the turn in progress (Esc)": "Hentikan giliran yang sedang berjalan (Esc)",
   "Stop the running subagents": "Hentikan subagen yang berjalan",
+  "Waiting for its background work…": "Menunggu pekerjaan latar belakangnya…",
   "Stop this subagent": "Hentikan subagen ini",
   "Stopped after {0}": "Dihentikan setelah {0}",
   "Stopping...": "Menghentikan...",

@@ -746,6 +746,7 @@
   "Stop": "Dừng",
   "Stop the turn in progress (Esc)": "Dừng lượt đang chạy (Esc)",
   "Stop the running subagents": "Dừng các tác nhân phụ đang chạy",
+  "Waiting for its background work…": "Đang chờ công việc nền của mình…",
   "Stop this subagent": "Dừng tác nhân phụ này",
   "Stopped after {0}": "Đã dừng sau {0}",
   "Stopping...": "Đang dừng...",

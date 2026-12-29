@@ -515,7 +515,7 @@
 		<!-- One running subagent in the strip above the status line. The row itself is the Agent tool
 		     card, which moves into the transcript with its report once the subagent ends. -->
 		<DataTemplate x:Key="RunningAgentTemplate">
-			<Border Margin="2,3,2,0" CornerRadius="4"
+			<Border Margin="2,3,2,0" CornerRadius="4" UseLayoutRounding="True"
 			        Background="{DynamicResource {x:Static vsshell:VsBrushes.WindowKey}}"
 			        BorderBrush="{DynamicResource {x:Static vsshell:VsBrushes.ToolWindowBorderKey}}"
 			        BorderThickness="1">
@@ -524,8 +524,10 @@
 						<ColumnDefinition Width="3"/>
 						<ColumnDefinition Width="*"/>
 					</Grid.ColumnDefinitions>
-					<Border Grid.Column="0" CornerRadius="3,0,0,3" Background="{Binding ToolAccent}"/>
-					<Grid Grid.Column="1" Margin="5,4,8,4">
+					<!-- Over the frame's own left edge, which would otherwise show as a gap beside the bar. -->
+					<Border Grid.Column="0" Margin="-1,-1,0,-1" CornerRadius="4,0,0,4" Background="{Binding ToolAccent}"/>
+					<!-- One height for both icon styles, whose spinners differ, with room for the button. -->
+					<Grid Grid.Column="1" Margin="5,3,5,3" MinHeight="20">
 						<Grid.ColumnDefinitions>
 							<ColumnDefinition Width="Auto"/>
 							<ColumnDefinition Width="Auto"/>
@@ -607,15 +609,16 @@
 						           FontSize="{DynamicResource ChatTinyFontSize}"
 						           Opacity="0.72"
 						           VerticalAlignment="Center"/>
-						<!-- Negative margin: the button may be taller than the text without raising the row. -->
 						<Button Grid.Column="5" Style="{DynamicResource ComposerSelectorStyle}"
 						        local:GlyphIcon.Center="False"
-						        Width="20" Height="18" Padding="0" Margin="6,-2,-5,-2"
+						        Width="20" Height="20" Padding="0" Margin="6,0,0,0"
 						        VerticalAlignment="Center"
 						        ToolTip="{local:Loc 'Stop this subagent'}"
 						        Click="StopSubagentButton_Click">
 							<Grid>
-								<TextBlock Text="■" FontSize="{DynamicResource ChatSmallFontSize}"
+								<!-- A shape, not the ■ character: a glyph sits off-center in its line. -->
+								<Rectangle Width="8" Height="8"
+								           Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
 								           Visibility="{DynamicResource ClassicSpinnerVisibility}"/>
 								<imaging:CrispImage Moniker="{x:Static catalog:KnownMonikers.Stop}" Width="12" Height="12"
 								                    Visibility="{DynamicResource ModernSpinnerVisibility}"/>
@@ -1508,13 +1511,13 @@
 				<ItemsControl x:Name="RunningAgentsList" Focusable="False"
 				              ItemTemplate="{StaticResource RunningAgentTemplate}"/>
 				<!-- Same frame and accent as the rows above, so it reads as part of the list. -->
-				<Border x:Name="RunningAgentsMore" Margin="2,3,2,0" CornerRadius="4" Visibility="Collapsed"
+				<Border x:Name="RunningAgentsMore" Margin="2,3,2,0" MinHeight="28" UseLayoutRounding="True" CornerRadius="4" Visibility="Collapsed"
 				        Background="{DynamicResource {x:Static vsshell:VsBrushes.WindowKey}}"
 				        BorderBrush="{DynamicResource {x:Static vsshell:VsBrushes.ToolWindowBorderKey}}"
 				        BorderThickness="1">
 					<DockPanel>
-						<Border x:Name="RunningAgentsMoreAccent" DockPanel.Dock="Left" Width="3" CornerRadius="3,0,0,3"/>
-						<TextBlock x:Name="RunningAgentsMoreText" Margin="26,4,8,4" FontWeight="SemiBold"
+						<Border x:Name="RunningAgentsMoreAccent" DockPanel.Dock="Left" Width="4" Margin="-1,-1,0,-1" CornerRadius="4,0,0,4"/>
+						<TextBlock x:Name="RunningAgentsMoreText" Margin="26,3,8,3" VerticalAlignment="Center" FontWeight="SemiBold"
 						           FontSize="{DynamicResource ChatSmallFontSize}"
 						           Foreground="{DynamicResource {x:Static vsshell:VsBrushes.WindowTextKey}}"/>
 					</DockPanel>

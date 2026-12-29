@@ -442,7 +442,9 @@ namespace ClaudeCodeVS.UI
                 return;
             }
 
-            SubagentActivity = Subagent.Activity.Length > 0 ? Subagent.Activity : L("Working…");
+            SubagentActivity = Subagent.IsWaiting
+                ? L("Waiting for its background work…")
+                : Subagent.Activity.Length > 0 ? Subagent.Activity : L("Working…");
 
             string elapsed = ChatFormatting.Duration(Subagent.Elapsed(nowUtc));
             SubagentStats = Subagent.ToolUses == 0

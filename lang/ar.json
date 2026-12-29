@@ -746,6 +746,7 @@
   "Stop": "إيقاف",
   "Stop the turn in progress (Esc)": "إيقاف الجولة الجارية (Esc)",
   "Stop the running subagents": "إيقاف الوكلاء الفرعيين قيد التشغيل",
+  "Waiting for its background work…": "بانتظار عمله في الخلفية…",
   "Stop this subagent": "إيقاف هذا الوكيل الفرعي",
   "Stopped after {0}": "توقف بعد {0}",
   "Stopping...": "جارٍ الإيقاف...",

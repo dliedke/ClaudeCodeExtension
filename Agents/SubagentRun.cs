@@ -53,9 +53,12 @@ namespace ClaudeCodeVS.Agents
         /// <summary>Tool calls made so far.</summary>
         public int ToolUses { get; set; }
 
+        /// <summary>It ended its turn, but background work of its own will wake it up again.</summary>
+        public bool IsWaiting { get; set; }
+
         public SubagentOutcome Outcome { get; set; }
 
-        /// <summary>The final report; empty for a stopped subagent.</summary>
+        /// <summary>The final report, or what a waiting subagent said so far; empty for a stopped one.</summary>
         public string Report { get; set; } = string.Empty;
     }
 
@@ -85,6 +88,12 @@ namespace ClaudeCodeVS.Agents
         public DateTime? EndedUtc { get; internal set; }
 
         public int ToolUses { get; internal set; }
+
+        /// <summary>Between two turns of its own: some background work it started is still running.</summary>
+        public bool IsWaiting { get; internal set; }
+
+        /// <summary>What it said when it began to wait; empty when it said nothing yet.</summary>
+        public string InterimReport { get; internal set; } = string.Empty;
 
         /// <summary>Everything it did, oldest first.</summary>
         public IReadOnlyList<string> Steps => _steps;
@@ -120,6 +129,15 @@ namespace ClaudeCodeVS.Agents
         public static bool IsNotification(string text)
         {
             return text != null && text.TrimStart().StartsWith(Tag, StringComparison.Ordinal);
+        }
+
+        /// <summary>
+        /// The CLI's stand-in for the report of a subagent that waits for its own background work and
+        /// will only deliver its report later.
+        /// </summary>
+        public static bool IsNotReportedYet(string report)
+        {
+            return report != null && report.TrimStart().StartsWith("This agent has not reported yet:", StringComparison.Ordinal);
         }
 
         /// <summary>Null when the text is not a notification.</summary>
@@ -220,6 +238,8 @@ namespace ClaudeCodeVS.Agents
                     _running.Add(run);
                 }
 
+                run.IsWaiting = false;
+
                 return run;
             }
 
@@ -238,6 +258,8 @@ namespace ClaudeCodeVS.Agents
             }
             else
             {
+                run.IsWaiting = update.IsWaiting;
+                if (update.Report.Length > 0) run.InterimReport = update.Report;
                 run.AddStep(update.Activity);
             }
 

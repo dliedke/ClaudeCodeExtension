@@ -746,6 +746,7 @@
   "Stop": "रोकें",
   "Stop the turn in progress (Esc)": "चल रहा टर्न रोकें (Esc)",
   "Stop the running subagents": "चल रहे सबएजेंट रोकें",
+  "Waiting for its background work…": "अपने बैकग्राउंड कार्य की प्रतीक्षा में…",
   "Stop this subagent": "यह सबएजेंट रोकें",
   "Stopped after {0}": "{0} के बाद रोका गया",
   "Stopping...": "रोका जा रहा है...",

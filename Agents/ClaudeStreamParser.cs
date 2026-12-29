@@ -12,6 +12,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Diagnostics;
 using System.Globalization;
 using Newtonsoft.Json;
@@ -75,6 +76,14 @@ namespace ClaudeCodeVS.Agents
         // Task ids of the subagents the main conversation launched that have not finished yet. Guarded by
         // itself: the session drains it from the process-exit callback.
         private readonly HashSet<string> _runningSubagents = new HashSet<string>(StringComparer.Ordinal);
+
+        // Subagents the CLI reported as completed that only wait for background work of their own, and the
+        // ones among them the CLI stopped listing without saying why yet. Same lock.
+        private readonly HashSet<string> _waitingSubagents = new HashSet<string>(StringComparer.Ordinal);
+        private readonly HashSet<string> _unlistedSubagents = new HashSet<string>(StringComparer.Ordinal);
+
+        // Task ids that have background work of their own running, from the latest background_tasks_changed. Same lock.
+        private readonly HashSet<string> _subagentsWithOwnWork = new HashSet<string>(StringComparer.Ordinal);
 
         // Reports running subagents delivered through their SubagentHandback tool, by task id. Same lock.
         private readonly Dictionary<string, string> _handedBackReports = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -174,6 +183,13 @@ namespace ClaudeCodeVS.Agents
                 return Empty;
             }
 
+            IReadOnlyList<AgentEvent> ended = EndUnlistedSubagents(root);
+            IReadOnlyList<AgentEvent> events = ParseRoot(root);
+            return ended.Count == 0 ? events : ended.Concat(events).ToList();
+        }
+
+        private IReadOnlyList<AgentEvent> ParseRoot(JObject root)
+        {
             string type = (string)root["type"] ?? string.Empty;
 
             switch (type)
@@ -229,6 +245,11 @@ namespace ClaudeCodeVS.Agents
                     return ParseSubagentProgress(root);
                 case "task_notification":
                     return ParseSubagentFinished(root);
+                case "task_updated":
+                    return ParseTaskUpdated(root);
+                case "background_tasks_changed":
+                    ReadBackgroundTasks(root);
+                    return Empty;
                 default:
                     return Empty;
             }
@@ -273,6 +294,8 @@ namespace ClaudeCodeVS.Agents
             lock (_runningSubagents)
             {
                 _runningSubagents.Add(taskId);
+                _waitingSubagents.Remove(taskId);
+                _unlistedSubagents.Remove(taskId);
             }
 
             return One(AgentEvent.SubagentChanged(AgentEventKind.SubagentStarted, new SubagentUpdate
@@ -310,12 +333,35 @@ namespace ClaudeCodeVS.Agents
         {
             string taskId = (string)root["task_id"] ?? string.Empty;
             string handedBack;
+            bool waits;
             lock (_runningSubagents)
             {
-                if (!_runningSubagents.Remove(taskId)) return Empty;
+                if (!_runningSubagents.Contains(taskId)) return Empty;
 
                 _handedBackReports.TryGetValue(taskId, out handedBack);
                 _handedBackReports.Remove(taskId);
+
+                waits = (string)root["status"] == "completed" && _subagentsWithOwnWork.Contains(taskId);
+                if (waits)
+                {
+                    _waitingSubagents.Add(taskId);
+                }
+                else
+                {
+                    ForgetSubagent(taskId);
+                }
+            }
+
+            if (waits)
+            {
+                string soFar = handedBack ?? (string)root["summary"] ?? string.Empty;
+                return One(AgentEvent.SubagentChanged(AgentEventKind.SubagentProgress, new SubagentUpdate
+                {
+                    TaskId = taskId,
+                    IsWaiting = true,
+                    ToolUses = (int?)root["usage"]?["tool_uses"] ?? 0,
+                    Report = TaskNotificationText.IsNotReportedYet(soFar) ? string.Empty : soFar
+                }));
             }
 
             SubagentOutcome outcome;
@@ -333,6 +379,82 @@ namespace ClaudeCodeVS.Agents
                 Outcome = outcome,
                 Report = outcome == SubagentOutcome.Stopped ? string.Empty : handedBack ?? (string)root["summary"] ?? string.Empty
             }));
+        }
+
+        /// <summary>Call with the lock held.</summary>
+        private void ForgetSubagent(string taskId)
+        {
+            _runningSubagents.Remove(taskId);
+            _waitingSubagents.Remove(taskId);
+            _unlistedSubagents.Remove(taskId);
+        }
+
+        /// <summary>
+        /// The CLI's list of background work. A subagent that ends its turn while a task of its own still
+        /// runs is reported as completed, then listed in <c>waiting_task_ids</c> and woken up later.
+        /// </summary>
+        private void ReadBackgroundTasks(JObject root)
+        {
+            var listed = new HashSet<string>(StringComparer.Ordinal);
+            foreach (JToken id in root["waiting_task_ids"] as JArray ?? new JArray())
+            {
+                listed.Add((string)id ?? string.Empty);
+            }
+
+            lock (_runningSubagents)
+            {
+                _subagentsWithOwnWork.Clear();
+                foreach (JToken task in root["tasks"] as JArray ?? new JArray())
+                {
+                    listed.Add((string)task["task_id"] ?? string.Empty);
+                    string parent = (string)task["parent_task_id"];
+                    if (!string.IsNullOrEmpty(parent)) _subagentsWithOwnWork.Add(parent);
+                }
+
+                foreach (string taskId in _waitingSubagents)
+                {
+                    if (!listed.Contains(taskId)) _unlistedSubagents.Add(taskId);
+                }
+            }
+        }
+
+        /// <summary>Stopping a waiting subagent is only reported here; no task_notification follows.</summary>
+        private IReadOnlyList<AgentEvent> ParseTaskUpdated(JObject root)
+        {
+            string taskId = (string)root["task_id"] ?? string.Empty;
+            if ((string)(root["patch"] as JObject)?["status"] != "killed") return Empty;
+
+            lock (_runningSubagents)
+            {
+                if (!_waitingSubagents.Contains(taskId)) return Empty;
+                ForgetSubagent(taskId);
+            }
+
+            return One(AgentEvent.SubagentChanged(AgentEventKind.SubagentCompleted,
+                new SubagentUpdate { TaskId = taskId, Outcome = SubagentOutcome.Stopped }));
+        }
+
+        /// <summary>
+        /// A waiting subagent that dropped off the CLI's list was stopped or woken up if one of the task
+        /// frames right after says so. When the next other line comes first, it simply ended.
+        /// </summary>
+        private IReadOnlyList<AgentEvent> EndUnlistedSubagents(JObject root)
+        {
+            string subtype = (string)root["type"] == "system" ? (string)root["subtype"] ?? string.Empty : string.Empty;
+            if (subtype == "background_tasks_changed" || subtype.StartsWith("task_", StringComparison.Ordinal)) return Empty;
+
+            var events = new List<AgentEvent>();
+            lock (_runningSubagents)
+            {
+                foreach (string taskId in _unlistedSubagents.ToList())
+                {
+                    ForgetSubagent(taskId);
+                    events.Add(AgentEvent.SubagentChanged(AgentEventKind.SubagentCompleted,
+                        new SubagentUpdate { TaskId = taskId, Outcome = SubagentOutcome.Completed }));
+                }
+            }
+
+            return events;
         }
 
         /// <summary>
@@ -368,6 +490,9 @@ namespace ClaudeCodeVS.Agents
                 taskIds = new string[_runningSubagents.Count];
                 _runningSubagents.CopyTo(taskIds);
                 _runningSubagents.Clear();
+                _waitingSubagents.Clear();
+                _unlistedSubagents.Clear();
+                _subagentsWithOwnWork.Clear();
                 _handedBackReports.Clear();
             }
 

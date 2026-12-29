@@ -746,6 +746,7 @@
   "Stop": "Durdur",
   "Stop the turn in progress (Esc)": "Devam eden turu durdur (Esc)",
   "Stop the running subagents": "Çalışan alt ajanları durdur",
+  "Waiting for its background work…": "Kendi arka plan işini bekliyor…",
   "Stop this subagent": "Bu alt ajanı durdur",
   "Stopped after {0}": "{0} sonra durduruldu",
   "Stopping...": "Durduruluyor...",

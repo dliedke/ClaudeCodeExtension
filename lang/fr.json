@@ -746,6 +746,7 @@
   "Stop": "Arrêter",
   "Stop the turn in progress (Esc)": "Arrêter le tour en cours (Esc)",
   "Stop the running subagents": "Arrêter les sous-agents en cours",
+  "Waiting for its background work…": "En attente de son travail en arrière-plan…",
   "Stop this subagent": "Arrêter ce sous-agent",
   "Stopped after {0}": "Arrêté après {0}",
   "Stopping...": "Arrêt en cours...",
