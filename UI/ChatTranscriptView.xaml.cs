@@ -78,7 +78,6 @@ namespace ClaudeCodeVS.UI
         private System.Windows.Threading.DispatcherTimer _readerSettleTimer;
         private DateTime _activityStartedUtc;
         private DateTime _lastVerbChangeUtc;
-        private int _spinnerFrame;
         private int _verbIndex;
 
         /// <summary>Fixed caption, or empty while the rotating verbs are in charge.</summary>
@@ -1488,13 +1487,6 @@ namespace ClaudeCodeVS.UI
         #region Live turn clock
 
         /// <summary>
-        /// Spinner frames. Geometric Shapes rather than the braille cells most CLI spinners use: braille
-        /// is absent from Segoe UI and only renders through a fallback font, which lands at a different
-        /// size and baseline than the text beside it.
-        /// </summary>
-        private static readonly string[] SpinnerFrames = { "◐", "◓", "◑", "◒" };
-
-        /// <summary>
         /// What the agent is said to be doing while it works. Rotating wording is the point: an
         /// unchanging line reads as frozen, and the clock alone does not say the agent is still alive.
         /// English keys, translated at render time (<see cref="RenderActivity"/>), so a language change
@@ -1518,8 +1510,8 @@ namespace ClaudeCodeVS.UI
 
         private static readonly Random VerbPicker = new Random();
 
-        /// <summary>Frame rate of the spinner. Fast enough to read as motion, cheap enough to ignore.</summary>
-        private static readonly TimeSpan SpinnerInterval = TimeSpan.FromMilliseconds(120);
+        /// <summary>How often the live texts (clock, verb, token counts) are rendered; the spinners are animations.</summary>
+        private static readonly TimeSpan ActivityInterval = TimeSpan.FromMilliseconds(120);
 
         /// <summary>How long each verb stays up before the next one.</summary>
         private static readonly TimeSpan VerbInterval = TimeSpan.FromSeconds(4);
@@ -1537,7 +1529,6 @@ namespace ClaudeCodeVS.UI
             _activityDetail = string.Empty;
             _activityStartedUtc = DateTime.UtcNow;
             _lastVerbChangeUtc = DateTime.UtcNow;
-            _spinnerFrame = 0;
             _verbIndex = VerbPicker.Next(WorkingVerbs.Length);
 
             if (_activityTimer == null)
@@ -1545,7 +1536,7 @@ namespace ClaudeCodeVS.UI
                 _activityTimer = new System.Windows.Threading.DispatcherTimer(
                     System.Windows.Threading.DispatcherPriority.Normal)
                 {
-                    Interval = SpinnerInterval
+                    Interval = ActivityInterval
                 };
                 _activityTimer.Tick += delegate { AdvanceActivity(); };
             }
@@ -1613,11 +1604,9 @@ namespace ClaudeCodeVS.UI
             }
         }
 
-        /// <summary>One animation frame: spin, and swap the verb when its turn is up.</summary>
+        /// <summary>One tick: refresh the clock, and swap the verb when its turn is up.</summary>
         private void AdvanceActivity()
         {
-            _spinnerFrame = (_spinnerFrame + 1) % SpinnerFrames.Length;
-
             // Only while no fixed caption is pinned — "Waiting for your answer..." must not drift into
             // "Percolating..." while the user reads the question it is asking about.
             if (_activityLabel.Length == 0 && DateTime.UtcNow - _lastVerbChangeUtc >= VerbInterval)
@@ -1627,24 +1616,10 @@ namespace ClaudeCodeVS.UI
             }
 
             RenderActivity();
-
-            // Piggyback on the same tick to animate any still-running tool row (e.g. a subagent Task
-            // card, which can sit for minutes) instead of a static "still running" glyph. Every tool
-            // call happens within a BeginActivity/EndActivity window, so this timer is always live
-            // whenever a row can be running.
-            foreach (var message in Messages)
-            {
-                if (message.IsRunning)
-                {
-                    message.AdvanceSpinner();
-                }
-            }
         }
 
         private void RenderActivity()
         {
-            StatusSpinner.Text = SpinnerFrames[_spinnerFrame];
-
             string label = _activityLabel.Length > 0
                 ? _activityLabel
                 : L(PlainWorkingStatus ? PlainWorkingVerb : WorkingVerbs[_verbIndex]);
@@ -1713,7 +1688,7 @@ namespace ClaudeCodeVS.UI
 
             if (_runningAgentsTimer == null)
             {
-                _runningAgentsTimer = new System.Windows.Threading.DispatcherTimer { Interval = SpinnerInterval };
+                _runningAgentsTimer = new System.Windows.Threading.DispatcherTimer { Interval = ActivityInterval };
                 _runningAgentsTimer.Tick += delegate
                 {
                     foreach (ChatMessageViewModel row in RunningAgents)

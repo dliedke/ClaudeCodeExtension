@@ -204,6 +204,9 @@ A huge thank you to every developer who took the time to improve this extension 
 
 ## Version History
 
+### Version 341.0
+- With the Classic icon style, the spinner in the chat's status line and on running tools now turns evenly, also while Visual Studio is busy.
+
 ### Version 340.0
 - Claude Code chats in native mode now show each running subagent at the bottom of the chat, with what it is doing right now, how many tools it has used and for how long. When it finishes, it moves into the conversation together with its report.
 - Each running subagent has its own stop button, and **Stop** in the chat stays available while any subagent works, even after the answer is finished.
