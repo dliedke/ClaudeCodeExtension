@@ -378,8 +378,6 @@ namespace ClaudeCodeVS.UI
             set { Set(ref _isRunning, value, nameof(IsRunning)); }
         }
 
-        /// <summary>Same glyph set as the global status spinner, kept here so a long-running row (most
-        /// visibly a subagent Task, which can sit for minutes) reads as busy rather than frozen.</summary>
         /// <summary>
         /// The subagent an Agent row stands for, or null. While it runs, the row is in the chat's
         /// running-agents strip instead of the transcript.
