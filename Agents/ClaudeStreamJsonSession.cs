@@ -738,6 +738,12 @@ namespace ClaudeCodeVS.Agents
                 {
                     AgentInteractionRequest interaction = agentEvent.Interaction;
 
+                    if (_options.ShouldAutoApprove(interaction, Volatile.Read(ref _pendingPlanExitMode)))
+                    {
+                        interaction.Allow(null);
+                        continue;
+                    }
+
                     bool eligibleForSession =
                         interaction != null &&
                         interaction.Kind == AgentInteractionKind.ToolApproval &&

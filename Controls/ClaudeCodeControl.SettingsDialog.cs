@@ -466,6 +466,14 @@ namespace ClaudeCodeVS
                 _settings.ReturnToPlanModeAfterPlan, themeFg);
             automationStack.Children.Add(returnToPlanModeCheck);
 
+            automationStack.Children.Add(MakeSectionHeader(L("Skip permissions"), themeFg));
+
+            var autoApproveToolsCheck = MakeCheckBox(
+                L("Allow every tool automatically in Skip permissions mode (Claude Code, native mode)"),
+                L("Claude Code still asks before some tool calls while a chat is in Skip permissions mode. Turn this on to allow them without asking you. Plans and questions still wait for your answer. This includes commands Claude Code considers risky, so use it only where you can undo what the agent does."),
+                _settings.AutoApproveToolsWhenSkippingPermissions, themeFg);
+            automationStack.Children.Add(autoApproveToolsCheck);
+
             automationStack.Children.Add(MakeSectionHeader(L("Build errors"), themeFg));
 
             var autoSendBuildErrorsCheck = MakeCheckBox(
@@ -2021,6 +2029,7 @@ namespace ClaudeCodeVS
             _settings.ExpandFailedToolCalls   = expandFailedToolsCheck.IsChecked == true;
             _settings.ShowRunningSubagents    = showRunningSubagentsCheck.IsChecked == true;
             _settings.ReturnToPlanModeAfterPlan = returnToPlanModeCheck.IsChecked == true;
+            _settings.AutoApproveToolsWhenSkippingPermissions = autoApproveToolsCheck.IsChecked == true;
             if ((thinkingCombo.SelectedItem as ComboBoxItem)?.Tag is ChatThinkingDisplay thinkingDisplay)
             {
                 _settings.ChatThinkingDisplay = thinkingDisplay;

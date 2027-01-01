@@ -834,6 +834,7 @@ namespace ClaudeCodeVS
 
                 DangerouslySkipPermissions = permissionChoice == ClaudePermissionChoice.SkipPermissions,
                 PermissionMode = ClaudeCommandBuilder.ToPermissionMode(permissionChoice),
+                AutoApproveToolsWhenSkippingPermissions = () => _settings?.AutoApproveToolsWhenSkippingPermissions == true,
 
                 // User-supplied extra flags (Settings → CLI Paths → "Extra launch arguments").
                 ExtraArguments = GetExtraLaunchArgs(provider),

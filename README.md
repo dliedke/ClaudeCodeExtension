@@ -145,7 +145,7 @@ Then choose it via *⚙ → Settings... → Terminal*.
 - Provider-specific flags: Claude *Skip Permissions* and *Start in Plan Mode*, Codex *Approval Never*, Cursor *Yolo Mode*, Devin *Dangerous Mode*, Antigravity *Skip Permissions*, Qwen Code *Yolo Mode*, Grok *Always Approve*
 - Native mode with Claude: *Change Account*, *Response Language...*
 - *Hide Prompt Input Box*, *Configure Custom Commands...*, *Settings...*, About
-- *Settings...* opens the consolidated dialog with tabs for On Agent Finish, Prompt (send key, Send button position, large prompts, clipboard, selection as reference, last prompt, font size, @ file picker, usage bars), Automation (auto-open Changes, track agent changes for review, pull before sending, TFVC checkout, auto-send build and runtime errors, Install Caveman, Install latest OpenPets), Terminal (prompt panel position, prompt box, terminal type, encoding, fonts), Native mode (chat tabs, chat window, chat display, icons, chat font), Toolbar (incl. subagent count, ☰/⚡/⚙ position), Appearance (language, theme), CLI Paths (including extra launch arguments), and Backup (save/load all settings to a file)
+- *Settings...* opens the consolidated dialog with tabs for On Agent Finish, Prompt (send key, Send button position, large prompts, clipboard, selection as reference, last prompt, font size, @ file picker, usage bars), Automation (auto-open Changes, track agent changes for review, pull before sending, TFVC checkout, auto-send build and runtime errors, allow every tool in Skip permissions, Install Caveman, Install latest OpenPets), Terminal (prompt panel position, prompt box, terminal type, encoding, fonts), Native mode (chat tabs, chat window, chat display, icons, chat font), Toolbar (incl. subagent count, ☰/⚡/⚙ position), Appearance (language, theme), CLI Paths (including extra launch arguments), and Backup (save/load all settings to a file)
 
 **☰ Tools dropdown**: Holds *Update Code Agent*, *Restart Code Agent*, *Detach/Attach Terminal*, *View Code Changes*, *Session History*, *Show Usage*, *Set Working Directory...*, *Send Build Errors to Agent*, *Generate Commit Message*, *Generate Commit Message, Commit and Push*, *Recommend AI Model*, and *GitHub Issues*. Promote any of these to one-click toolbar buttons — and reorder them by dragging — via *⚙ → Settings... → Toolbar*; promoted features leave the dropdown, which hides once they all become buttons.
 
@@ -203,6 +203,10 @@ A huge thank you to every developer who took the time to improve this extension 
 - [@wluisdev](https://github.com/wluisdev) — 1 PR
 
 ## Version History
+
+### Version 342.0
+- New opt-in setting *Settings → Automation → Allow every tool automatically in Skip permissions mode*: Claude Code chats in native mode no longer stop for the tool permissions still requested in Skip permissions. Plans and questions keep waiting for your answer.
+- Off by default, because it also allows the commands Claude Code considers risky.
 
 ### Version 341.0
 - With the Classic icon style, the spinner in the chat's status line and on running tools now turns evenly, also while Visual Studio is busy.

@@ -793,6 +793,13 @@ namespace ClaudeCodeVS
         public bool ReturnToPlanModeAfterPlan { get; set; } = true;
 
         /// <summary>
+        /// If true, a Claude Code native chat in Skip permissions mode allows the tool permissions the CLI
+        /// still asks for; plans and questions keep waiting for the user. Off by default — it removes the
+        /// last confirmation before a risky command.
+        /// </summary>
+        public bool AutoApproveToolsWhenSkippingPermissions { get; set; } = false;
+
+        /// <summary>
         /// When the native chat opens a thinking row by itself: never (default), only the one right
         /// before a question card, or every live one once finished. Thinking replayed from a resumed
         /// transcript always stays collapsed.

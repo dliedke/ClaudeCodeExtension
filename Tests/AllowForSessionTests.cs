@@ -68,6 +68,49 @@ namespace ClaudeCodeExtension.Tests
         }
 
         [TestMethod]
+        public void ShouldAutoApprove_OnlyInSkipPermissionsWithTheSettingOn()
+        {
+            bool setting = true;
+            var tool = new AgentInteractionRequest(null) { Kind = AgentInteractionKind.ToolApproval, ToolName = "Bash" };
+            var options = new ClaudeSessionOptions { DangerouslySkipPermissions = true };
+            Assert.IsFalse(options.ShouldAutoApprove(tool, null));
+
+            options.AutoApproveToolsWhenSkippingPermissions = () => setting;
+            Assert.IsTrue(options.ShouldAutoApprove(tool, null));
+            Assert.IsFalse(options.ShouldAutoApprove(tool, "manual"));
+            Assert.IsFalse(options.ShouldAutoApprove(null, null));
+
+            options.DangerouslySkipPermissions = false;
+            Assert.IsFalse(options.ShouldAutoApprove(tool, null));
+
+            options.DangerouslySkipPermissions = true;
+            setting = false;
+            Assert.IsFalse(options.ShouldAutoApprove(tool, null));
+        }
+
+        [TestMethod]
+        public void ShouldAutoApprove_LeavesPlansAndQuestionsToTheUser()
+        {
+            List<KeyValuePair<string, object>> sent;
+            ClaudeStreamParser parser = NewParser(out sent);
+            var options = new ClaudeSessionOptions
+            {
+                DangerouslySkipPermissions = true,
+                AutoApproveToolsWhenSkippingPermissions = () => true
+            };
+
+            Assert.IsTrue(options.ShouldAutoApprove(ParseToolApproval(parser, "Bash"), null));
+            Assert.IsFalse(options.ShouldAutoApprove(ParsePlanReview(parser), null));
+            Assert.IsFalse(options.ShouldAutoApprove(
+                new AgentInteractionRequest(null) { Kind = AgentInteractionKind.Question }, null));
+
+            // Without readable questions it falls back to a tool approval card, still the user's to answer.
+            AgentInteractionRequest emptyQuestion = ParseToolApproval(parser, "AskUserQuestion");
+            Assert.AreEqual(AgentInteractionKind.ToolApproval, emptyQuestion.Kind);
+            Assert.IsFalse(options.ShouldAutoApprove(emptyQuestion, null));
+        }
+
+        [TestMethod]
         public void ApproveAndSkipPermissions_SendsAnAllowThatSwitchesTheSessionToBypass()
         {
             List<KeyValuePair<string, object>> sent;

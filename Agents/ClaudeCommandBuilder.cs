@@ -119,11 +119,33 @@ namespace ClaudeCodeVS.Agents
         /// this environment.
         /// </para>
         /// <para>
-        /// Applies to <see cref="DangerouslySkipPermissions"/> sessions too — there the channel only
-        /// ever carries those two tools, because nothing else is gated.
+        /// Applies to <see cref="DangerouslySkipPermissions"/> sessions too — there the channel carries
+        /// those two tools, plus the occasional tool call the CLI still wants confirmed.
         /// </para>
         /// </summary>
         public bool InteractivePermissions { get; set; } = true;
+
+        /// <summary>
+        /// Read on every tool approval while the session skips permissions: true allows it without a
+        /// card. A callback, not a value, so the setting applies to chats already open. Null = always ask.
+        /// </summary>
+        public Func<bool> AutoApproveToolsWhenSkippingPermissions { get; set; }
+
+        /// <summary>
+        /// Whether a request from the CLI is allowed without the user. Tool approvals only: questions and
+        /// plans are the user's to answer, including a question without options, which arrives as a tool
+        /// approval. Never outside skip-permissions, nor once the user picked another mode that is
+        /// waiting for the plan to end.
+        /// </summary>
+        public bool ShouldAutoApprove(AgentInteractionRequest interaction, string pendingPlanExitMode)
+        {
+            return interaction != null &&
+                   interaction.Kind == AgentInteractionKind.ToolApproval &&
+                   interaction.ToolName != "AskUserQuestion" &&
+                   DangerouslySkipPermissions &&
+                   string.IsNullOrEmpty(pendingPlanExitMode) &&
+                   AutoApproveToolsWhenSkippingPermissions?.Invoke() == true;
+        }
 
         /// <summary>
         /// Ask the CLI for token-level deltas. On (the default) the UI streams text as it is produced;
