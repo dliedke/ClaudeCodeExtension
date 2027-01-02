@@ -1,0 +1,48 @@
+{
+  "cli_version": "0.12.2",
+  "checkpoint_id": "01MBBP7N15RK3HE0FVGW9ZC890",
+  "strategy": "manual-commit",
+  "branch": "master",
+  "checkpoints_count": 3,
+  "files_touched": [
+    "CLAUDE.md",
+    "Properties/AssemblyInfo.cs",
+    "README.md",
+    "Tests/VoiceTypingTests.cs",
+    "UI/ChatTranscriptView.xaml.cs",
+    "UI/VoiceTyping.cs",
+    "docs/ARCHITECTURE.md",
+    "docs/PERFORMANCE.md",
+    "source.extension.vsixmanifest"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": "/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 130,
+    "cache_creation_tokens": 358605,
+    "cache_read_tokens": 5743103,
+    "output_tokens": 84708,
+    "api_call_count": 55
+  },
+  "redaction": {
+    "replacements": 39,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 3,
+      "credentialed_uri": 0,
+      "entropy": 36,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}

@@ -1,0 +1,63 @@
+Files attached:
+  - C:\Temp\Windows\ClaudeCodeVS_Session\84511553-acc9-438f-bcaf-0eb707767807\image_1.png
+
+Tem como deixar marcado o ícone do microfone quando estiver ouvindo e desmarcar quando não estiver ouvindo
+
+---
+
+quando enviar o prompt (por enter, insert ou botao play ali mesmo) já era bom parar o reconhecimento de voz automaticamente
+
+---
+
+<task-notification>
+<task-id>bnm8fdyij</task-id>
+<tool-use-id>toolu_015FnpKfAZWNyeM2FjmGsPA6</tool-use-id>
+<output-file>C:\Temp\Windows\claude\198cc9b2e00bcf69\03d15dff-c965-427f-baf9-467cab42e69c\tasks\bnm8fdyij.output</output-file>
+<status>failed</status>
+<summary>Background command "pwsh -NoProfile -File "$env:TEMP\voice-probe\monitor.ps1"" failed with exit code 255</summary>
+</task-notification>
+
+---
+
+The Visual Studio build finished with 1 error. Please investigate and fix the errors:
+
+Errors:
+1. Extension 'ClaudeCodeExtension.87de5d13-743e-46b3-b05e-24e1cbeca0c3' could not be found. Please make sure the extension has been installed.
+
+After making changes, rebuild the solution to confirm the errors are resolved.
+
+---
+
+Files attached:
+  - C:\Temp\Windows\ClaudeCodeVS_Session\aa670026-b050-49e8-af02-839e1f4c6911\image_1.png
+
+Não parece mais a tabby do do Cláudio ali Sei o que aconteceu
+
+---
+
+Só parece , está atachado dentro da extensão at tab fora não está aparecendo .
+
+---
+
+faz full clean rebuild depois, nao sei, que bizarro, tu acha que é tua mudança de código que quebrou?
+
+---
+
+não ta aparecendo a tab lá
+
+---
+
+Files attached:
+  - C:\Temp\Windows\ClaudeCodeVS_Session\d2ab1c01-3463-4d7e-8a60-7dede2d2f6b3\image_1.png
+
+---
+
+quando enviei deu pau
+
+---
+
+ta bom, pode publicar commit e push
+
+---
+
+Avisa quando estiver na loja que daí manda o link que eu instalo aqui para testar publicado
