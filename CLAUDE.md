@@ -6,7 +6,7 @@ Visual Studio Extension (VSIX) for VS 2022/2026 — integrates AI code assistant
 
 - Author: Daniel Carvalho Liedke | License: MIT
 - Repository: https://github.com/dliedke/ClaudeCodeExtension
-- Current Version: 342.0 | Target Framework: .NET Framework 4.7.2
+- Current Version: 343.0 | Target Framework: .NET Framework 4.7.2
 
 Step-by-step procedures for recurring tasks (release, Exp-hive debugging, publish, adding a
 provider/setting/UI file) live in `docs/SKILLS.md`. Short build/style brief for non-Claude agents: `docs/AGENTS.md`.
@@ -183,6 +183,7 @@ ClaudeCodeExtension/
 │   ├── SessionListPresentation.cs       # Session History / welcome card recent list: cleaned first-prompt preview, date groups (pure, unit-tested)
 │   ├── WelcomeCardLayout.cs             # Welcome card layout rule: tips stack once taller than 120 % of the left column width, account email line break (pure, unit-tested)
 │   ├── SettingsSearch.cs                # Settings dialog search: accent/case-insensitive matching (localized + English) and the tab/section/hint filter
+│   ├── SettingsSearchRecents.cs         # Settings dialog recent searches: list rules (pure, unit-tested) + the popup under the empty search box
 │   ├── HostedWindowBounds.cs            # Detects a native child window (Usage WebView2) drifted from its WPF slot (pure)
 │   ├── MarkdownFlowRenderer.cs          # Markdown → FlowDocument + the MarkdownBlock control
 │   ├── CodeHighlighting.cs              # Code block syntax highlighting: highlighter contract, fence languages, diff colours, shared result cache (pure, unit-tested)

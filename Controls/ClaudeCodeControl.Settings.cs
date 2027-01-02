@@ -263,7 +263,7 @@ namespace ClaudeCodeVS
 
         /// <summary>
         /// Shows or hides the 🎤 voice typing button on every open chat (main chat and parallel tabs)
-        /// after <see cref="ClaudeCodeSettings.ShowVoiceTypingButton"/> changes; new chats read it on construction.
+        /// after <see cref="ClaudeCodeSettings.ShowVoiceTypingButton"/> changes or is loaded; new parallel chats read it on construction.
         /// </summary>
         private void RefreshVoiceTypingButtons()
         {
@@ -315,6 +315,8 @@ namespace ClaudeCodeVS
 
         private void LoadSettings()
         {
+            ThreadHelper.ThrowIfNotOnUIThread();
+
             try
             {
                 if (File.Exists(ConfigurationPath))
@@ -343,6 +345,7 @@ namespace ClaudeCodeVS
                     DedupePreservingOrder(_settings.VisibleToolbarButtons);
                     MigrateSessionHistoryButton(_settings);
                     MigrateAutoGitPullDefaultOff(_settings, json);
+                    MigrateVoiceTypingDefaultOn(_settings, json);
 
                     // Retired providers (e.g. QwenCode ordinal 6) deserialize into
                     // a numeric value that is no longer a declared enum member.
@@ -443,6 +446,9 @@ namespace ClaudeCodeVS
                 // visible" hint against the value just read.
                 RefreshLastPromptHints();
 
+                // The main chat is built by the control's XAML, before the settings are read.
+                RefreshVoiceTypingButtons();
+
                 // Restore the color the agent was last launched with so theme-
                 // change prompts work correctly across VS restarts. The value
                 // is overwritten the next time the embedded terminal launches.
@@ -538,6 +544,34 @@ namespace ClaudeCodeVS
             catch (Exception ex)
             {
                 Debug.WriteLine($"MigrateAutoGitPullDefaultOff: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// v343.0: the voice typing button became on by default. Earlier files saved the old default
+        /// (false) whether or not the user ever saw the setting, so it is turned on once, on the first
+        /// load of a file without the <see cref="ClaudeCodeSettings.VoiceTypingDefaultOnMigrated"/> key.
+        /// The key is written with the next save, after which the user's own choice stands.
+        /// </summary>
+        internal static void MigrateVoiceTypingDefaultOn(ClaudeCodeSettings settings, string diskJson)
+        {
+            if (settings == null || string.IsNullOrWhiteSpace(diskJson)) return;
+
+            try
+            {
+                var obj = Newtonsoft.Json.Linq.JObject.Parse(diskJson);
+                if (obj.TryGetValue(nameof(ClaudeCodeSettings.VoiceTypingDefaultOnMigrated),
+                        StringComparison.OrdinalIgnoreCase, out _))
+                {
+                    return;
+                }
+
+                settings.ShowVoiceTypingButton = true;
+                settings.VoiceTypingDefaultOnMigrated = true;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"MigrateVoiceTypingDefaultOn: {ex.Message}");
             }
         }
 

@@ -152,6 +152,7 @@
     <Compile Include="UI\SessionListPresentation.cs" />
     <Compile Include="UI\WelcomeCardLayout.cs" />
     <Compile Include="UI\SettingsSearch.cs" />
+    <Compile Include="UI\SettingsSearchRecents.cs" />
     <Compile Include="UI\MarkdownFlowRenderer.cs" />
     <Compile Include="UI\CodeHighlighting.cs" />
     <Compile Include="UI\VsEditorCodeHighlighter.cs" />

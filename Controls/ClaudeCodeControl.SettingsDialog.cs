@@ -209,15 +209,72 @@ namespace ClaudeCodeVS
                 noMatchText.Visibility = any ? Visibility.Collapsed : Visibility.Visible;
             }
 
-            searchBox.TextChanged += (s, ea) => ApplySettingsSearch();
+            // Recent searches, listed under the empty focused box. Saved at once rather than with OK: they
+            // are not a setting, and Cancel should not lose them.
+            void SaveRecentSearches(IReadOnlyList<string> recents)
+            {
+                ThreadHelper.ThrowIfNotOnUIThread();
+                if (recents.SequenceEqual(_settings.RecentSettingsSearches ?? new List<string>())) return;
+                _settings.RecentSettingsSearches = recents.ToList();
+                SaveSettings();
+            }
+
+            // A search that found something is kept as soon as the typing pauses; leaving the box, Esc
+            // and closing the dialog do not wait for the pause.
+            var searchTyping = new UI.SettingsSearchTyping();
+            var searchPause = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(800) };
+            void RememberSearch()
+            {
+                ThreadHelper.ThrowIfNotOnUIThread();
+                searchPause.Stop();
+                if (searchBox.Text.Trim().Length > 0 && noMatchText.Visibility != Visibility.Visible)
+                {
+                    SaveRecentSearches(searchTyping.Record(
+                        _settings.RecentSettingsSearches ?? new List<string>(), searchBox.Text));
+                }
+            }
+
+            searchPause.Tick += (s, ea) => RememberSearch();
+            searchBox.TextChanged += (s, ea) =>
+            {
+                ApplySettingsSearch();
+                searchPause.Stop();
+                if (searchBox.Text.Length > 0) searchPause.Start();
+                else searchTyping.Reset();
+            };
+            var recentSearches = new UI.SettingsSearchRecentsPopup(
+                rootGrid, searchBox, themeBg, themeFg, ComputeAtHoverBrush(themeBg),
+                () => _settings.RecentSettingsSearches,
+                () => SaveRecentSearches(new List<string>()));
+            searchBox.LostKeyboardFocus += (s, ea) => RememberSearch();
             searchBox.PreviewKeyDown += (s, ea) =>
             {
+                if (recentSearches.HandleKey(ea.Key))
+                {
+                    ea.Handled = true;
+                    return;
+                }
+
                 // Esc empties the search first; only an empty box lets it close the dialog.
                 if (ea.Key == Key.Escape && searchBox.Text.Length > 0)
                 {
+                    RememberSearch();
                     searchBox.Clear();
+                    // Otherwise the list would need one more Esc before the dialog closes.
+                    recentSearches.Hide();
                     ea.Handled = true;
                 }
+            };
+            dialog.PreviewMouseDown += (s, ea) =>
+            {
+                if (!searchBox.IsMouseOver && !recentSearches.IsMouseOver) recentSearches.Hide();
+            };
+            dialog.LocationChanged += (s, ea) => recentSearches.Hide();
+            dialog.SizeChanged += (s, ea) => recentSearches.Hide();
+            dialog.Closing += (s, ea) =>
+            {
+                recentSearches.Hide();
+                RememberSearch();
             };
             dialog.PreviewKeyDown += (s, ea) =>
             {
@@ -876,7 +933,7 @@ namespace ClaudeCodeVS
 
             var voiceTypingCheck = MakeCheckBox(
                 L("Show voice typing button (🎤) in the chat"),
-                L("Adds a microphone button to the chat message box. It opens Windows voice typing (the same as Win+H), so you can dictate your prompt; the text is typed into the message box and nothing is sent until you send it."),
+                L("Adds a microphone button to the chat message box. It opens Windows voice typing (the same as Win+H), so you can dictate your prompt; the text is typed into the message box and nothing is sent until you send it. The ▶ send button shows next to it, and the Insert key sends too."),
                 _settings.ShowVoiceTypingButton, themeFg);
             nativeDisplaySection.Children.Add(voiceTypingCheck);
 

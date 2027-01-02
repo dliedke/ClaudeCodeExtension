@@ -365,18 +365,18 @@ namespace ClaudeCodeExtension.Tests
         /// <summary>
         /// The Send button was removed in issue #151 (Enter already sends), then reinstated in issue #186:
         /// with "Send with Enter" off the chat tab had no way to send besides Ctrl+Enter. It must exist,
-        /// raise the same event as the Enter key, and only show while Enter does not send.
+        /// raise the same event as the Enter key, and only show while Enter does not send or voice typing is on.
         /// </summary>
         [TestMethod]
-        public void ChatTranscriptView_SendButton_ShowsOnlyInButtonOnlyMode()
+        public void ChatTranscriptView_SendButton_ShowsInButtonOnlyModeOrWithVoiceTyping()
         {
             string xaml = ChatTranscriptXaml;
             string cs = RepositoryLayout.ReadText("UI", "ChatTranscriptView.xaml.cs");
 
             StringAssert.Contains(xaml, "x:Name=\"ComposerSendButton\"");
             StringAssert.Contains(cs, "ComposerSendButton_Click");
-            StringAssert.Contains(cs, "ComposerSendButton.Visibility = _composerMode == ComposerMode.Full && !_sendWithEnter && !_sendWithCtrlEnter",
-                "The Send button must show only in the full composer while Enter does not send (issue #186).");
+            StringAssert.Contains(cs, "ComposerSendButton.Visibility = _composerMode == ComposerMode.Full && (buttonOnly || ShowVoiceTypingButton)",
+                "The Send button must show only in the full composer, while Enter does not send (issue #186) or voice typing is on.");
         }
 
         /// <summary>

@@ -204,6 +204,12 @@ A huge thank you to every developer who took the time to improve this extension 
 
 ## Version History
 
+### Version 343.0
+- Fixed the voice typing button (🎤) missing from the main chat after restarting Visual Studio, even with its setting turned on.
+- With voice typing on, a send button (▶) now sits next to the microphone in the chat message box, and the **Insert** key sends the prompt too.
+- The voice typing button is now on by default, also for existing installations; you can turn it off in *Settings → Native mode → Show voice typing button (🎤) in the chat*.
+- The Settings search box now lists your recent searches when you click it, saved by themselves as you type, with a *Clear* link to erase them.
+
 ### Version 342.0
 - New opt-in setting *Settings → Automation → Allow every tool automatically in Skip permissions mode*: Claude Code chats in native mode no longer stop for the tool permissions still requested in Skip permissions. Plans and questions keep waiting for your answer.
 - Off by default, because it also allows the commands Claude Code considers risky.

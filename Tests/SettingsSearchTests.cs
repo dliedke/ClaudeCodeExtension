@@ -10,6 +10,7 @@ using System;
 using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using ClaudeCodeVS.UI;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -41,6 +42,93 @@ namespace ClaudeCodeExtension.Tests
             Assert.IsTrue(SettingsSearch.Matches(text, SettingsSearch.Terms("ATIVOS")));
             Assert.IsFalse(SettingsSearch.Matches(text, SettingsSearch.Terms("subagente tema")));
             Assert.IsTrue(SettingsSearch.Matches(text, SettingsSearch.Terms("   ")), "A blank query matches everything.");
+        }
+
+        [TestMethod]
+        public void Recents_PutTheLatestFirstWithoutRepeatingASearch()
+        {
+            var recents = SettingsSearchRecents.Add(new[] { "tema", "Configuração", "fonte" }, "  configuracao ");
+
+            CollectionAssert.AreEqual(new[] { "configuracao", "tema", "fonte" }, recents);
+        }
+
+        [TestMethod]
+        public void Recents_KeepOnlyTheNewestAndSkipShortOnes()
+        {
+            var recents = new System.Collections.Generic.List<string>();
+            foreach (string query in new[] { "one", "two", "three", "four", "five", "six", "s", "  ", null })
+            {
+                recents = SettingsSearchRecents.Add(recents, query);
+            }
+
+            CollectionAssert.AreEqual(new[] { "six", "five", "four", "three", "two" }, recents);
+            Assert.AreEqual(0, SettingsSearchRecents.Add(null, null).Count, "A missing list is an empty one.");
+        }
+
+        [TestMethod]
+        public void Typing_KeepsOneEntryPerSearch()
+        {
+            var typing = new SettingsSearchTyping();
+            System.Collections.Generic.IReadOnlyList<string> recents = new[] { "font", "tool" };
+
+            recents = typing.Record(recents, "t");
+            Assert.AreEqual("font,tool", string.Join(",", recents), "One letter is not a search.");
+
+            recents = typing.Record(recents, "tool");
+            recents = typing.Record(recents, "toolbar");
+            Assert.AreEqual("toolbar,font,tool", string.Join(",", recents), "An older search survives the pause in the middle of the word.");
+
+            recents = typing.Record(recents, "toolb");
+            Assert.AreEqual("toolbar,font,tool", string.Join(",", recents), "Deleting letters records nothing.");
+
+            recents = typing.Record(recents, "theme");
+            Assert.AreEqual("theme,toolbar,font,tool", string.Join(",", recents), "Another word typed over the first is another search.");
+
+            typing.Reset();
+            recents = typing.Record(recents, "theme color");
+            Assert.AreEqual("theme color,theme,toolbar,font,tool", string.Join(",", recents), "After emptying the box a longer search is a new one.");
+        }
+
+        [TestMethod]
+        public void RecentsPopup_RepeatsASearchFromTheKeyboardAndClears()
+        {
+            RunOnSta(() =>
+            {
+                var recents = new System.Collections.Generic.List<string> { "theme", "font" };
+                var box = new TextBox();
+                var host = new Grid();
+                host.Children.Add(box);
+                var popup = new SettingsSearchRecentsPopup(
+                    host, box, System.Windows.Media.Brushes.Black, System.Windows.Media.Brushes.White,
+                    System.Windows.Media.Brushes.Gray, () => recents, () => recents.Clear());
+
+                // A popup only opens in a loaded window.
+                var window = new Window
+                {
+                    Content = host, Left = -10000, Top = -10000, Width = 300, Height = 200,
+                    WindowStartupLocation = WindowStartupLocation.Manual,
+                    ShowInTaskbar = false, ShowActivated = false
+                };
+                window.Show();
+
+                Assert.IsFalse(popup.HandleKey(Key.Escape), "With the list closed, Esc belongs to the dialog.");
+                Assert.IsTrue(popup.HandleKey(Key.Down), "Down opens the list.");
+                Assert.IsFalse(popup.HandleKey(Key.Enter), "Nothing is selected yet.");
+                Assert.IsTrue(popup.HandleKey(Key.Down));
+                Assert.IsTrue(popup.HandleKey(Key.Down));
+                Assert.IsTrue(popup.HandleKey(Key.Enter));
+                Assert.AreEqual("font", box.Text);
+                Assert.IsFalse(popup.HandleKey(Key.Down), "The list is for an empty box only.");
+
+                box.Clear();
+                Assert.IsTrue(popup.HandleKey(Key.Down));
+                Assert.IsTrue(popup.HandleKey(Key.Escape), "Esc closes the list first.");
+                Assert.IsFalse(popup.HandleKey(Key.Escape));
+
+                recents.Clear();
+                Assert.IsFalse(popup.HandleKey(Key.Down), "No recent searches, no list.");
+                window.Close();
+            });
         }
 
         [TestMethod]

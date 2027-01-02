@@ -827,9 +827,17 @@ namespace ClaudeCodeVS
 
         /// <summary>
         /// Native chat composer: shows a 🎤 button that opens Windows voice typing (Win+H) on the
-        /// prompt box. Off by default (opt-in). The CLI's own voice mode only exists in the terminal.
+        /// prompt box. On by default since v343.0. The CLI's own voice mode only exists in the terminal.
         /// </summary>
-        public bool ShowVoiceTypingButton { get; set; }
+        public bool ShowVoiceTypingButton { get; set; } = true;
+
+        /// <summary>
+        /// One-time migration marker (v343.0): earlier settings files always carried
+        /// <see cref="ShowVoiceTypingButton"/>, normally as the old default (false), so the first load of
+        /// a file without this key turns the button on. True by default so a fresh install is never
+        /// "migrated". See MigrateVoiceTypingDefaultOn.
+        /// </summary>
+        public bool VoiceTypingDefaultOnMigrated { get; set; } = true;
 
         /// <summary>
         /// What the welcome card of a new native chat shows beside the agent details: nothing, the tips,
@@ -1009,6 +1017,11 @@ namespace ClaudeCodeVS
         /// </summary>
         public System.Collections.Generic.Dictionary<string, ModelCatalogCache> ModelCatalogs { get; set; }
             = new System.Collections.Generic.Dictionary<string, ModelCatalogCache>();
+
+        /// <summary>
+        /// Settings dialog: the last searches that found something (most recent first).
+        /// </summary>
+        public System.Collections.Generic.List<string> RecentSettingsSearches { get; set; } = new System.Collections.Generic.List<string>();
 
         /// <summary>
         /// List of previously sent prompts with optional file attachments (most recent last)

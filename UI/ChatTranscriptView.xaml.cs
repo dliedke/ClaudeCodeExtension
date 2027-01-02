@@ -370,14 +370,20 @@ namespace ClaudeCodeVS.UI
         private bool _hasUserMessage;
 
         /// <summary>
-        /// The ▶ Send button shows only in "Button only" mode (issue #186), matching the panel's own
-        /// button. Only the full composer (chat in its own tab) has an input box.
+        /// The ▶ Send button shows in "Button only" mode (issue #186), matching the panel's own
+        /// button, and beside the 🎤 voice typing button, where a dictated prompt needs a way to be sent
+        /// without the keyboard. Only the full composer (chat in its own tab) has an input box.
         /// </summary>
         private void UpdateSendButtonVisibility()
         {
-            ComposerSendButton.Visibility = _composerMode == ComposerMode.Full && !_sendWithEnter && !_sendWithCtrlEnter
+            bool buttonOnly = !_sendWithEnter && !_sendWithCtrlEnter;
+            ComposerSendButton.Visibility = _composerMode == ComposerMode.Full && (buttonOnly || ShowVoiceTypingButton)
                 ? Visibility.Visible
                 : Visibility.Collapsed;
+            ComposerSendButton.VerticalAlignment = ShowVoiceTypingButton ? VerticalAlignment.Top : VerticalAlignment.Bottom;
+            ComposerSendButton.ToolTip = ShowVoiceTypingButton
+                ? L("Send Prompt to Code Agent (Insert)")
+                : L("Send Prompt to Code Agent");
 
             UpdateComposerPlaceholder();
         }
@@ -484,10 +490,23 @@ namespace ClaudeCodeVS.UI
         /// </summary>
         public static bool ShowVoiceTypingButton { get; set; }
 
-        /// <summary>Shows or hides the 🎤 button to match <see cref="ShowVoiceTypingButton"/>.</summary>
+        /// <summary>Shows or hides the 🎤 button, and ▶ beside it, to match <see cref="ShowVoiceTypingButton"/>.</summary>
         public void ApplyVoiceTypingButton()
         {
             ComposerVoiceButton.Visibility = ShowVoiceTypingButton ? Visibility.Visible : Visibility.Collapsed;
+            UpdateSendButtonVisibility();
+        }
+
+        /// <summary>
+        /// Whether this key press sends the prompt as the voice typing shortcut: a plain Insert, while
+        /// the 🎤 button is on. Shift+Insert (paste) and Ctrl+Insert (copy) keep their meaning.
+        /// </summary>
+        public static bool IsVoiceSendKey(System.Windows.Input.Key key, System.Windows.Input.ModifierKeys modifiers,
+            bool voiceTypingEnabled)
+        {
+            return voiceTypingEnabled &&
+                   key == System.Windows.Input.Key.Insert &&
+                   modifiers == System.Windows.Input.ModifierKeys.None;
         }
 
         /// <summary>
@@ -682,7 +701,7 @@ namespace ClaudeCodeVS.UI
             }
 
             Grid.SetRow(ComposerActionRow, 1);
-            Grid.SetColumnSpan(ComposerActionRow, compact ? 2 : 1);
+            Grid.SetColumnSpan(ComposerActionRow, compact ? ComposerInputGrid.ColumnDefinitions.Count : 1);
             ComposerActionRow.Margin = compact ? new Thickness(-4, 4, -4, 0) : new Thickness(0, 0, 0, 4);
 
             // ✚ leads the compact row; the classic row keeps it after ↻, where it has always been.
@@ -2700,6 +2719,18 @@ namespace ClaudeCodeVS.UI
             {
                 SetComposerText(PromptSuggestion);
                 e.Handled = true;
+                return;
+            }
+
+            // While dictated text is still being composed, the key arrives marked as handled by the input method.
+            System.Windows.Input.Key pressed = e.Key == System.Windows.Input.Key.ImeProcessed ? e.ImeProcessedKey : e.Key;
+            if (IsVoiceSendKey(pressed, System.Windows.Input.Keyboard.Modifiers, ShowVoiceTypingButton))
+            {
+                e.Handled = true;
+                if (!e.IsRepeat)
+                {
+                    SendRequested?.Invoke(this, EventArgs.Empty);
+                }
                 return;
             }
 
