@@ -311,3 +311,22 @@ character of section 3b no longer applies to tab switches; it still applies to b
 end, theme switch, the setting switched on). `MaxHighlightedCodeChars` stays at 10 000 until that is measured
 again.
 
+---
+
+## 4. Voice typing listening state (2027-01-02, v344.0)
+
+Cost of one `VoiceTyping.IsListening` call, which the focused chat prompt box repeats every
+`VoiceListeningPollMs` on a background thread. Measured outside Visual Studio on @dliedke's machine (Intel
+Core i9-10900F, Windows 11 build 26300, one microphone with three sessions, voice typing not listening): the
+Debug assembly called by reflection from Windows PowerShell, two runs of 300 calls 20 ms apart, each after a
+run of the same loop without the call.
+
+| | Median | P95 | Max |
+|---|---|---|---|
+| Run 1 | 2.23 ms | 3.07 ms | 4.58 ms |
+| Run 2 | 2.21 ms | 2.80 ms | 3.37 ms |
+
+- `VoiceListeningPollMs` 400: new value, nothing before it to compare with. About 2 ms of waiting every
+  400 ms, off the UI thread, and the button follows the state within about 0.4 s.
+- CPU time was too small for the process clock to resolve (0–0.7 ms per iteration without the call, 0.4–1.3 ms
+  with it).

@@ -90,6 +90,8 @@ namespace ClaudeCodeVS.UI
             EffortSliderStops.Attach(EffortPopupSlider);
             PromptBulletLists.Attach(ComposerInput);
             ApplyVoiceTypingButton();
+            ComposerInput.GotKeyboardFocus += (s, e) => WatchVoiceTyping();
+            ComposerInput.LostKeyboardFocus += (s, e) => SetVoiceListening(false);
             CommandBindings.Add(new CommandBinding(FindCommand, (s, e) => OpenFind()));
 
             Messages = new ObservableCollection<ChatMessageViewModel>();
@@ -480,7 +482,18 @@ namespace ClaudeCodeVS.UI
 
         private void ComposerSendButton_Click(object sender, RoutedEventArgs e)
         {
+            RequestSend();
+        }
+
+        /// <summary>
+        /// Every way of sending from the prompt box (Enter, Insert, ▶). What was dictated is on its way, so
+        /// voice typing stops with it; an empty box sends nothing and keeps listening.
+        /// </summary>
+        private void RequestSend()
+        {
+            bool hasPrompt = !string.IsNullOrWhiteSpace(ComposerInput.Text) || ComposerAttachments.Children.Count > 0;
             SendRequested?.Invoke(this, EventArgs.Empty);
+            if (hasPrompt) StopVoiceTypingAfterSend();
         }
 
         /// <summary>
@@ -528,6 +541,107 @@ namespace ClaudeCodeVS.UI
                 }
             }), System.Windows.Threading.DispatcherPriority.Input);
 #pragma warning restore VSTHRD001, VSTHRD110
+        }
+
+        /// <summary>How often the listening state is read while the prompt box has the focus (docs/PERFORMANCE.md).</summary>
+        internal const int VoiceListeningPollMs = 400;
+
+        private bool _watchingVoiceTyping;
+
+        /// <summary>
+        /// Fills the 🎤 button while Windows voice typing is listening to this prompt box. Local values,
+        /// not a style trigger: a trigger freezes the brush it is given, and
+        /// <see cref="SetSessionTitleColor"/> changes ChatAccentBrush in place. They also win over the
+        /// template's hover trigger, so the button stays filled under the pointer.
+        /// </summary>
+        internal void SetVoiceListening(bool listening)
+        {
+            if (listening)
+            {
+                ComposerVoiceButton.Background = (Brush)FindResource("ChatSelectionBrush");
+                ComposerVoiceButton.BorderBrush = (Brush)FindResource("ChatAccentBrush");
+            }
+            else
+            {
+                ComposerVoiceButton.ClearValue(BackgroundProperty);
+                ComposerVoiceButton.ClearValue(BorderBrushProperty);
+            }
+        }
+
+        /// <summary>
+        /// Keeps the 🎤 button marked while Windows voice typing listens, however it was started or
+        /// stopped (the button, Win+H, its own panel, silence). Runs only while this prompt box has the
+        /// keyboard focus: dictation goes to the focused box, so it also tells which chat is dictated to.
+        /// </summary>
+        private void WatchVoiceTyping()
+        {
+            if (_watchingVoiceTyping || !ShowVoiceTypingButton) return;
+            _watchingVoiceTyping = true;
+
+#pragma warning disable VSSDK007, VSTHRD110 // Fire and forget: FileAndForget is the handler
+            ThreadHelper.JoinableTaskFactory.RunAsync(async () =>
+            {
+                try
+                {
+                    while (ShowVoiceTypingButton && ComposerInput.IsKeyboardFocused)
+                    {
+                        bool listening = await System.Threading.Tasks.Task.Run(() => VoiceTyping.IsListening());
+                        await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
+
+                        // The focus may have moved on while the state was being read.
+                        SetVoiceListening(listening && ShowVoiceTypingButton && ComposerInput.IsKeyboardFocused);
+
+                        await System.Threading.Tasks.Task.Delay(VoiceListeningPollMs);
+                        await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
+                    }
+                }
+                finally
+                {
+                    _watchingVoiceTyping = false;
+                    SetVoiceListening(false);
+                }
+            }).FileAndForget("claudecode/voicetyping/watch");
+#pragma warning restore VSSDK007, VSTHRD110
+        }
+
+        private bool _stoppingVoiceTyping;
+
+        /// <summary>Stops Windows voice typing after a send, if it is listening to this prompt box.</summary>
+        private void StopVoiceTypingAfterSend()
+        {
+            if (_stoppingVoiceTyping || !ShowVoiceTypingButton) return;
+            _stoppingVoiceTyping = true;
+
+#pragma warning disable VSSDK007, VSTHRD110 // Fire and forget: FileAndForget is the handler
+            ThreadHelper.JoinableTaskFactory.RunAsync(async () =>
+            {
+                try
+                {
+                    // Ctrl still held from Ctrl+Enter would turn Win+H into another shortcut.
+                    for (int i = 0; i < 40 && Keyboard.Modifiers != ModifierKeys.None; i++)
+                    {
+                        await System.Threading.Tasks.Task.Delay(50);
+                        await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
+                    }
+
+                    if (Keyboard.Modifiers != ModifierKeys.None || !ComposerInput.IsKeyboardFocused) return;
+                    if (!await System.Threading.Tasks.Task.Run(() => VoiceTyping.Stop())) return;
+
+                    // Until Windows reports it stopped, another send must not press Win+H again: that
+                    // would switch voice typing back on.
+                    for (int i = 0; i < 20; i++)
+                    {
+                        await System.Threading.Tasks.Task.Delay(100);
+                        if (!await System.Threading.Tasks.Task.Run(() => VoiceTyping.IsListening())) break;
+                    }
+                }
+                finally
+                {
+                    await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
+                    _stoppingVoiceTyping = false;
+                }
+            }).FileAndForget("claudecode/voicetyping/stop");
+#pragma warning restore VSSDK007, VSTHRD110
         }
 
         /// <summary>Mirrors the panel's Ctrl+Enter preference. Ignored while <see cref="SendWithEnter"/> is on.</summary>
@@ -2729,7 +2843,7 @@ namespace ClaudeCodeVS.UI
                 e.Handled = true;
                 if (!e.IsRepeat)
                 {
-                    SendRequested?.Invoke(this, EventArgs.Empty);
+                    RequestSend();
                 }
                 return;
             }
@@ -2794,7 +2908,7 @@ namespace ClaudeCodeVS.UI
             }
 
             e.Handled = true;
-            SendRequested?.Invoke(this, EventArgs.Empty);
+            RequestSend();
         }
 
         /// <summary>

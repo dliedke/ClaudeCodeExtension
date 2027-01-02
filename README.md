@@ -204,6 +204,10 @@ A huge thank you to every developer who took the time to improve this extension 
 
 ## Version History
 
+### Version 344.0
+- The voice typing button (🎤) in the chat message box now stays highlighted while Windows is listening to you, and goes back to normal as soon as it stops.
+- Sending the prompt (Enter, **Insert** or ▶) now also stops voice typing by itself.
+
 ### Version 343.0
 - Fixed the voice typing button (🎤) missing from the main chat after restarting Visual Studio, even with its setting turned on.
 - With voice typing on, a send button (▶) now sits next to the microphone in the chat message box, and the **Insert** key sends the prompt too.
