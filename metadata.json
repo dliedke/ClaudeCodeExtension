@@ -1,0 +1,80 @@
+{
+  "cli_version": "0.12.2",
+  "checkpoint_id": "01MBBAM79972HDDXM9SX2HEF1V",
+  "strategy": "manual-commit",
+  "branch": "master",
+  "checkpoints_count": 6,
+  "files_touched": [
+    "CLAUDE.md",
+    "ClaudeCodeExtension.csproj",
+    "Controls/ClaudeCodeControl.Settings.cs",
+    "Controls/ClaudeCodeControl.SettingsDialog.cs",
+    "Models/ClaudeCodeModels.cs",
+    "Properties/AssemblyInfo.cs",
+    "README.md",
+    "Tests/NativeModeComposerTests.cs",
+    "Tests/SettingsSearchTests.cs",
+    "Tests/VoiceTypingTests.cs",
+    "UI/ChatTranscriptView.xaml",
+    "UI/ChatTranscriptView.xaml.cs",
+    "UI/SettingsSearchRecents.cs",
+    "docs/ARCHITECTURE.md",
+    "lang/ar.json",
+    "lang/de.json",
+    "lang/es.json",
+    "lang/fr.json",
+    "lang/hi.json",
+    "lang/id.json",
+    "lang/it.json",
+    "lang/ja.json",
+    "lang/ko.json",
+    "lang/nl.json",
+    "lang/pl.json",
+    "lang/pt-BR.json",
+    "lang/ru.json",
+    "lang/th.json",
+    "lang/tr.json",
+    "lang/uk.json",
+    "lang/vi.json",
+    "lang/zh-Hans.json",
+    "lang/zh-Hant.json",
+    "source.extension.vsixmanifest"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": "/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 88,
+    "cache_creation_tokens": 240241,
+    "cache_read_tokens": 3479062,
+    "output_tokens": 55139,
+    "api_call_count": 35,
+    "subagent_tokens": {
+      "input_tokens": 4,
+      "cache_creation_tokens": 49644,
+      "cache_read_tokens": 3663,
+      "output_tokens": 14012,
+      "api_call_count": 2
+    }
+  },
+  "redaction": {
+    "replacements": 13,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 13,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}

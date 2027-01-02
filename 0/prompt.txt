@@ -1,0 +1,47 @@
+Files attached:
+  - C:\Temp\Windows\ClaudeCodeVS_Session\1aeb66d3-2d93-4216-8ba3-129da5ed6596\image_1.png
+  - C:\Temp\Windows\ClaudeCodeVS_Session\1aeb66d3-2d93-4216-8ba3-129da5ed6596\image_2.png
+
+Eu iniciei a extensão, a voz ta ligada mas nao aparece o botão. Tem que ver o que houve. Tinha que ter um jeito fácil de enviar o prompt também pela voz. Vamos pensar em alguma coisa.
+
+---
+
+mas era bom ter um tooltip ou algo assim pra ajudar, eu nem sabia disso
+
+---
+
+Files attached:
+  - C:\Temp\Windows\ClaudeCodeVS_Session\965607e7-c88f-40de-bad6-edf9b54a7541\image_1.png
+
+ontem tava funcionando o mic do controle e hoje nao ta, o que posso ver?
+
+---
+
+The Visual Studio build finished with 1 error and 1 warning. Please investigate and fix the errors:
+
+Errors:
+1. Extension 'ClaudeCodeExtension.87de5d13-743e-46b3-b05e-24e1cbeca0c3' could not be found. Please make sure the extension has been installed.
+
+Warnings:
+1. Controls/ClaudeCodeControl.Settings.cs(447,17): Accessing "ClaudeCodeVS.ClaudeCodeControl.RefreshVoiceTypingButtons" should only be done on the main thread. Call Microsoft.VisualStudio.Shell.ThreadHelper.ThrowIfNotOnUIThread() first. (https://microsoft.github.io/vs-threading/analyzers/VSTHRD010.html)
+
+After making changes, rebuild the solution to confirm the errors are resolved.
+
+---
+
+Files attached:
+  - C:\Temp\Windows\ClaudeCodeVS_Session\95945f3c-b02e-43a4-9244-3580e75bc1da\image_1.png
+
+Pressionar enter nao pega. Vamos por um botao de enviar do lado do voz quando tiver habilitado e que funcion com um shotcut facinho tb, tipo insert
+
+---
+
+ficou top, pode deixar habilitado por padrão o voz. Vamos fazer também os recentes do search do config com opção pra limpar as pesquisas recentes bem discreto
+
+---
+
+Quase , mas assim , Oh , tinha que Se se encontrar as coisas , não precisa dar ok , ou entre já vai , já aceita pra botar na lista
+
+---
+
+Pode ligar para todo mundo Daí a pessoa depois desliga , se quiser EE daí roda dos testes , combina e vamos Publicar

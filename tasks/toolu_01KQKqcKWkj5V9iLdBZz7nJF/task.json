@@ -1,0 +1,19 @@
+{
+  "tool_use_id": "toolu_01KQKqcKWkj5V9iLdBZz7nJF",
+  "agent_id": "a93ed193f8abe47f8",
+  "subagent_type": "web-fetch",
+  "task_description": "Windows voice typing commands",
+  "files": [
+    "Controls/ClaudeCodeControl.Settings.cs",
+    "Tests/VoiceTypingTests.cs"
+  ],
+  "token_usage": {
+    "input_tokens": 4,
+    "cache_creation_tokens": 49644,
+    "cache_read_tokens": 3663,
+    "output_tokens": 14012,
+    "api_call_count": 2
+  },
+  "started_at": "2027-01-02T10:09:13.8575885-03:00",
+  "completed_at": "2027-01-02T10:09:13.8592562-03:00"
+}
